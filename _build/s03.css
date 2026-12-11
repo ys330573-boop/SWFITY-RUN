@@ -1,0 +1,51 @@
+/* ============================================================== HI03H11_L01_S03 · द्वित्व व्यंजन
+   This lesson's own layer over the S02 ("The island") engine. The S02 practice layout is sized for
+   21:9 painted scenes with object-fit:cover; this lesson's pictures are square hand-drawn art, so
+   every picture box here is contain-fitted on a white tile instead of cropped. */
+
+/* --- landing: the four pearls carry their pictures (SME deck p.3) --- */
+.ml-pearl.ml-has-pic{ flex-direction:column; height:auto; min-width:150px; padding:12px 18px 10px; border-radius:40px; gap:4px; }
+.ml-pic{ line-height:0; display:block; }
+.ml-img{ width:96px; height:96px; object-fit:contain; display:block; }
+.ml-emoji{ font-size:80px; line-height:1; }
+
+/* --- T2: the equation chip ल् + ल = ल्ल --- */
+.stage:not(.quest) .nm-car .nm-eq.nm-eq-parts{ font-size:44px; padding:0 22px; gap:8px; }
+.nm-eq-parts i{ font-style:normal; color:#7A8BA8; font-size:32px; }
+
+/* --- square art: contain, never crop --- */
+.stage:not(.quest) .nm-car .nm-card .nm-img{ object-fit:contain; background:#fff; }
+.tr-cpic, .stage:not(.quest):not(.tut) .tr-pic{ object-fit:contain; background:#fff; }
+.stage .wh-has-scene .wh-simg, .stage:not(.quest):not(.tut) .sc-stage .sc-img,
+.stage:not(.quest):not(.tut) .pc-stage .jb-img{ object-fit:contain; background:#fff; }
+
+/* --- G3: the picture above the three shells --- */
+.tt-stim{ display:flex; justify-content:center; margin:4px auto 6px; }
+.tt-simg{ width:210px; height:210px; object-fit:contain; background:#fff; border-radius:24px;
+  border:3px solid #D5D8DF; box-shadow:0 5px 0 #D9D9D9; padding:8px; box-sizing:border-box; }
+.tt-semoji{ font-size:150px; line-height:1; }
+
+/* --- G9: Hint 2 lights the words still to find --- */
+.stage:not(.quest) .wh-w.wh-hl2 > .ink-box{ border-color:#FF8A00 !important; background:#FFF1E0 !important;
+  box-shadow:0 3px 0 #F3C99A,0 0 0 5px rgba(255,138,0,.30) !important; }
+.stage:not(.quest) .wh-w.wh-hl2 .wh-txt{ color:#E06A00 !important; }
+.wh-w.wh-hl2{ animation:s03Hl2 1.1s ease-in-out infinite; }
+@keyframes s03Hl2{ 0%,100%{ transform:none; } 50%{ transform:scale(1.06); } }
+@media (prefers-reduced-motion:reduce){ .wh-w.wh-hl2{ animation:none; } }
+
+/* --- square scenes (T3, G9, G10, G7, G8): a square box, contain-fitted (the S02 boxes are 21:9 and crop) --- */
+.stage.tut .wh-has-scene .wh-simg{ width:300px !important; height:300px !important; object-fit:contain !important; }
+.stage:not(.quest):not(.tut) .wh-has-scene .wh-simg{ width:250px !important; height:250px !important; object-fit:contain !important; }
+.stage:not(.quest):not(.tut) .wh-has-scene:has(.wh-line + .wh-line) .wh-simg{ width:220px !important; height:220px !important; }
+.stage:not(.quest):not(.tut) .sc-stage .sc-img{ width:240px !important; height:240px !important; object-fit:contain !important; }
+
+/* --- G6: three bins (the S02 bins are sized for two) --- */
+.ts-wrap .tr-coach.c-amber{--bx:#F08A24;--bxd:#C96A0E;--bxt:#FFF5EA;--bxg:rgba(240,138,36,.30);}
+.stage:not(.quest):not(.tut) .tr-wrap.ts-wrap:has(.tr-coach.c-amber) .tr-rail{ gap:34px; }
+.stage:not(.quest):not(.tut) .tr-wrap.ts-wrap:has(.tr-coach.c-amber) .tr-body{ width:340px; gap:18px; padding:34px 10px 12px; }
+.stage:not(.quest):not(.tut) .tr-tray.ts-tray{ gap:30px; }
+
+/* [s03] ?dev=1 navigator ABOVE the phase gate (z 100000) and the full-screen runner (z 2147483000).
+   At the hand-off's 99999 both covered it, so a reviewer could not jump while a gate ran (the very
+   case its r77 cancelGate handles) or leave the game. Only drawn with ?dev / ?nav. */
+.dev-nav{ z-index:2147483600 !important; }

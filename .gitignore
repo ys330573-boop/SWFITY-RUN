@@ -1,0 +1,12 @@
+# backups and build cache
+_backup_before_SME_deck/
+_backup_images_flat/
+__pycache__/
+*.pyc
+# large bundles (not used by the game)
+*.zip
+assets/Images_Disney2D/
+# local
+.vercel
+.DS_Store
+Thumbs.db

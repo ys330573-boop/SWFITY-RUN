@@ -1,0 +1,36 @@
+/* ---------- [r36] the embedded mini-game ----------
+   The stage is 1333x750 and the game is 16:9, so it fills the slide with nothing left over.
+   The frame is given the host's full box and its own border-radius; the game paints its own
+   background, so there is nothing here to theme. */
+/* [r37] the game owns the screen: no band, no padding, no rounded card around it */
+.stage.mg-full .slide-stage{ position:absolute; inset:0; padding:0; margin:0; }
+.stage.mg-full .slide-host{ padding:0 !important; margin:0; width:100%; height:100%;
+  display:block; justify-content:stretch; }
+.stage.mg-full .stage-inner{ padding:0; }
+.mr-root{ position:absolute; inset:0; width:100%; height:100%; overflow:hidden; }
+/* "only game will be played on the screen": the band is hidden by .no-band, but the mascot, her
+   audio chip and the hint button live OUTSIDE the band and were still sitting on top of the
+   game. The game has its own mute control in its own HUD, so nothing is lost by taking these
+   away for the one screen. */
+.stage.mg-full .mascot-wrap,
+.stage.mg-full .audio-chip,
+.stage.mg-full .sw-vo,
+.stage.mg-full #hintBtn{ display:none !important; }
+
+
+/* [r54] The game, parented to <body> and covering the viewport. Outside .stage, so none of
+   the lesson's letterboxing applies; above everything, so no lesson chrome shows through. */
+.mr-root.mr-fullscreen{ position:fixed; inset:0; width:100vw; height:100vh;
+  z-index:2147483000; background:#0c0a1c; overflow:hidden;
+  /* the game's own body rule insets itself by up to 16px to sit the stage off the page edge;
+     here the page edge IS the game */
+  padding:0 !important; }
+/* The game locks itself to 16:9 and frames itself with rounded corners and a gold ring - right
+   for a page it shares with something else, wrong here. On a 1382x748 window that left 53px of
+   bar down the sides and a rounded edge all round, which is exactly the border Yasir is asking
+   to be rid of. Inside the lesson it takes the whole window and the frame comes off.
+   (#mrStage is what embed_matra_runner.py renames the game's own #stage to.) */
+.mr-root.mr-fullscreen #mrStage{ aspect-ratio:auto !important; width:100% !important;
+  height:100% !important; max-height:none !important; border-radius:0 !important;
+  box-shadow:none !important; }
+

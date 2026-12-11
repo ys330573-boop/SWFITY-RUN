@@ -1,0 +1,181 @@
+# -*- coding: utf-8 -*-
+"""Assemble HI03H11_L01_S03.html: the HI03H11_L01_S02 ("The island") engine + this lesson's card.
+
+    python -I _build/build.py          (from the lesson folder or anywhere)
+
+Inputs:  _build/base_engine_S02.html  the S02 engine, untouched copy
+         _build/content.py            the card, written to the SME review deck
+         _build/vo_meta.json          measured VO facts (M1 cue, celebration lip-sync track)
+Outputs: HI03H11_L01_S03.html, card.json
+"""
+import json, os, re, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+import content  # noqa: E402
+
+sys.stdout.reconfigure(encoding="utf-8")
+
+html = open(os.path.join(HERE, "base_engine_S02.html"), encoding="utf-8").read()
+meta = json.load(open(os.path.join(HERE, "vo_meta.json"), encoding="utf-8"))
+
+
+def patch(old, new, count=1):
+    global html
+    n = html.count(old)
+    if n != count:
+        raise SystemExit("patch anchor found %d times (want %d): %r" % (n, count, old[:90]))
+    html = html.replace(old, new)
+
+
+# ------------------------------------------------------------------ the card
+card = json.loads(json.dumps(content.CARD, ensure_ascii=False))
+for s in card["slides"]:
+    if s["id"] == "M1":
+        s["data"]["cue_ms"]["forest"] = meta["m1_forest_cue_ms"]
+
+m = re.search(r'<script type="application/json" id="cardData">(.*?)</script>', html, re.S)
+s02 = json.loads(m.group(1))
+end_anim = s02["end_anim"]
+end_anim["vo"] = "vo_cel_prompt"
+end_anim["track"] = meta["cel_track"]
+card["end_anim"] = end_anim
+
+aud_dir = os.path.join(ROOT, "assets", "Audio")
+img_dir = os.path.join(ROOT, "assets", "Images")
+audio_ids = sorted(set(content.AUD) | {"vo_pt_tutorial", "vo_pt_guided", "vo_pt_practice", "vo_pt_independent"})
+missing = [i for i in audio_ids if not os.path.exists(os.path.join(aud_dir, i + ".ogg"))]
+if missing:
+    raise SystemExit("missing audio: %s" % missing)
+images = sorted(f[:-4] for f in os.listdir(img_dir) if f.endswith(".png"))
+card["assets"] = {
+    "audio": {i: "assets/Audio/%s.ogg" % i for i in audio_ids},
+    "audio_text": dict(sorted(content.AUD.items())),
+    "image": {k: "assets/Images/%s.png" % k for k in images},
+    "audio_ext": "ogg",
+    "img_ext": "png",
+}
+# every picture the card names must exist (the emoji fallback is for a failed load, not a missing file)
+def walk(o):
+    if isinstance(o, dict):
+        for k, v in o.items():
+            if k in ("img", "scene_img", "stim_img") and v and v not in images:
+                raise SystemExit("missing image: %s" % v)
+            walk(v)
+    elif isinstance(o, list):
+        for v in o:
+            walk(v)
+walk(card["slides"]); walk(card["landing_hero"])
+
+card_json = json.dumps(card, ensure_ascii=False)
+html = html[:m.start(1)] + card_json.replace("</", "<\\/") + html[m.end(1):]
+with open(os.path.join(ROOT, "card.json"), "w", encoding="utf-8") as f:
+    json.dump(card, f, ensure_ascii=False, indent=2)
+
+# ------------------------------------------------------------------ the page title (S02 carried a stale one)
+html = re.sub(r"<title>.*?</title>", "<title>SwiftPAL · HI03H11_L01_S03 · अक्षर संगम</title>", html, count=1, flags=re.S)
+
+# no favicon file ships: an empty inline icon stops the browser's automatic /favicon.ico request (a console 404)
+if 'rel="icon"' not in html:
+    patch("<title>SwiftPAL", '<link rel="icon" href="data:,">\n<title>SwiftPAL')
+
+# ------------------------------------------------------------------ NAAM_MEET: the equation chip (T2: ल् + ल = ल्ल)
+patch("""          '<span class="nm-eq nm-eq-solo"><b class="ink-glyph">' + c.cat + "</b></span>" +""",
+      """          /* [s03-eq] SME deck p.6: «एक बार आधा ल और एक बार पूरा ल» — the card can show the sum, ल् + ल = ल्ल */
+          (c.parts ? '<span class="nm-eq nm-eq-parts"><span class="ink-glyph">' + c.parts[0] + '</span><i>+</i>' +
+                     '<span class="ink-glyph">' + c.parts[1] + '</span><i>=</i><b class="ink-glyph">' + c.cat + "</b></span>"
+                   : '<span class="nm-eq nm-eq-solo"><b class="ink-glyph">' + c.cat + "</b></span>") +""")
+
+# ------------------------------------------------------------------ TRAIN_TAP: the picture to name (G3)
+patch("""        dropZone: false
+      });
+      state.ownsAudio = true;
+      state.replayAudio = ()=> say(A(slide, "prompt"), ()=>{});
+      setNavActive(false);
+      const wordOf = (i)=> train.coaches[i].body.querySelector(".tr-word");""",
+      """        dropZone: false
+      });
+      /* [s03-stim] SME deck p.11: «दिए गए चित्र के लिए सही शब्द» — the picture sits above the three shells */
+      if(d.stim_img || d.stim_emoji){
+        const st = document.createElement("div");
+        st.className = "tt-stim";
+        st.innerHTML = imgOrEmoji(d.stim_img, d.stim_emoji, "tt-simg", "tt-semoji");
+        train.wrap.parentNode.insertBefore(st, train.wrap);
+        train.wrap.classList.add("tt-has-stim");
+      }
+      state.ownsAudio = true;
+      state.replayAudio = ()=> say(A(slide, "prompt"), ()=>{});
+      setNavActive(false);
+      const wordOf = (i)=> train.coaches[i].body.querySelector(".tr-word");""")
+
+# ------------------------------------------------------------------ WORD_HUNT: Hint 2 lights the words still to find (G9)
+patch("""        hint2: (k, i, done)=>{
+          const t = d.tokens[i] || {};
+          const c = chips[i]; if(c) c.classList.add("is-reading");""",
+      """        hint2: (k, i, done)=>{
+          const t = d.tokens[i] || {};
+          /* [s03-hl2] SME deck p.17: «Hint 2 — पप्पू, रसगुल्ला शब्द को highlight करेंगे» */
+          if(d.hint2_hl){ targets.forEach(x => { if(!isFound(x)) chips[x].classList.add("wh-hl2"); });
+                          if(typeof sfxSparkle === "function") sfxSparkle(); }
+          const c = chips[i]; if(c) c.classList.add("is-reading");""")
+patch("""        const c = chips[i], p = pearls[found];
+        c.classList.add("wh-hit");""",
+      """        const c = chips[i], p = pearls[found];
+        c.classList.remove("wh-hl2");
+        c.classList.add("wh-hit");""")
+
+# ------------------------------------------------------------------ the moti landing: pearls carry their pictures
+patch("""      p.innerHTML = '<span class="ink-glyph">' + c.word + "</span>";
+      m.appendChild(p);""",
+      """      /* [s03-pearl-pic] SME deck p.3: «चित्र के साथ दिखाने हैं» */
+      if(c.img || c.emoji){ p.classList.add("ml-has-pic");
+        p.innerHTML = '<span class="ml-pic">' + imgOrEmoji(c.img, c.emoji, "ml-img", "ml-emoji") + "</span>" +
+                      '<span class="ink-glyph">' + c.word + "</span>"; }
+      else p.innerHTML = '<span class="ink-glyph">' + c.word + "</span>";
+      m.appendChild(p);""")
+
+# ------------------------------------------------------------------ MG1: the hand-off's runner game (its slide 19)
+import build_runner, runner_content  # noqa: E402
+patch("  SlideModules.NAAM_MEET = {",
+      "/* ==== [s03] the HI02H11_L02_S02 hand-off's runner game, folded in by _build/build_runner.py ==== */\n" +
+      build_runner.js_all(runner_content) + "\n  SlideModules.NAAM_MEET = {")
+# the lesson music steps out on the game's page (it has its own music) - the hand-off's r99
+patch("  const to = (_bgmOn && !isMuted) ? (isPlaying ? BGM_DUCK : BGM_VOL) : 0;",
+      "  /* [s03] silent on the runner game's page, which plays its own music (the hand-off's r99) */\n"
+      "  const _onGame = (()=>{ try{ const s = CARD.slides[state.idx]; return !!(s && s.type === \"MINI_GAME\" &&\n"
+      "                    !document.body.classList.contains(\"is-start\")); }catch(e){ return false; } })();\n"
+      "  const to = (_bgmOn && !isMuted && !_onGame) ? (isPlaying ? BGM_DUCK : BGM_VOL) : 0;")
+patch("  if(to === 0) setTimeout(()=>{ if(_bgm && !_bgmOn) try{ _bgm.pause(); }catch(e){} }, 320);",
+      "  if(to === 0) setTimeout(()=>{ if(_bgm && (!_bgmOn || _onGame)) try{ _bgm.pause(); }catch(e){} }, 320);")
+html, n_art = build_runner.stamp(html)
+
+# ------------------------------------------------------------------ ?dev=1 / ?nav=1: the hand-off's dev tool
+# [r77] a jump cancels a phase transition in flight (its timers would mount the page IT was heading for on top)
+patch("  const go = (i)=>{ i = Math.max(0, Math.min(i, CARD.slides.length - 1)); leaveStart(); mountSlide(i); sync(); };",
+      "  /* [r77] a jump also cancels a phase transition in flight: its timers would otherwise mount the\n"
+      "     page IT was heading for on top of the one just chosen */\n"
+      "  const cancelGate = ()=>{ try{ _gateToken++; const g = $(\"phaseGate\"); if(g) g.classList.remove(\"show\");\n"
+      "    $(\"stage\").classList.remove(\"blurred\", \"gating\"); document.body.classList.remove(\"gating\"); }catch(e){} };\n"
+      "  const go = (i)=>{ i = Math.max(0, Math.min(i, CARD.slides.length - 1)); cancelGate(); leaveStart(); mountSlide(i); sync(); };")
+# the banner, as in the hand-off: «engine ready · slides=N» under ?dev / ?nav (the end-of-lesson signal check
+# already writes «✓ all expected signals fired» / «✗ missing signals» into it)
+patch("""  // [no-banner] the "engine ready · slides=N" badge is gone (user, 2026-12-10); ?dev / ?nav still build the slide-jump nav
+  if(new URLSearchParams(location.search).has("dev") || new URLSearchParams(location.search).has("nav")){
+    buildDevNav();""",
+      """  // dev banner if ?dev=1 — show empty initially (as the HI02H11_L02_S02 hand-off)
+  if(new URLSearchParams(location.search).has("dev") || new URLSearchParams(location.search).has("nav")){
+    if($("devBanner")){ $("devBanner").textContent = "engine ready · slides=" + CARD.slides.length; $("devBanner").className = "dev-banner show"; }
+    buildDevNav();""")
+
+# ------------------------------------------------------------------ this lesson's CSS, after everything else
+css = open(os.path.join(HERE, "s03.css"), encoding="utf-8").read() + "\n" + build_runner.css()
+patch("</head>", "<style id=\"s03-overrides\">\n" + css + "\n</style>\n</head>")
+
+out = os.path.join(ROOT, "HI03H11_L01_S03.html")
+with open(out, "w", encoding="utf-8", newline="\n") as f:
+    f.write(html)
+# index.html: the same page, so a static host (Vercel) serves the game at "/" instead of a 404
+with open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8", newline="\n") as f:
+    f.write(html)
+print("wrote", out, len(html), "bytes;", len(card["slides"]), "slides;", len(audio_ids), "audio;", len(images), "images")

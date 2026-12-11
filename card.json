@@ -1,0 +1,1158 @@
+{
+  "version": "0.2",
+  "skill_code": "HI03H11_L01_S03",
+  "lo_code": "HI03H11_L01",
+  "grade": "03",
+  "attribute": "H11",
+  "skill_type": "CORE",
+  "medium": "hi",
+  "title": {
+    "hi": "अक्षर संगम",
+    "en": "Double consonants (द्वित्व व्यंजन)"
+  },
+  "subtitle_hi": "",
+  "theme": "toybox",
+  "look": "moti",
+  "skill_description_hi": "द्वित्व व्यंजन (एक ही व्यंजन का दोहराव) वाले शब्द पढ़ता और पहचानता है।",
+  "landing_audio": "vo_landing",
+  "landing_hero": {
+    "kind": "moti",
+    "cells": [
+      {
+        "word": "पत्ता",
+        "img": "obj_patta"
+      },
+      {
+        "word": "बिल्ली",
+        "img": "obj_billi"
+      },
+      {
+        "word": "लड्डू",
+        "img": "obj_laddoo"
+      },
+      {
+        "word": "चम्मच",
+        "img": "obj_chammach"
+      }
+    ]
+  },
+  "phase_transition_audio": {
+    "tutorial": "vo_pt_tutorial",
+    "guided": "vo_pt_guided",
+    "practice": "vo_pt_practice"
+  },
+  "phase_transition_title": {
+    "tutorial": "चलिए, शुरू करें!",
+    "guided": "चलिए, साथ में करें!",
+    "practice": "अब आपकी बारी!",
+    "independent": "अब आपकी बारी!"
+  },
+  "scaffold_rules": {
+    "nudge_timeout_ms": {
+      "guided": 6000,
+      "practice": 8000
+    },
+    "idle_hint_ms": 9000,
+    "max_attempts": 3,
+    "hand_on_attempt": 3,
+    "reveal_on_attempt": 3,
+    "silent_after_reveal": true
+  },
+  "signals_expected": [
+    "slide_entered",
+    "slide_completed",
+    "train_tap_first_try",
+    "pick_conj_first_try",
+    "matra_sort_item",
+    "matra_sort_first_try",
+    "word_hunt_found",
+    "word_hunt_complete",
+    "sentence_complete",
+    "answer_wrong",
+    "hint_shown",
+    "idle_cue",
+    "phase_transition",
+    "mini_game_done",
+    "lesson_completed"
+  ],
+  "slides": [
+    {
+      "id": "T1",
+      "phase": "tutorial",
+      "eis": "iconic",
+      "type": "NAAM_MEET",
+      "prompt_hi": "एक बार या दो बार?",
+      "audio": {
+        "prompt": "vo_t1_prompt"
+      },
+      "data": {
+        "cards": [
+          {
+            "cat": "एक त",
+            "word": "पता",
+            "img": "obj_pata",
+            "emoji": "📍",
+            "audio": "vo_t1_c1"
+          },
+          {
+            "cat": "दो त",
+            "word": "पत्ता",
+            "img": "obj_patta",
+            "emoji": "🍃",
+            "hl": "त्ता",
+            "audio": "vo_t1_c2"
+          },
+          {
+            "cat": "एक क",
+            "word": "पका",
+            "img": "obj_paka",
+            "emoji": "🥭",
+            "audio": "vo_t1_c3"
+          },
+          {
+            "cat": "दो क",
+            "word": "पक्का",
+            "img": "obj_pakka",
+            "emoji": "🧱",
+            "hl": "क्का",
+            "audio": "vo_t1_c4"
+          }
+        ]
+      }
+    },
+    {
+      "id": "T2",
+      "phase": "tutorial",
+      "eis": "iconic",
+      "type": "NAAM_MEET",
+      "prompt_hi": "द्वित्व व्यंजन",
+      "audio": {
+        "prompt": "vo_t2_prompt"
+      },
+      "data": {
+        "cards": [
+          {
+            "cat": "ल्ल",
+            "word": "बिल्ली",
+            "img": "obj_billi",
+            "emoji": "🐈",
+            "parts": [
+              "ल्",
+              "ल"
+            ],
+            "hl": "ल्ली",
+            "audio": "vo_t2_c1"
+          },
+          {
+            "cat": "क्क",
+            "word": "मक्का",
+            "img": "obj_makka",
+            "emoji": "🌽",
+            "parts": [
+              "क्",
+              "क"
+            ],
+            "hl": "क्का",
+            "audio": "vo_t2_c2"
+          }
+        ]
+      }
+    },
+    {
+      "id": "T3",
+      "phase": "tutorial",
+      "eis": "symbolic",
+      "type": "WORD_HUNT",
+      "prompt_hi": "वाक्य में एक जैसे जुड़े अक्षर देखिए।",
+      "audio": {
+        "prompt": "vo_t3_prompt",
+        "line": "vo_t3_line",
+        "summary": "vo_t3_summary"
+      },
+      "data": {
+        "tokens": [
+          {
+            "w": "अम्मा",
+            "cat": "म्म",
+            "t": true,
+            "audio": "vo_name_amma"
+          },
+          {
+            "w": "ने"
+          },
+          {
+            "w": "बच्चे",
+            "cat": "च्च",
+            "t": true,
+            "audio": "vo_name_bachche"
+          },
+          {
+            "w": "को"
+          },
+          {
+            "w": "लड्डू",
+            "cat": "ड्ड",
+            "t": true,
+            "audio": "vo_name_laddoo"
+          },
+          {
+            "w": "दिया।"
+          }
+        ],
+        "auto": true,
+        "demo": [
+          {
+            "i": 0,
+            "audio": "vo_t3_d1"
+          },
+          {
+            "i": 2,
+            "audio": "vo_t3_d2"
+          },
+          {
+            "i": 4,
+            "audio": "vo_t3_d3"
+          }
+        ],
+        "scene_img": "scn_amma_laddoo",
+        "scene_emoji": "🟠"
+      }
+    },
+    {
+      "id": "G1",
+      "phase": "guided",
+      "eis": "symbolic",
+      "type": "TRAIN_TAP",
+      "prompt_hi": "एक जैसे जुड़े अक्षर वाले शब्द पर टैप कीजिए।",
+      "audio": {
+        "prompt": "vo_g1_prompt",
+        "hint1": "vo_g1_hint1",
+        "hint3": "vo_g1_hint3",
+        "correct": "vo_g1_correct"
+      },
+      "data": {
+        "target": "चप्पल",
+        "hint3_hand": true,
+        "stagger": true,
+        "coaches": [
+          {
+            "word": "कमल",
+            "correct": false,
+            "audio": "vo_name_kamal"
+          },
+          {
+            "word": "चप्पल",
+            "correct": true,
+            "audio": "vo_name_chappal"
+          },
+          {
+            "word": "ब्रश",
+            "correct": false,
+            "audio": "vo_name_brush"
+          }
+        ]
+      }
+    },
+    {
+      "id": "G2",
+      "phase": "guided",
+      "eis": "symbolic",
+      "type": "TRAIN_TAP",
+      "prompt_hi": "एक जैसे जुड़े अक्षर वाले शब्द पर टैप कीजिए।",
+      "audio": {
+        "prompt": "vo_g1_prompt",
+        "hint1": "vo_g1_hint1",
+        "hint3": "vo_g2_hint3",
+        "correct": "vo_g2_correct"
+      },
+      "data": {
+        "target": "गुब्बारा",
+        "hint3_hand": true,
+        "stagger": true,
+        "coaches": [
+          {
+            "word": "ट्रक",
+            "correct": false,
+            "audio": "vo_name_truck"
+          },
+          {
+            "word": "पतंग",
+            "correct": false,
+            "audio": "vo_name_patang"
+          },
+          {
+            "word": "गुब्बारा",
+            "correct": true,
+            "audio": "vo_name_gubbara"
+          }
+        ]
+      }
+    },
+    {
+      "id": "G3",
+      "phase": "guided",
+      "eis": "symbolic",
+      "type": "TRAIN_TAP",
+      "prompt_hi": "चित्र देखिए और सही शब्द पर टैप कीजिए।",
+      "audio": {
+        "prompt": "vo_g3_prompt",
+        "hint1": "vo_g3_hint1",
+        "hint3": "vo_g3_hint3",
+        "correct": "vo_g3_correct"
+      },
+      "data": {
+        "target": "बिल्ली",
+        "hint3_hand": true,
+        "stagger": true,
+        "stim_img": "obj_billi",
+        "stim_emoji": "🐈",
+        "coaches": [
+          {
+            "word": "बिल्ली",
+            "correct": true,
+            "audio": "vo_name_billi"
+          },
+          {
+            "word": "बिली",
+            "correct": false,
+            "audio": "vo_name_bili"
+          },
+          {
+            "word": "बल्ली",
+            "correct": false,
+            "audio": "vo_name_balli"
+          }
+        ]
+      }
+    },
+    {
+      "id": "G4",
+      "phase": "guided",
+      "eis": "enactive",
+      "type": "PICK_CONJ",
+      "prompt_hi": "चित्र देखकर शब्द पूरा कीजिए।",
+      "audio": {
+        "prompt": "vo_g4_prompt",
+        "hint1": "vo_g4_hint1",
+        "hint3": "vo_g4_hint3",
+        "correct": "vo_g4_correct"
+      },
+      "data": {
+        "word": "चम्मच",
+        "pre": "च",
+        "post": "च",
+        "conj": "म्म",
+        "img": "obj_chammach",
+        "emoji": "🥄",
+        "word_audio": "vo_name_chammach",
+        "hint3_hand": true,
+        "options": [
+          {
+            "t": "म्म",
+            "audio": "vo_conj_mm"
+          },
+          {
+            "t": "ल्ल",
+            "audio": "vo_conj_ll"
+          },
+          {
+            "t": "क्क",
+            "audio": "vo_conj_kk"
+          }
+        ]
+      }
+    },
+    {
+      "id": "G5",
+      "phase": "guided",
+      "eis": "enactive",
+      "type": "PICK_CONJ",
+      "prompt_hi": "चित्र देखकर शब्द पूरा कीजिए।",
+      "audio": {
+        "prompt": "vo_g4_prompt",
+        "hint1": "vo_g4_hint1",
+        "hint3": "vo_g4_hint3",
+        "correct": "vo_g5_correct"
+      },
+      "data": {
+        "word": "गुल्लक",
+        "pre": "गु",
+        "post": "क",
+        "conj": "ल्ल",
+        "img": "obj_gullak",
+        "emoji": "🐷",
+        "word_audio": "vo_name_gullak",
+        "hint3_hand": true,
+        "options": [
+          {
+            "t": "क्क",
+            "audio": "vo_conj_kk"
+          },
+          {
+            "t": "म्म",
+            "audio": "vo_conj_mm"
+          },
+          {
+            "t": "ल्ल",
+            "audio": "vo_conj_ll"
+          }
+        ]
+      }
+    },
+    {
+      "id": "G6",
+      "phase": "guided",
+      "eis": "enactive",
+      "type": "TRAIN_SORT",
+      "prompt_hi": "हर शब्द को सही सीपी में डालिए।",
+      "audio": {
+        "prompt": "vo_g6_prompt",
+        "hint1": "vo_g6_hint1",
+        "hint2": "vo_g6_hint2"
+      },
+      "data": {
+        "kind": "word",
+        "shuffle": false,
+        "hint3_hand": true,
+        "bins": [
+          {
+            "key": "tta",
+            "label": "त्त"
+          },
+          {
+            "key": "lla",
+            "label": "ल्ल"
+          },
+          {
+            "key": "ttta",
+            "label": "ट्ट"
+          }
+        ],
+        "cards": [
+          {
+            "bin": "tta",
+            "word": "बत्तख",
+            "img": "obj_battakh",
+            "emoji": "🦆",
+            "audio": "vo_name_battakh",
+            "reveal": "vo_rev_g6_battakh",
+            "correct": "vo_ok_g6_battakh"
+          },
+          {
+            "bin": "lla",
+            "word": "उल्लू",
+            "img": "obj_ullu",
+            "emoji": "🦉",
+            "audio": "vo_name_ullu",
+            "reveal": "vo_rev_g6_ullu",
+            "correct": "vo_ok_g6_ullu"
+          },
+          {
+            "bin": "ttta",
+            "word": "भुट्टा",
+            "img": "obj_bhutta",
+            "emoji": "🌽",
+            "audio": "vo_name_bhutta",
+            "reveal": "vo_rev_g6_bhutta",
+            "correct": "vo_ok_g6_bhutta"
+          },
+          {
+            "bin": "tta",
+            "word": "बत्ती",
+            "img": "obj_batti",
+            "emoji": "💡",
+            "audio": "vo_name_batti",
+            "reveal": "vo_rev_g6_batti",
+            "correct": "vo_ok_g6_batti"
+          },
+          {
+            "bin": "ttta",
+            "word": "लट्टू",
+            "img": "obj_lattu",
+            "emoji": "🪀",
+            "audio": "vo_name_lattu",
+            "reveal": "vo_rev_g6_lattu",
+            "correct": "vo_ok_g6_lattu"
+          },
+          {
+            "bin": "lla",
+            "word": "पिल्ला",
+            "img": "obj_pilla",
+            "emoji": "🐶",
+            "audio": "vo_name_pilla",
+            "reveal": "vo_rev_g6_pilla",
+            "correct": "vo_ok_g6_pilla"
+          }
+        ]
+      }
+    },
+    {
+      "id": "G7",
+      "phase": "guided",
+      "eis": "symbolic",
+      "type": "SENTENCE_COMPLETE",
+      "prompt_hi": "सही शब्द चुनकर वाक्य पूरा कीजिए।",
+      "audio": {
+        "prompt": "vo_g7_prompt",
+        "hint1": "vo_g7_hint1",
+        "hint3": "vo_g7_hint3",
+        "correct": "vo_g7_correct"
+      },
+      "data": {
+        "sentence_pre": "मैंने दूध में ",
+        "sentence_post": " डाली।",
+        "answer": "शक्कर",
+        "hint3_hand": false,
+        "scene_img": "scn_doodh_shakkar",
+        "scene_emoji": "🥛",
+        "options": [
+          {
+            "word": "मिट्टी",
+            "img": "obj_mitti",
+            "emoji": "🪴",
+            "audio": "vo_name_mitti",
+            "sent": "vo_sent_g7_mitti"
+          },
+          {
+            "word": "शक्कर",
+            "img": "obj_shakkar",
+            "emoji": "🍬",
+            "audio": "vo_name_shakkar",
+            "sent": "vo_sent_g7_shakkar"
+          },
+          {
+            "word": "रस्सी",
+            "img": "obj_rassi",
+            "emoji": "🪢",
+            "audio": "vo_name_rassi",
+            "sent": "vo_sent_g7_rassi"
+          }
+        ],
+        "hint2_words": true
+      }
+    },
+    {
+      "id": "G8",
+      "phase": "guided",
+      "eis": "symbolic",
+      "type": "SENTENCE_COMPLETE",
+      "prompt_hi": "सही शब्द चुनकर वाक्य पूरा कीजिए।",
+      "audio": {
+        "prompt": "vo_g7_prompt",
+        "hint1": "vo_g7_hint1",
+        "hint3": "vo_g8_hint3",
+        "correct": "vo_g8_correct",
+        "hint2": "vo_g8_hint2"
+      },
+      "data": {
+        "sentence_pre": "राजू के हाथ में ",
+        "sentence_post": " है।",
+        "answer": "बल्ला",
+        "hint3_hand": false,
+        "scene_img": "scn_raju_balla",
+        "scene_emoji": "🏏",
+        "options": [
+          {
+            "word": "गुड्डा",
+            "img": "obj_gudda",
+            "emoji": "🧸",
+            "audio": "vo_name_gudda",
+            "sent": "vo_sent_g8_gudda"
+          },
+          {
+            "word": "लड्डू",
+            "img": "obj_laddoo",
+            "emoji": "🟠",
+            "audio": "vo_name_laddoo",
+            "sent": "vo_sent_g8_laddoo"
+          },
+          {
+            "word": "बल्ला",
+            "img": "obj_balla",
+            "emoji": "🏏",
+            "audio": "vo_name_balla",
+            "sent": "vo_sent_g8_balla"
+          }
+        ]
+      }
+    },
+    {
+      "id": "G9",
+      "phase": "guided",
+      "eis": "enactive",
+      "type": "WORD_HUNT",
+      "prompt_hi": "वाक्य में एक साथ जुड़े व्यंजन वाले शब्द पर टैप कीजिए।",
+      "audio": {
+        "prompt": "vo_g9_prompt",
+        "line": "vo_g9_line",
+        "hint1": "vo_g9_hint1",
+        "correct": "vo_g9_correct"
+      },
+      "data": {
+        "tokens": [
+          {
+            "w": "पप्पू",
+            "cat": "प्प",
+            "t": true,
+            "audio": "vo_name_pappu",
+            "reveal": "vo_rev_g9_pappu"
+          },
+          {
+            "w": "ने"
+          },
+          {
+            "w": "प्यार"
+          },
+          {
+            "w": "से"
+          },
+          {
+            "w": "रसगुल्ला",
+            "cat": "ल्ल",
+            "t": true,
+            "audio": "vo_name_rasgulla",
+            "reveal": "vo_rev_g9_rasgulla"
+          },
+          {
+            "w": "खाया।"
+          }
+        ],
+        "hint2_hl": true,
+        "hint3_hand": true,
+        "scene_img": "scn_pappu_mithai",
+        "scene_emoji": "🍬"
+      }
+    },
+    {
+      "id": "G10",
+      "phase": "guided",
+      "eis": "enactive",
+      "type": "WORD_HUNT",
+      "prompt_hi": "कहानी में द्वित्व व्यंजन वाले शब्दों पर टैप कीजिए।",
+      "audio": {
+        "prompt": "vo_g10_prompt",
+        "line": "vo_g10_line",
+        "hint1": "vo_g10_hint1",
+        "hint2": "vo_g10_hint2",
+        "correct": "vo_g10_correct"
+      },
+      "data": {
+        "tokens": [
+          {
+            "w": "मुन्ना",
+            "cat": "न्न",
+            "t": true,
+            "audio": "vo_name_munna",
+            "reveal": "vo_rev_g10_munna"
+          },
+          {
+            "w": "के"
+          },
+          {
+            "w": "पास"
+          },
+          {
+            "w": "एक"
+          },
+          {
+            "w": "प्यारी"
+          },
+          {
+            "w": "बिल्ली",
+            "cat": "ल्ल",
+            "t": true,
+            "audio": "vo_name_billi",
+            "reveal": "vo_rev_g10_billi"
+          },
+          {
+            "w": "है।"
+          },
+          {
+            "br": true
+          },
+          {
+            "w": "वह"
+          },
+          {
+            "w": "गत्ते",
+            "cat": "त्त",
+            "t": true,
+            "audio": "vo_name_gatte",
+            "reveal": "vo_rev_g10_gatte"
+          },
+          {
+            "w": "के"
+          },
+          {
+            "w": "डिब्बे",
+            "cat": "ब्ब",
+            "t": true,
+            "audio": "vo_name_dibbe",
+            "reveal": "vo_rev_g10_dibbe"
+          },
+          {
+            "w": "में"
+          },
+          {
+            "w": "खेलती"
+          },
+          {
+            "w": "है।"
+          }
+        ],
+        "hint3_hand": true,
+        "scene_img": "scn_munna_dibba",
+        "scene_emoji": "🐈"
+      }
+    },
+    {
+      "id": "MG1",
+      "phase": "independent",
+      "eis": "enactive",
+      "type": "MINI_GAME",
+      "prompt_hi": "अब एक खेल! द्वित्व व्यंजन वाले शब्द पकड़िए।",
+      "audio": {
+        "prompt": "vo_mg_prompt"
+      },
+      "data": {
+        "title": "द्वित्व रनर"
+      }
+    },
+    {
+      "id": "CEL",
+      "phase": "independent",
+      "eis": "iconic",
+      "type": "CELEBRATION",
+      "prompt_hi": "",
+      "audio": {
+        "prompt": "vo_cel_prompt"
+      },
+      "data": {}
+    }
+  ],
+  "phase_distribution": {
+    "tutorial": 3,
+    "guided": 10,
+    "independent": 2
+  },
+  "_emoji_fallback": {
+    "obj_billi": "🐈",
+    "obj_dibba": "📦",
+    "obj_makka": "🌽",
+    "obj_pata": "📍",
+    "obj_patta": "🍃",
+    "obj_paka": "🥭",
+    "obj_pakka": "🧱",
+    "obj_chammach": "🥄",
+    "obj_gullak": "🐷",
+    "obj_rassi": "🪢",
+    "obj_mitti": "🪴",
+    "obj_battakh": "🦆",
+    "obj_ullu": "🦉",
+    "obj_bhutta": "🌽",
+    "obj_batti": "💡",
+    "obj_lattu": "🪀",
+    "obj_pilla": "🐶",
+    "obj_shakkar": "🍬",
+    "obj_gudda": "🧸",
+    "obj_laddoo": "🟠",
+    "obj_balla": "🏏",
+    "scn_amma_laddoo": "🟠",
+    "scn_pappu_mithai": "🍬",
+    "scn_munna_dibba": "🐈",
+    "scn_doodh_shakkar": "🥛",
+    "scn_raju_balla": "🏏"
+  },
+  "end_anim": {
+    "base": "assets/UI/celebration/",
+    "vo": "vo_cel_prompt",
+    "meta": {
+      "cols": 6,
+      "frames": 36,
+      "fw": 329,
+      "fh": 440,
+      "shabaash": {
+        "src": "cel_shabaash.webp",
+        "pre": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "word": [
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29
+        ],
+        "post": [
+          30,
+          31,
+          32,
+          33,
+          34,
+          35
+        ]
+      },
+      "talk": {
+        "src": "cel_talk.webp",
+        "open": [
+          0,
+          1,
+          2,
+          4,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          15,
+          16,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          28,
+          29,
+          30,
+          31,
+          32
+        ]
+      },
+      "idle": {
+        "src": "cel_idle.webp",
+        "loop": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35
+        ]
+      }
+    },
+    "track": {
+      "bits": "00000001111111111111111111000000000000000000000000000000000000011111111000000111100011111111111111000111111111111111111000000000000000000000000000000000",
+      "step_ms": 25,
+      "ms": 3800
+    }
+  },
+  "assets": {
+    "audio": {
+      "vo_cel_prompt": "assets/Audio/vo_cel_prompt.ogg",
+      "vo_conj_kk": "assets/Audio/vo_conj_kk.ogg",
+      "vo_conj_ll": "assets/Audio/vo_conj_ll.ogg",
+      "vo_conj_mm": "assets/Audio/vo_conj_mm.ogg",
+      "vo_g10_correct": "assets/Audio/vo_g10_correct.ogg",
+      "vo_g10_hint1": "assets/Audio/vo_g10_hint1.ogg",
+      "vo_g10_hint2": "assets/Audio/vo_g10_hint2.ogg",
+      "vo_g10_line": "assets/Audio/vo_g10_line.ogg",
+      "vo_g10_prompt": "assets/Audio/vo_g10_prompt.ogg",
+      "vo_g1_correct": "assets/Audio/vo_g1_correct.ogg",
+      "vo_g1_hint1": "assets/Audio/vo_g1_hint1.ogg",
+      "vo_g1_hint3": "assets/Audio/vo_g1_hint3.ogg",
+      "vo_g1_prompt": "assets/Audio/vo_g1_prompt.ogg",
+      "vo_g2_correct": "assets/Audio/vo_g2_correct.ogg",
+      "vo_g2_hint3": "assets/Audio/vo_g2_hint3.ogg",
+      "vo_g3_correct": "assets/Audio/vo_g3_correct.ogg",
+      "vo_g3_hint1": "assets/Audio/vo_g3_hint1.ogg",
+      "vo_g3_hint3": "assets/Audio/vo_g3_hint3.ogg",
+      "vo_g3_prompt": "assets/Audio/vo_g3_prompt.ogg",
+      "vo_g4_correct": "assets/Audio/vo_g4_correct.ogg",
+      "vo_g4_hint1": "assets/Audio/vo_g4_hint1.ogg",
+      "vo_g4_hint3": "assets/Audio/vo_g4_hint3.ogg",
+      "vo_g4_prompt": "assets/Audio/vo_g4_prompt.ogg",
+      "vo_g5_correct": "assets/Audio/vo_g5_correct.ogg",
+      "vo_g6_hint1": "assets/Audio/vo_g6_hint1.ogg",
+      "vo_g6_hint2": "assets/Audio/vo_g6_hint2.ogg",
+      "vo_g6_prompt": "assets/Audio/vo_g6_prompt.ogg",
+      "vo_g7_correct": "assets/Audio/vo_g7_correct.ogg",
+      "vo_g7_hint1": "assets/Audio/vo_g7_hint1.ogg",
+      "vo_g7_hint3": "assets/Audio/vo_g7_hint3.ogg",
+      "vo_g7_prompt": "assets/Audio/vo_g7_prompt.ogg",
+      "vo_g8_correct": "assets/Audio/vo_g8_correct.ogg",
+      "vo_g8_hint2": "assets/Audio/vo_g8_hint2.ogg",
+      "vo_g8_hint3": "assets/Audio/vo_g8_hint3.ogg",
+      "vo_g9_correct": "assets/Audio/vo_g9_correct.ogg",
+      "vo_g9_hint1": "assets/Audio/vo_g9_hint1.ogg",
+      "vo_g9_line": "assets/Audio/vo_g9_line.ogg",
+      "vo_g9_prompt": "assets/Audio/vo_g9_prompt.ogg",
+      "vo_landing": "assets/Audio/vo_landing.ogg",
+      "vo_mg_prompt": "assets/Audio/vo_mg_prompt.ogg",
+      "vo_name_amma": "assets/Audio/vo_name_amma.ogg",
+      "vo_name_bachche": "assets/Audio/vo_name_bachche.ogg",
+      "vo_name_balla": "assets/Audio/vo_name_balla.ogg",
+      "vo_name_balli": "assets/Audio/vo_name_balli.ogg",
+      "vo_name_battakh": "assets/Audio/vo_name_battakh.ogg",
+      "vo_name_batti": "assets/Audio/vo_name_batti.ogg",
+      "vo_name_bhutta": "assets/Audio/vo_name_bhutta.ogg",
+      "vo_name_bili": "assets/Audio/vo_name_bili.ogg",
+      "vo_name_billi": "assets/Audio/vo_name_billi.ogg",
+      "vo_name_brush": "assets/Audio/vo_name_brush.ogg",
+      "vo_name_chammach": "assets/Audio/vo_name_chammach.ogg",
+      "vo_name_chappal": "assets/Audio/vo_name_chappal.ogg",
+      "vo_name_dibba": "assets/Audio/vo_name_dibba.ogg",
+      "vo_name_dibbe": "assets/Audio/vo_name_dibbe.ogg",
+      "vo_name_gatte": "assets/Audio/vo_name_gatte.ogg",
+      "vo_name_gubbara": "assets/Audio/vo_name_gubbara.ogg",
+      "vo_name_gudda": "assets/Audio/vo_name_gudda.ogg",
+      "vo_name_gullak": "assets/Audio/vo_name_gullak.ogg",
+      "vo_name_kamal": "assets/Audio/vo_name_kamal.ogg",
+      "vo_name_kutta": "assets/Audio/vo_name_kutta.ogg",
+      "vo_name_laddoo": "assets/Audio/vo_name_laddoo.ogg",
+      "vo_name_lattu": "assets/Audio/vo_name_lattu.ogg",
+      "vo_name_makka": "assets/Audio/vo_name_makka.ogg",
+      "vo_name_mitti": "assets/Audio/vo_name_mitti.ogg",
+      "vo_name_munna": "assets/Audio/vo_name_munna.ogg",
+      "vo_name_paka": "assets/Audio/vo_name_paka.ogg",
+      "vo_name_pakka": "assets/Audio/vo_name_pakka.ogg",
+      "vo_name_pappu": "assets/Audio/vo_name_pappu.ogg",
+      "vo_name_pata": "assets/Audio/vo_name_pata.ogg",
+      "vo_name_patang": "assets/Audio/vo_name_patang.ogg",
+      "vo_name_patta": "assets/Audio/vo_name_patta.ogg",
+      "vo_name_pilla": "assets/Audio/vo_name_pilla.ogg",
+      "vo_name_rasgulla": "assets/Audio/vo_name_rasgulla.ogg",
+      "vo_name_rassi": "assets/Audio/vo_name_rassi.ogg",
+      "vo_name_shakkar": "assets/Audio/vo_name_shakkar.ogg",
+      "vo_name_sikka": "assets/Audio/vo_name_sikka.ogg",
+      "vo_name_truck": "assets/Audio/vo_name_truck.ogg",
+      "vo_name_ullu": "assets/Audio/vo_name_ullu.ogg",
+      "vo_ok_g6_battakh": "assets/Audio/vo_ok_g6_battakh.ogg",
+      "vo_ok_g6_batti": "assets/Audio/vo_ok_g6_batti.ogg",
+      "vo_ok_g6_bhutta": "assets/Audio/vo_ok_g6_bhutta.ogg",
+      "vo_ok_g6_lattu": "assets/Audio/vo_ok_g6_lattu.ogg",
+      "vo_ok_g6_pilla": "assets/Audio/vo_ok_g6_pilla.ogg",
+      "vo_ok_g6_ullu": "assets/Audio/vo_ok_g6_ullu.ogg",
+      "vo_pt_guided": "assets/Audio/vo_pt_guided.ogg",
+      "vo_pt_independent": "assets/Audio/vo_pt_independent.ogg",
+      "vo_pt_practice": "assets/Audio/vo_pt_practice.ogg",
+      "vo_pt_tutorial": "assets/Audio/vo_pt_tutorial.ogg",
+      "vo_rev_g10_billi": "assets/Audio/vo_rev_g10_billi.ogg",
+      "vo_rev_g10_dibbe": "assets/Audio/vo_rev_g10_dibbe.ogg",
+      "vo_rev_g10_gatte": "assets/Audio/vo_rev_g10_gatte.ogg",
+      "vo_rev_g10_munna": "assets/Audio/vo_rev_g10_munna.ogg",
+      "vo_rev_g6_battakh": "assets/Audio/vo_rev_g6_battakh.ogg",
+      "vo_rev_g6_batti": "assets/Audio/vo_rev_g6_batti.ogg",
+      "vo_rev_g6_bhutta": "assets/Audio/vo_rev_g6_bhutta.ogg",
+      "vo_rev_g6_lattu": "assets/Audio/vo_rev_g6_lattu.ogg",
+      "vo_rev_g6_pilla": "assets/Audio/vo_rev_g6_pilla.ogg",
+      "vo_rev_g6_ullu": "assets/Audio/vo_rev_g6_ullu.ogg",
+      "vo_rev_g9_pappu": "assets/Audio/vo_rev_g9_pappu.ogg",
+      "vo_rev_g9_rasgulla": "assets/Audio/vo_rev_g9_rasgulla.ogg",
+      "vo_sent_g7_mitti": "assets/Audio/vo_sent_g7_mitti.ogg",
+      "vo_sent_g7_rassi": "assets/Audio/vo_sent_g7_rassi.ogg",
+      "vo_sent_g7_shakkar": "assets/Audio/vo_sent_g7_shakkar.ogg",
+      "vo_sent_g8_balla": "assets/Audio/vo_sent_g8_balla.ogg",
+      "vo_sent_g8_gudda": "assets/Audio/vo_sent_g8_gudda.ogg",
+      "vo_sent_g8_laddoo": "assets/Audio/vo_sent_g8_laddoo.ogg",
+      "vo_t1_c1": "assets/Audio/vo_t1_c1.ogg",
+      "vo_t1_c2": "assets/Audio/vo_t1_c2.ogg",
+      "vo_t1_c3": "assets/Audio/vo_t1_c3.ogg",
+      "vo_t1_c4": "assets/Audio/vo_t1_c4.ogg",
+      "vo_t1_prompt": "assets/Audio/vo_t1_prompt.ogg",
+      "vo_t2_c1": "assets/Audio/vo_t2_c1.ogg",
+      "vo_t2_c2": "assets/Audio/vo_t2_c2.ogg",
+      "vo_t2_prompt": "assets/Audio/vo_t2_prompt.ogg",
+      "vo_t3_d1": "assets/Audio/vo_t3_d1.ogg",
+      "vo_t3_d2": "assets/Audio/vo_t3_d2.ogg",
+      "vo_t3_d3": "assets/Audio/vo_t3_d3.ogg",
+      "vo_t3_line": "assets/Audio/vo_t3_line.ogg",
+      "vo_t3_prompt": "assets/Audio/vo_t3_prompt.ogg",
+      "vo_t3_summary": "assets/Audio/vo_t3_summary.ogg"
+    },
+    "audio_text": {
+      "vo_cel_prompt": "शाबाश! आज तो कमाल कर दिया!",
+      "vo_conj_kk": "क्क",
+      "vo_conj_ll": "ल्ल",
+      "vo_conj_mm": "म्म",
+      "vo_g10_correct": "शाबाश! आपने कहानी के सारे द्वित्व व्यंजन वाले शब्द ढूँढ लिए।",
+      "vo_g10_hint1": "फिर से पढ़िए। द्वित्व व्यंजन वाले शब्द ढूँढिए।",
+      "vo_g10_hint2": "द्वित्व व्यंजन में एक ही व्यंजन एक साथ दो बार आता है।",
+      "vo_g10_line": "मुन्ना के पास एक प्यारी बिल्ली है। वह गत्ते के डिब्बे में खेलती है।",
+      "vo_g10_prompt": "कहानी पढ़िए। हर द्वित्व व्यंजन वाले शब्द पर टैप कीजिए।",
+      "vo_g1_correct": "शाबाश! चप्पल में प दो बार है।",
+      "vo_g1_hint1": "देखिए, किस शब्द में एक ही व्यंजन दो बार दिख रहा है।",
+      "vo_g1_hint3": "चप्पल में प दो बार है। यह सही शब्द है, इसपर टैप कीजिए।",
+      "vo_g1_prompt": "जिस सीपी के शब्द में एक ही व्यंजन दो बार है, उस पर टैप कीजिए।",
+      "vo_g2_correct": "शाबाश! गुब्बारा में ब दो बार है।",
+      "vo_g2_hint3": "गुब्बारा में ब दो बार है। यह सही शब्द है, इसपर टैप कीजिए।",
+      "vo_g3_correct": "शाबाश! बिल्ली शब्द में दो बार ल है।",
+      "vo_g3_hint1": "चित्र ध्यान से देखिए और शब्दों को पढ़िए।",
+      "vo_g3_hint3": "बिल्ली शब्द में दो बार ल आता है। यह सही शब्द है, इसपर टैप कीजिए।",
+      "vo_g3_prompt": "दिए गए चित्र के लिए सही शब्द पर टैप कीजिए।",
+      "vo_g4_correct": "शाबाश! आधा म और पूरा म लगाने से शब्द बना चम्मच।",
+      "vo_g4_hint1": "चित्र का नाम बोलकर देखिए और सही व्यंजन चुनिए।",
+      "vo_g4_hint3": "यह सही उत्तर है, इसपर टैप कीजिए।",
+      "vo_g4_prompt": "चित्र देखिए और सही व्यंजन चुनकर शब्द पूरा कीजिए।",
+      "vo_g5_correct": "शाबाश! आधा ल और पूरा ल लगाने से शब्द बना गुल्लक।",
+      "vo_g6_hint1": "फिर से पढ़िए। हर शब्द को सही सीपी में डालिए।",
+      "vo_g6_hint2": "ध्यान से देखिए, कौन-सा व्यंजन दो बार आया है?",
+      "vo_g6_prompt": "हर शब्द को उसकी सीपी में डालिए: त्त, ल्ल या ट्ट।",
+      "vo_g7_correct": "शाबाश! मैंने दूध में शक्कर डाली।",
+      "vo_g7_hint1": "फिर से देखिए। चित्र देखकर सही शब्द चुनकर वाक्य पूरा कीजिए।",
+      "vo_g7_hint3": "चित्र में दूध में शक्कर डाली जा रही है। शक्कर शब्द पर टैप कीजिए।",
+      "vo_g7_prompt": "चित्र देखकर सही शब्द चुनकर वाक्य पूरा कीजिए। शब्द को खाली जगह में डालिए।",
+      "vo_g8_correct": "शाबाश! राजू के हाथ में बल्ला है।",
+      "vo_g8_hint2": "गुड्डा, लड्डू, बल्ला।",
+      "vo_g8_hint3": "चित्र में राजू के हाथ में बल्ला है। बल्ला शब्द पर टैप कीजिए।",
+      "vo_g9_correct": "शाबाश! आपने दोनों शब्द ढूँढ लिए।",
+      "vo_g9_hint1": "फिर से पढ़िए। देखिए कौन-से शब्द में एक ही व्यंजन दो बार आया है।",
+      "vo_g9_line": "पप्पू ने प्यार से रसगुल्ला खाया।",
+      "vo_g9_prompt": "वाक्य पढ़िए। हर एक साथ जुड़े व्यंजन वाले शब्द पर टैप कीजिए।",
+      "vo_landing": "नमस्ते दोस्त! मैं हूँ स्विफ्टी। आज हम शब्दों में एक साथ आने वाले व्यंजन पढ़ेंगे और पहचानेंगे।",
+      "vo_mg_prompt": "अब एक खेल! द्वित्व व्यंजन वाले शब्द पकड़िए।",
+      "vo_name_amma": "अम्मा",
+      "vo_name_bachche": "बच्चे",
+      "vo_name_balla": "बल्ला",
+      "vo_name_balli": "बल्ली",
+      "vo_name_battakh": "बत्तख",
+      "vo_name_batti": "बत्ती",
+      "vo_name_bhutta": "भुट्टा",
+      "vo_name_bili": "बिली",
+      "vo_name_billi": "बिल्ली",
+      "vo_name_brush": "ब्रश",
+      "vo_name_chammach": "चम्मच",
+      "vo_name_chappal": "चप्पल",
+      "vo_name_dibba": "डिब्बा",
+      "vo_name_dibbe": "डिब्बे",
+      "vo_name_gatte": "गत्ते",
+      "vo_name_gubbara": "गुब्बारा",
+      "vo_name_gudda": "गुड्डा",
+      "vo_name_gullak": "गुल्लक",
+      "vo_name_kamal": "कमल",
+      "vo_name_kutta": "कुत्ता",
+      "vo_name_laddoo": "लड्डू",
+      "vo_name_lattu": "लट्टू",
+      "vo_name_makka": "मक्का",
+      "vo_name_mitti": "मिट्टी",
+      "vo_name_munna": "मुन्ना",
+      "vo_name_paka": "पका",
+      "vo_name_pakka": "पक्का",
+      "vo_name_pappu": "पप्पू",
+      "vo_name_pata": "पता",
+      "vo_name_patang": "पतंग",
+      "vo_name_patta": "पत्ता",
+      "vo_name_pilla": "पिल्ला",
+      "vo_name_rasgulla": "रसगुल्ला",
+      "vo_name_rassi": "रस्सी",
+      "vo_name_shakkar": "शक्कर",
+      "vo_name_sikka": "सिक्का",
+      "vo_name_truck": "ट्रक",
+      "vo_name_ullu": "उल्लू",
+      "vo_ok_g6_battakh": "शाबाश! बत्तख शब्द में एक आधा त और एक पूरा त है।",
+      "vo_ok_g6_batti": "शाबाश! बत्ती शब्द में एक आधा त और एक पूरा त है।",
+      "vo_ok_g6_bhutta": "शाबाश! भुट्टा शब्द में एक आधा ट और एक पूरा ट है।",
+      "vo_ok_g6_lattu": "शाबाश! लट्टू शब्द में एक आधा ट और एक पूरा ट है।",
+      "vo_ok_g6_pilla": "शाबाश! पिल्ला शब्द में एक आधा ल और एक पूरा ल है।",
+      "vo_ok_g6_ullu": "शाबाश! उल्लू शब्द में एक आधा ल और एक पूरा ल है।",
+      "vo_pt_tutorial": "चलिए, शुरू करें!",
+      "vo_rev_g10_billi": "बिल्ली में ल दो बार आया है। बिल्ली शब्द पर टैप कीजिए।",
+      "vo_rev_g10_dibbe": "डिब्बे में ब दो बार आया है। डिब्बे शब्द पर टैप कीजिए।",
+      "vo_rev_g10_gatte": "गत्ते में त दो बार आया है। गत्ते शब्द पर टैप कीजिए।",
+      "vo_rev_g10_munna": "मुन्ना में न दो बार आया है। मुन्ना शब्द पर टैप कीजिए।",
+      "vo_rev_g6_battakh": "बत्तख में त दो बार आया है। इसे त वाली सीपी में डालिए।",
+      "vo_rev_g6_batti": "बत्ती में त दो बार आया है। इसे त वाली सीपी में डालिए।",
+      "vo_rev_g6_bhutta": "भुट्टा में ट दो बार आया है। इसे ट वाली सीपी में डालिए।",
+      "vo_rev_g6_lattu": "लट्टू में ट दो बार आया है। इसे ट वाली सीपी में डालिए।",
+      "vo_rev_g6_pilla": "पिल्ला में ल दो बार आया है। इसे ल वाली सीपी में डालिए।",
+      "vo_rev_g6_ullu": "उल्लू में ल दो बार आया है। इसे ल वाली सीपी में डालिए।",
+      "vo_rev_g9_pappu": "पप्पू में प दो बार आया है। पप्पू शब्द पर टैप कीजिए।",
+      "vo_rev_g9_rasgulla": "रसगुल्ला में ल दो बार आया है। रसगुल्ला शब्द पर टैप कीजिए।",
+      "vo_sent_g7_mitti": "मैंने दूध में मिट्टी डाली।",
+      "vo_sent_g7_rassi": "मैंने दूध में रस्सी डाली।",
+      "vo_sent_g7_shakkar": "मैंने दूध में शक्कर डाली।",
+      "vo_sent_g8_balla": "राजू के हाथ में बल्ला है।",
+      "vo_sent_g8_gudda": "राजू के हाथ में गुड्डा है।",
+      "vo_sent_g8_laddoo": "राजू के हाथ में लड्डू है।",
+      "vo_t1_c1": "इस शब्द को देखिए, पता। इसमें त एक बार है।",
+      "vo_t1_c2": "जब पता शब्द में एक आधा त और एक पूरा त आता है, तो शब्द बनता है, पत्ता।",
+      "vo_t1_c3": "अब इस शब्द को देखिए, पका। इसमें क एक बार है।",
+      "vo_t1_c4": "जब पका शब्द में एक आधा क और एक पूरा क आता है, तो शब्द बनता है, पक्का।",
+      "vo_t1_prompt": "आइए, सुनें कि एक ही व्यंजन दो बार आने से शब्द कैसे बदलता है।",
+      "vo_t2_c1": "बिल्ली शब्द में एक बार आधा ल और एक बार पूरा ल आता है। फिर से सुनिए, बिल्ली।",
+      "vo_t2_c2": "मक्का शब्द में एक बार आधा क और एक बार पूरा क आता है। फिर से सुनिए, मक्का।",
+      "vo_t2_prompt": "आइए, देखें कि किसी शब्द में एक ही व्यंजन दो बार कैसे आता है।",
+      "vo_t3_d1": "अम्मा, इसमें म दो बार है।",
+      "vo_t3_d2": "बच्चे, इसमें च दो बार है।",
+      "vo_t3_d3": "लड्डू, इसमें ड दो बार है।",
+      "vo_t3_line": "अम्मा ने बच्चे को लड्डू दिया।",
+      "vo_t3_prompt": "आइए, इस वाक्य में एक जैसे जुड़े अक्षर वाले शब्द ढूँढें।",
+      "vo_t3_summary": "इस वाक्य में तीन शब्द ऐसे हैं, जिनमें एक जैसे जुड़े अक्षर हैं: अम्मा, बच्चे और लड्डू।"
+    },
+    "image": {
+      "obj_balla": "assets/Images/obj_balla.png",
+      "obj_basta": "assets/Images/obj_basta.png",
+      "obj_battakh": "assets/Images/obj_battakh.png",
+      "obj_batti": "assets/Images/obj_batti.png",
+      "obj_bhutta": "assets/Images/obj_bhutta.png",
+      "obj_billi": "assets/Images/obj_billi.png",
+      "obj_chammach": "assets/Images/obj_chammach.png",
+      "obj_dibba": "assets/Images/obj_dibba.png",
+      "obj_ganna": "assets/Images/obj_ganna.png",
+      "obj_gudda": "assets/Images/obj_gudda.png",
+      "obj_gullak": "assets/Images/obj_gullak.png",
+      "obj_kutta": "assets/Images/obj_kutta.png",
+      "obj_laddoo": "assets/Images/obj_laddoo.png",
+      "obj_lattu": "assets/Images/obj_lattu.png",
+      "obj_makka": "assets/Images/obj_makka.png",
+      "obj_mitti": "assets/Images/obj_mitti.png",
+      "obj_paka": "assets/Images/obj_paka.png",
+      "obj_pakka": "assets/Images/obj_pakka.png",
+      "obj_pata": "assets/Images/obj_pata.png",
+      "obj_patta": "assets/Images/obj_patta.png",
+      "obj_pilla": "assets/Images/obj_pilla.png",
+      "obj_pyaaz": "assets/Images/obj_pyaaz.png",
+      "obj_rassi": "assets/Images/obj_rassi.png",
+      "obj_school": "assets/Images/obj_school.png",
+      "obj_shakkar": "assets/Images/obj_shakkar.png",
+      "obj_ullu": "assets/Images/obj_ullu.png",
+      "scn_amma_aam": "assets/Images/scn_amma_aam.png",
+      "scn_amma_laddoo": "assets/Images/scn_amma_laddoo.png",
+      "scn_doodh_shakkar": "assets/Images/scn_doodh_shakkar.png",
+      "scn_munna_billi": "assets/Images/scn_munna_billi.png",
+      "scn_munna_dibba": "assets/Images/scn_munna_dibba.png",
+      "scn_pakshi_patte": "assets/Images/scn_pakshi_patte.png",
+      "scn_pappu_mithai": "assets/Images/scn_pappu_mithai.png",
+      "scn_raju_balla": "assets/Images/scn_raju_balla.png"
+    },
+    "audio_ext": "ogg",
+    "img_ext": "png"
+  }
+}
