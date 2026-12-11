@@ -89,6 +89,7 @@
         "cards": [
           {
             "cat": "एक त",
+            "hide_cat": true,
             "word": "पता",
             "img": "obj_pata",
             "emoji": "📍",
@@ -96,6 +97,7 @@
           },
           {
             "cat": "दो त",
+            "hide_cat": true,
             "word": "पत्ता",
             "img": "obj_patta",
             "emoji": "🍃",
@@ -104,6 +106,7 @@
           },
           {
             "cat": "एक क",
+            "hide_cat": true,
             "word": "पका",
             "img": "obj_paka",
             "emoji": "🥭",
@@ -111,6 +114,7 @@
           },
           {
             "cat": "दो क",
+            "hide_cat": true,
             "word": "पक्का",
             "img": "obj_pakka",
             "emoji": "🧱",

@@ -84,13 +84,13 @@ S = []   # slides
 S.append({"id": "T1", "phase": "tutorial", "eis": "iconic", "type": "NAAM_MEET", "prompt_hi": "एक बार या दो बार?",
           "audio": {"prompt": vo("vo_t1_prompt", "आइए, सुनें कि एक ही व्यंजन दो बार आने से शब्द कैसे बदलता है।")},
           "data": {"cards": [
-              {"cat": "एक त", "word": "पता", "img": "obj_pata", "emoji": "📍",
+              {"cat": "एक त", "hide_cat": True, "word": "पता", "img": "obj_pata", "emoji": "📍",
                "audio": vo("vo_t1_c1", "इस शब्द को देखिए, पता। इसमें त एक बार है।")},
-              {"cat": "दो त", "word": "पत्ता", "img": "obj_patta", "emoji": "🍃", "hl": "त्ता",
+              {"cat": "दो त", "hide_cat": True, "word": "पत्ता", "img": "obj_patta", "emoji": "🍃", "hl": "त्ता",
                "audio": vo("vo_t1_c2", "जब पता शब्द में एक आधा त और एक पूरा त आता है, तो शब्द बनता है, पत्ता।")},
-              {"cat": "एक क", "word": "पका", "img": "obj_paka", "emoji": "🥭",
+              {"cat": "एक क", "hide_cat": True, "word": "पका", "img": "obj_paka", "emoji": "🥭",
                "audio": vo("vo_t1_c3", "अब इस शब्द को देखिए, पका। इसमें क एक बार है।")},
-              {"cat": "दो क", "word": "पक्का", "img": "obj_pakka", "emoji": "🧱", "hl": "क्का",
+              {"cat": "दो क", "hide_cat": True, "word": "पक्का", "img": "obj_pakka", "emoji": "🧱", "hl": "क्का",
                "audio": vo("vo_t1_c4", "जब पका शब्द में एक आधा क और एक पूरा क आता है, तो शब्द बनता है, पक्का।")}],
               }})   # the deck's T1 VO has no rule line
 

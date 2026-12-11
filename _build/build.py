@@ -85,7 +85,8 @@ patch("""          '<span class="nm-eq nm-eq-solo"><b class="ink-glyph">' + c.ca
       """          /* [s03-eq] SME deck p.6: «एक बार आधा ल और एक बार पूरा ल» — the card can show the sum, ल् + ल = ल्ल */
           (c.parts ? '<span class="nm-eq nm-eq-parts"><span class="ink-glyph">' + c.parts[0] + '</span><i>+</i>' +
                      '<span class="ink-glyph">' + c.parts[1] + '</span><i>=</i><b class="ink-glyph">' + c.cat + "</b></span>"
-                   : '<span class="nm-eq nm-eq-solo"><b class="ink-glyph">' + c.cat + "</b></span>") +""")
+                   : '<span class="nm-eq nm-eq-solo"' + (c.hide_cat ? ' style="display:none"' : '') +   /* [s03-nocat] user 2026-12-11: no «एक त / दो त» pill on T1 */
+                     '><b class="ink-glyph">' + c.cat + "</b></span>") +""")
 
 # ------------------------------------------------------------------ TRAIN_TAP: the picture to name (G3)
 patch("""        dropZone: false
