@@ -3762,6 +3762,14 @@ img{-webkit-user-drag:none;-webkit-touch-callout:none;}
    case its r77 cancelGate handles) or leave the game. Only drawn with ?dev / ?nav. */
 .dev-nav{ z-index:2147483600 !important; }
 
+/* [s03-cover] the cover card uses the watercolour panel (sky + wooden floor) instead of start_card.webp */
+.sg-card{
+  background:url("assets/UI/cover-panel-watercolor.webp") center/cover no-repeat;
+  border-radius:36px;
+  box-shadow:0 0 0 6px #fff, 0 14px 34px rgba(20,70,120,.28);
+  overflow:hidden;
+}
+
 /* ---------- [r36] the embedded mini-game ----------
    The stage is 1333x750 and the game is 16:9, so it fills the slide with nothing left over.
    The frame is given the host's full box and its own border-radius; the game paints its own

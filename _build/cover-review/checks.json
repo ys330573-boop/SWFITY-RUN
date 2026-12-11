@@ -1,0 +1,7 @@
+{
+  "desktop": "Images loaded; examples cycle, pause and respond to taps.",
+  "start": "Play passes through the existing tutorial gate and opens the lesson.",
+  "tablet": "Cover content fits viewport; reduced motion has no running animations.",
+  "mobile-landscape": "Cover content fits viewport; reduced motion has no running animations.",
+  "page_errors": []
+}
