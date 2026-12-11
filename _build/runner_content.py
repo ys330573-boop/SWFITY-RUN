@@ -18,6 +18,10 @@ LEVEL_PAIRS = [
      ("पत्ता", "patta", "पतंग", "patang"), ("कुत्ता", "kutta", "कुरता", "kurta")],
 ]
 
+# Level 2, 2nd hint: each word's picture is assets/Images/obj_<id>.png; until that file exists the emoji is shown
+PIC_EMOJI = {"makka": "🌽", "matar": "🫛", "sikka": "🪙", "chhatri": "☂️", "laddoo": "🟠", "jalebi": "🥨",
+             "gubbara": "🎈", "gudiya": "🪆", "patta": "🍃", "patang": "🪁", "kutta": "🐕", "kurta": "👕"}
+
 GOAL = "द्वित्व व्यंजन वाले शब्द पकड़िए।"
 # the game's own lines (same ids as the hand-off, so its code is untouched); the आप register throughout
 LINES = {
@@ -61,3 +65,6 @@ def is_dvitva(w):
 for lv in LEVEL_PAIRS:
     for (w, i, x, j) in lv:
         assert is_dvitva(w) and not is_dvitva(x), (w, x)
+
+for (w, i, x, j) in LEVEL_PAIRS[1]:
+    assert i in PIC_EMOJI and j in PIC_EMOJI, (i, j)

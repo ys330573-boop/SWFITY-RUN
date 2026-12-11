@@ -118,6 +118,51 @@ def runner_js(rc):
         "      ctx.restore();\n"
         "    }\n"
         "  }\n") + js[b:]
+    # 8 · Level 2, 2nd hint (user, 2026-12-11): after the SECOND mistake on a pair, each word's picture appears
+    #     with it - a tile in the card's own frame above the word. The picture is assets/Images/obj_<id>.png,
+    #     loaded the first time it is needed; if the file is not there yet, the tile shows the word's emoji.
+    js = _sub(js, "  /* the wrong one she took goes dull */\n  if(chosen && !w.ok){",
+        "  /* [s03-pic-hint] Level 2, 2nd hint: the word's picture in a tile above its card */\n"
+        "  if(g.target === UU && (g.err || 0) >= 2) drawPicHint(w, ccx, ccy, ch, rr, bw);\n"
+        "  /* the wrong one she took goes dull */\n  if(chosen && !w.ok){", what="pic hint call")
+    emoji = json.dumps(rc.PIC_EMOJI, ensure_ascii=False)
+    js = _sub(js, "function drawOrb(g, i, img, p, y){",
+        "/* [s03-pic-hint] the pictures for the 2nd hint (Level 2). Loaded on first use; a missing file -> its emoji */\n"
+        "const PIC_EMOJI = " + emoji + ";\n"
+        "const PIC_IMG = {};\n"
+        "function picFor(id){\n"
+        "  let e = PIC_IMG[id];\n"
+        "  if(!e){ e = PIC_IMG[id] = { ok:false, bad:false, im:new Image() };\n"
+        "    e.im.onload = () => { e.ok = true; }; e.im.onerror = () => { e.bad = true; };\n"
+        "    e.im.src = \"assets/Images/obj_\" + id + \".png\"; }\n"
+        "  return e;\n"
+        "}\n"
+        "function drawPicHint(w, ccx, ccy, ch, rr, bw){\n"
+        "  const ts = ch*1.55, gap = ch*0.14, tcy = ccy - ch/2 - gap - ts/2;\n"
+        "  ctx.save();\n"
+        "  ctx.shadowColor = \"rgba(70,35,5,.35)\"; ctx.shadowBlur = ch*0.18; ctx.shadowOffsetY = ch*0.06;\n"
+        "  roundRect(ccx - ts/2, tcy - ts/2, ts, ts, rr);\n"
+        "  const fg = ctx.createLinearGradient(0, tcy - ts/2, 0, tcy + ts/2);\n"
+        "  fg.addColorStop(0, \"#f2a85a\"); fg.addColorStop(1, \"#d9823a\");\n"
+        "  ctx.fillStyle = fg; ctx.fill();\n"
+        "  ctx.restore();\n"
+        "  ctx.lineWidth = Math.max(1, bw*0.28); ctx.strokeStyle = \"#8f4f1c\";\n"
+        "  roundRect(ccx - ts/2, tcy - ts/2, ts, ts, rr); ctx.stroke();\n"
+        "  roundRect(ccx - ts/2 + bw, tcy - ts/2 + bw, ts - bw*2, ts - bw*2, rr*0.7);\n"
+        "  ctx.fillStyle = \"#fffaf0\"; ctx.fill();\n"
+        "  /* the little stalk that joins the tile to its card */\n"
+        "  ctx.fillStyle = \"#d9823a\"; ctx.fillRect(ccx - bw*0.6, tcy + ts/2 - 1, bw*1.2, gap + 2);\n"
+        "  const e = picFor(w.id), inner = ts - bw*2 - ts*0.12;\n"
+        "  if(e.ok){\n"
+        "    const k = Math.min(inner / e.im.width, inner / e.im.height), dw = e.im.width*k, dh = e.im.height*k;\n"
+        "    ctx.drawImage(e.im, ccx - dw/2, tcy - dh/2, dw, dh);\n"
+        "  } else if(e.bad && PIC_EMOJI[w.id]){\n"
+        "    ctx.save(); ctx.textAlign = \"center\"; ctx.textBaseline = \"middle\";\n"
+        "    ctx.font = (inner*0.78) + 'px \"Segoe UI Emoji\",\"Noto Color Emoji\",\"Apple Color Emoji\",sans-serif';\n"
+        "    ctx.fillText(PIC_EMOJI[w.id], ccx, tcy + inner*0.04); ctx.restore();\n"
+        "  }\n"
+        "}\n"
+        "function drawOrb(g, i, img, p, y){", what="pic hint fn")
     for gone in ("POOL_U", "POOL_UU", "ONLY_U", "hasUU("):
         if gone in js.replace("// ", ""):
             left = [l for l in js.splitlines() if gone in l and not l.strip().startswith(("/*", "*", "//"))]

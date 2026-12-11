@@ -13200,6 +13200,41 @@ function drawGateBurst(g, cx, y, gw, gh, ok){
    height in its lane, its word written on it by the game. Run into it to catch the word. The right
    one bursts bigger and fades in a shine; a wrong one shakes, dulls and shrinks; and when she took the
    wrong one, the right one gives a gentle pulse so the child sees which it was. Never red. */
+/* [s03-pic-hint] the pictures for the 2nd hint (Level 2). Loaded on first use; a missing file -> its emoji */
+const PIC_EMOJI = {"makka": "🌽", "matar": "🫛", "sikka": "🪙", "chhatri": "☂️", "laddoo": "🟠", "jalebi": "🥨", "gubbara": "🎈", "gudiya": "🪆", "patta": "🍃", "patang": "🪁", "kutta": "🐕", "kurta": "👕"};
+const PIC_IMG = {};
+function picFor(id){
+  let e = PIC_IMG[id];
+  if(!e){ e = PIC_IMG[id] = { ok:false, bad:false, im:new Image() };
+    e.im.onload = () => { e.ok = true; }; e.im.onerror = () => { e.bad = true; };
+    e.im.src = "assets/Images/obj_" + id + ".png"; }
+  return e;
+}
+function drawPicHint(w, ccx, ccy, ch, rr, bw){
+  const ts = ch*1.55, gap = ch*0.14, tcy = ccy - ch/2 - gap - ts/2;
+  ctx.save();
+  ctx.shadowColor = "rgba(70,35,5,.35)"; ctx.shadowBlur = ch*0.18; ctx.shadowOffsetY = ch*0.06;
+  roundRect(ccx - ts/2, tcy - ts/2, ts, ts, rr);
+  const fg = ctx.createLinearGradient(0, tcy - ts/2, 0, tcy + ts/2);
+  fg.addColorStop(0, "#f2a85a"); fg.addColorStop(1, "#d9823a");
+  ctx.fillStyle = fg; ctx.fill();
+  ctx.restore();
+  ctx.lineWidth = Math.max(1, bw*0.28); ctx.strokeStyle = "#8f4f1c";
+  roundRect(ccx - ts/2, tcy - ts/2, ts, ts, rr); ctx.stroke();
+  roundRect(ccx - ts/2 + bw, tcy - ts/2 + bw, ts - bw*2, ts - bw*2, rr*0.7);
+  ctx.fillStyle = "#fffaf0"; ctx.fill();
+  /* the little stalk that joins the tile to its card */
+  ctx.fillStyle = "#d9823a"; ctx.fillRect(ccx - bw*0.6, tcy + ts/2 - 1, bw*1.2, gap + 2);
+  const e = picFor(w.id), inner = ts - bw*2 - ts*0.12;
+  if(e.ok){
+    const k = Math.min(inner / e.im.width, inner / e.im.height), dw = e.im.width*k, dh = e.im.height*k;
+    ctx.drawImage(e.im, ccx - dw/2, tcy - dh/2, dw, dh);
+  } else if(e.bad && PIC_EMOJI[w.id]){
+    ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.font = (inner*0.78) + 'px "Segoe UI Emoji","Noto Color Emoji","Apple Color Emoji",sans-serif';
+    ctx.fillText(PIC_EMOJI[w.id], ccx, tcy + inner*0.04); ctx.restore();
+  }
+}
 function drawOrb(g, i, img, p, y){
   /* [r120] Yasir: "remove the fruits - the words should only be in the card". The golden orb is gone: the
      word's card alone floats at chest height in its lane, and everything the orb did, the card does - the
@@ -13291,6 +13326,8 @@ function drawOrb(g, i, img, p, y){
     }
   }
 
+  /* [s03-pic-hint] Level 2, 2nd hint: the word's picture in a tile above its card */
+  if(g.target === UU && (g.err || 0) >= 2) drawPicHint(w, ccx, ccy, ch, rr, bw);
   /* the wrong one she took goes dull */
   if(chosen && !w.ok){
     ctx.save(); ctx.globalCompositeOperation = "multiply";
