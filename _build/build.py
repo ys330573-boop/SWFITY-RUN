@@ -135,6 +135,60 @@ patch("""      p.innerHTML = '<span class="ink-glyph">' + c.word + "</span>";
       else p.innerHTML = '<span class="ink-glyph">' + c.word + "</span>";
       m.appendChild(p);""")
 
+# ------------------------------------------------------------------ cover: wooden tags on a rope + 3D title (user's scheme 4)
+# The rope runs edge to edge across the panel; the 4 tags swing in one by one. The tags sit left and right of
+# the play button (x 487-627, y 304-444 in the 1114 x 456 card), so nothing covers it.
+patch("""    const m = document.createElement("div");
+    m.className = "ml-mala";
+    m.innerHTML = '<svg class="ml-thread" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true">' +""",
+      """    /* [s03-cover-tags] scheme 4: the rope edge to edge, wooden tags that swing in one by one */
+    if(window.S03_TAGS){ window.S03_TAGS(el, hero); const t0 = document.getElementById("sgTitle"); if(t0) window.S03_TITLE3D(t0);
+      const box0 = el.closest && el.closest(".sg-content"); if(box0) box0.classList.add("has-hero", "s03-tags-land"); return; }
+    const m = document.createElement("div");
+    m.className = "ml-mala";
+    m.innerHTML = '<svg class="ml-thread" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true">' +""")
+patch("""  /* ================================================================ the moti LANDING */""",
+      """  /* [s03-cover-tags] the cover: a 3D title and wooden tags on a rope (the user's scheme 4) */
+  window.S03_TITLE3D = function(t){
+    const txt = (t.dataset.s03t || t.textContent || "").trim(); if(!txt) return;
+    if(t.dataset.s03t === txt && t.querySelector(".t3w")) return;
+    t.dataset.s03t = txt; t.classList.add("s03-t3d");
+    const words = txt.split(/\\s+/), n = words.length;
+    t.innerHTML = words.map((w, i) => {
+      const r = n > 1 ? (-5 + 10 * i / (n - 1)) : 0;
+      return '<span class="t3w" data-t="' + w + '" style="transform:rotate(' + r + 'deg)"><span class="t3f">' + w + "</span></span>";
+    }).join(" ");
+  };
+  window.S03_TAGS = function(el, hero){
+    const W = 1114, Y0 = 128, SAG = 180;            /* the rope: y(x) = Y0 + SAG * t(1-t), t = x / W */
+    const XS = [250, 410, 704, 864];                 /* tag centres: two left of the play button, two right */
+    const ropeY = x => { const t = x / W; return Y0 + SAG * t * (1 - t); };
+    const wrap = document.createElement("div");
+    wrap.className = "s03-tags";
+    wrap.innerHTML = '<svg class="s03-rope" viewBox="0 0 ' + W + ' 456" preserveAspectRatio="none" aria-hidden="true">' +
+      '<path d="M-4 ' + Y0 + ' Q' + (W / 2) + ' ' + (Y0 + SAG / 2) + ' ' + (W + 4) + ' ' + Y0 + '" fill="none" stroke="#8B6A3E" ' +
+      'stroke-width="6" stroke-linecap="round"/></svg>';
+    (hero.cells || []).slice(0, 4).forEach((c, i) => {
+      const x = XS[i], tg = document.createElement("div");
+      tg.className = "s03-tag";
+      tg.style.left = (x - 52) + "px"; tg.style.top = Math.round(ropeY(x)) + "px";
+      tg.style.setProperty("--from", (-x - 80) + "px");
+      tg.style.animationDelay = (0.5 + i * 0.6) + "s";
+      tg.innerHTML = '<span class="s03-nail"></span><div class="s03-board"><span class="s03-hole"></span>' +
+        '<span class="s03-pic">' + imgOrEmoji(c.img, c.emoji, "s03-img", "s03-emoji") + "</span>" +
+        '<span class="s03-word ink-glyph">' + c.word + "</span></div>";
+      wrap.appendChild(tg);
+    });
+    const card = el.closest(".sg-card") || el;
+    card.appendChild(wrap);
+    el.classList.add("show");
+  };
+
+  /* ================================================================ the moti LANDING */""")
+patch("""  $("sgTitle").textContent = (CARD.title.hi || "").split(/[:：(]/)[0].trim();""",
+      """  $("sgTitle").textContent = (CARD.title.hi || "").split(/[:：(]/)[0].trim();
+  try{ delete $("sgTitle").dataset.s03t; if(window.S03_TITLE3D && CARD.landing_hero && CARD.landing_hero.kind === "moti") window.S03_TITLE3D($("sgTitle")); }catch(e){}""")
+
 # ------------------------------------------------------------------ MG1: the hand-off's runner game (its slide 19)
 import build_runner, runner_content  # noqa: E402
 patch("  SlideModules.NAAM_MEET = {",
