@@ -3799,6 +3799,13 @@ img{-webkit-user-drag:none;-webkit-touch-callout:none;}
 .s03-word.ink-glyph{transform:none !important;margin-top:2px;}   /* the engine's ink-glyph lift (-18px) put the word on the picture */
 .sg-title.s03-t3d,.sg-title.s03-t3d.compact{top:18px;}            /* the अनुस्वार dot must stay inside the panel */
 
+/* [s03-cover-clip] user 2026-12-13: the card of scheme 1 - a white polaroid card held by a wooden clip on the jute rope */
+.s03-tag{padding-top:14px;}
+.s03-clip{position:absolute;left:50%;top:-8px;width:14px;height:30px;margin-left:-7px;z-index:2;border-radius:3px;
+  background:linear-gradient(90deg,#C8925A,#E6B47A,#C8925A);box-shadow:0 2px 3px rgba(0,0,0,.25);}
+.s03-board{background:#fff;border:0;border-radius:14px;padding:14px 6px 6px;box-shadow:0 6px 12px rgba(60,40,10,.22);}
+.s03-word{color:#C2410C;}
+
 /* ---------- [r36] the embedded mini-game ----------
    The stage is 1333x750 and the game is 16:9, so it fills the slide with nothing left over.
    The frame is given the host's full box and its own border-radius; the game paints its own
@@ -17258,15 +17265,15 @@ if(document.fonts && document.fonts.load){
     const wrap = document.createElement("div");
     wrap.className = "s03-tags";
     wrap.innerHTML = '<svg class="s03-rope" viewBox="0 0 ' + W + ' 456" preserveAspectRatio="none" aria-hidden="true">' +
-      '<path d="M-4 ' + Y0 + ' Q' + (W / 2) + ' ' + (Y0 + SAG / 2) + ' ' + (W + 4) + ' ' + Y0 + '" fill="none" stroke="#8B6A3E" ' +
-      'stroke-width="6" stroke-linecap="round"/></svg>';
+      '<path d="M-4 ' + Y0 + ' Q' + (W / 2) + ' ' + (Y0 + SAG / 2) + ' ' + (W + 4) + ' ' + Y0 + '" fill="none" stroke="#A0773F" ' +
+      'stroke-width="6" stroke-linecap="round" stroke-dasharray="2 9"/></svg>';   /* the jute rope, dotted (scheme 1) */
     (hero.cells || []).slice(0, 4).forEach((c, i) => {
       const x = XS[i], tg = document.createElement("div");
       tg.className = "s03-tag";
       tg.style.left = (x - 52) + "px"; tg.style.top = Math.round(ropeY(x)) + "px";
       tg.style.setProperty("--from", (-x - 80) + "px");
       tg.style.animationDelay = (0.5 + i * 0.6) + "s";
-      tg.innerHTML = '<span class="s03-nail"></span><div class="s03-board"><span class="s03-hole"></span>' +
+      tg.innerHTML = '<span class="s03-clip"></span><div class="s03-board">' +
         '<span class="s03-pic">' + imgOrEmoji(c.img, c.emoji, "s03-img", "s03-emoji") + "</span>" +
         '<span class="s03-word ink-glyph">' + c.word + "</span></div>";
       wrap.appendChild(tg);

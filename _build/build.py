@@ -167,15 +167,15 @@ patch("""  /* ================================================================ t
     const wrap = document.createElement("div");
     wrap.className = "s03-tags";
     wrap.innerHTML = '<svg class="s03-rope" viewBox="0 0 ' + W + ' 456" preserveAspectRatio="none" aria-hidden="true">' +
-      '<path d="M-4 ' + Y0 + ' Q' + (W / 2) + ' ' + (Y0 + SAG / 2) + ' ' + (W + 4) + ' ' + Y0 + '" fill="none" stroke="#8B6A3E" ' +
-      'stroke-width="6" stroke-linecap="round"/></svg>';
+      '<path d="M-4 ' + Y0 + ' Q' + (W / 2) + ' ' + (Y0 + SAG / 2) + ' ' + (W + 4) + ' ' + Y0 + '" fill="none" stroke="#A0773F" ' +
+      'stroke-width="6" stroke-linecap="round" stroke-dasharray="2 9"/></svg>';   /* the jute rope, dotted (scheme 1) */
     (hero.cells || []).slice(0, 4).forEach((c, i) => {
       const x = XS[i], tg = document.createElement("div");
       tg.className = "s03-tag";
       tg.style.left = (x - 52) + "px"; tg.style.top = Math.round(ropeY(x)) + "px";
       tg.style.setProperty("--from", (-x - 80) + "px");
       tg.style.animationDelay = (0.5 + i * 0.6) + "s";
-      tg.innerHTML = '<span class="s03-nail"></span><div class="s03-board"><span class="s03-hole"></span>' +
+      tg.innerHTML = '<span class="s03-clip"></span><div class="s03-board">' +
         '<span class="s03-pic">' + imgOrEmoji(c.img, c.emoji, "s03-img", "s03-emoji") + "</span>" +
         '<span class="s03-word ink-glyph">' + c.word + "</span></div>";
       wrap.appendChild(tg);

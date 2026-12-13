@@ -1,0 +1,77 @@
+{
+  "tool": "built-in image_gen",
+  "assets": [
+    {
+      "id": "makka",
+      "hi": "मक्का",
+      "file": "obj_makka.png",
+      "prompt": "Use case: illustration-story. Single isolated object asset for a Grade 3 Hindi educational game. STYLE: polished hand-painted digital cartoon, softly rounded dimensional forms, rich vibrant colors, fine restrained outlines, gentle highlights and shading, charming children's textbook illustration. Square canvas, centered subject, complete object fully in frame with 10 percent margin. Actual transparent alpha background, clean edges. No background haze, glow, floor, ground shadow, scenery, frame, sticker border, text, labels, watermark or extra props. Subject: One golden corn cob with fresh green husks peeled back."
+    },
+    {
+      "id": "matar",
+      "hi": "मटर",
+      "file": "obj_matar.png",
+      "prompt": "Use case: illustration-story. Single isolated object asset for a Grade 3 Hindi educational game. STYLE: polished hand-painted digital cartoon, softly rounded dimensional forms, rich vibrant colors, fine restrained outlines, gentle highlights and shading, charming children's textbook illustration. Square canvas, centered subject, complete object fully in frame with 10 percent margin. Actual transparent alpha background, clean edges. No background haze, glow, floor, ground shadow, scenery, frame, sticker border, text, labels, watermark or extra props. Subject: One open green pea pod revealing a row of peas, two loose peas beside it."
+    },
+    {
+      "id": "sikka",
+      "hi": "सिक्का",
+      "file": "obj_sikka.png",
+      "prompt": "Use case: illustration-story. Single isolated object asset for a Grade 3 Hindi educational game. STYLE: polished hand-painted digital cartoon, softly rounded dimensional forms, rich vibrant colors, fine restrained outlines, gentle highlights and shading, charming children's textbook illustration. Square canvas, centered subject, complete object fully in frame with 10 percent margin. Actual transparent alpha background, clean edges. No background haze, glow, floor, ground shadow, scenery, frame, sticker border, text, labels, watermark or extra props. Subject: One gold coin, slightly angled, ridged rim and simple embossed star, no writing."
+    },
+    {
+      "id": "chhatri",
+      "hi": "छतरी",
+      "file": "obj_chhatri.png",
+      "prompt": "Use case: illustration-story. Single isolated object asset for a Grade 3 Hindi educational game. STYLE: polished hand-painted digital cartoon, softly rounded dimensional forms, rich vibrant colors, fine restrained outlines, gentle highlights and shading, charming children's textbook illustration. Square canvas, centered subject, complete object fully in frame with 10 percent margin. Actual transparent alpha background, clean edges. No background haze, glow, floor, ground shadow, scenery, frame, sticker border, text, labels, watermark or extra props. Subject: One open umbrella with red yellow and blue panels, shaft and curved hook handle."
+    },
+    {
+      "id": "laddoo",
+      "hi": "लड्डू",
+      "file": "obj_laddoo.png",
+      "prompt": "Use case: illustration-story. Single isolated asset for Grade 3 Hindi game. Polished hand-painted digital cartoon, rounded dimensional forms, rich vibrant colors, restrained outlines, gentle highlights and shading, children's textbook illustration. Square canvas, centered complete object with 10 percent margin. Fully transparent alpha background. No haze, glow, floor, shadow, scenery, frame, text, watermark or extra props. Subject: Three round golden orange Indian boondi laddoo sweets in a small pile, textured tiny boondi pearls, no plate."
+    },
+    {
+      "id": "jalebi",
+      "hi": "जलेबी",
+      "file": "obj_jalebi.png",
+      "prompt": "Use case: illustration-story. Single isolated asset for Grade 3 Hindi game. Polished hand-painted digital cartoon, rounded dimensional forms, rich vibrant colors, restrained outlines, gentle highlights and shading, children's textbook illustration. Square canvas, centered complete object with 10 percent margin. Fully transparent alpha background. No haze, glow, floor, shadow, scenery, frame, text, watermark or extra props. Subject: Three orange Indian jalebi sweets, recognizable irregular spiral loops of fried batter with glossy sugar syrup, no plate."
+    },
+    {
+      "id": "gubbara",
+      "hi": "गुब्बारा",
+      "file": "obj_gubbara.png",
+      "prompt": "Use case: illustration-story. Single isolated asset for Grade 3 Hindi game. Polished hand-painted digital cartoon, rounded dimensional forms, rich vibrant colors, restrained outlines, gentle highlights and shading, children's textbook illustration. Square canvas, centered complete object with 10 percent margin. Fully transparent alpha background. No haze, glow, floor, shadow, scenery, frame, text, watermark or extra props. Subject: One inflated red balloon with tied neck and curved string fully visible."
+    },
+    {
+      "id": "gudiya",
+      "hi": "गुड़िया",
+      "file": "obj_gudiya.png",
+      "prompt": "Use case: illustration-story. Single isolated object asset for a Grade 3 Hindi educational game. STYLE: polished hand-painted digital cartoon, softly rounded dimensional forms, rich vibrant colors, fine restrained outlines, gentle highlights and shading, charming children's textbook illustration. Square canvas, centered subject, complete object fully in frame with 10 percent margin. Actual transparent alpha background, clean edges. No background haze, glow, floor, ground shadow, scenery, frame, sticker border, text, labels, watermark or extra props. Subject: One fabric toy doll with brown fabric skin, black yarn pigtails, pink dress and shoes, seated, visible stitched toy construction."
+    },
+    {
+      "id": "patta",
+      "hi": "पत्ता",
+      "file": "obj_patta.png",
+      "prompt": "Use case: illustration-story. Single isolated asset for Grade 3 Hindi game. Polished hand-painted digital cartoon, rounded dimensional forms, rich vibrant colors, restrained outlines, gentle highlights and shading, children's textbook illustration. Square canvas, centered complete object with 10 percent margin. Fully transparent alpha background. No haze, glow, floor, shadow, scenery, frame, text, watermark or extra props. Subject: One fresh green broad peepal leaf with pointed tip, branching veins and short stem."
+    },
+    {
+      "id": "patang",
+      "hi": "पतंग",
+      "file": "obj_patang.png",
+      "prompt": "Use case: illustration-story. Single isolated asset for Grade 3 Hindi game. Polished hand-painted digital cartoon, rounded dimensional forms, rich vibrant colors, restrained outlines, gentle highlights and shading, children's textbook illustration. Square canvas, centered complete object with 10 percent margin. Fully transparent alpha background. No haze, glow, floor, shadow, scenery, frame, text, watermark or extra props. Subject: One traditional diamond shaped Indian paper kite with red yellow blue green panels, cross spars, short ribbon tail with two bows."
+    },
+    {
+      "id": "kutta",
+      "hi": "कुत्ता",
+      "file": "obj_kutta.png",
+      "prompt": "Use case: illustration-story. Single isolated asset for Grade 3 Hindi game. Polished hand-painted digital cartoon, rounded dimensional forms, rich vibrant colors, restrained outlines, gentle highlights and shading, children's textbook illustration. Square canvas, centered complete object with 10 percent margin. Fully transparent alpha background. No haze, glow, floor, shadow, scenery, frame, text, watermark or extra props. Subject: One friendly golden brown dog sitting, floppy ears, cream chest, paws and tail fully visible, no clothes."
+    },
+    {
+      "id": "kurta",
+      "hi": "कुरता",
+      "file": "obj_kurta.png",
+      "prompt": "Use case: illustration-story. Single isolated asset for Grade 3 Hindi game. Polished hand-painted digital cartoon, rounded dimensional forms, rich vibrant colors, restrained outlines, gentle highlights and shading, children's textbook illustration. Square canvas, centered complete object with 10 percent margin. Fully transparent alpha background. No haze, glow, floor, shadow, scenery, frame, text, watermark or extra props. Subject: One turquoise Indian knee length kurta garment, long sleeves, mandarin collar, short button placket, side slits, front view. Empty garment, no person, trousers or hanger."
+    }
+  ]
+}

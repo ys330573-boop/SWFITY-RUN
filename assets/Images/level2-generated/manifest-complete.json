@@ -1,0 +1,89 @@
+﻿{
+    "tool":  "built-in image_gen",
+    "assets":  [
+                   {
+                       "id":  "makka",
+                       "hi":  "मक्का",
+                       "source":  "C:\\Users\\ys330\\.codex\\generated_images\\01a26438-930f-70b1-a812-6ac29efc33ec\\exec-ace0f1d9-0c2f-4114-8af7-f8d15dd19708.png",
+                       "file":  "obj_makka.png",
+                       "prompt":  "Use case: illustration-story. Single isolated object asset for a Grade 3 Hindi educational game. One ripe golden yellow corn cob with a few fresh green husk leaves peeled back, upright slightly tilted. Consistent polished hand-painted digital cartoon illustration, softly rounded dimensional forms, vibrant rich colors, fine restrained dark outlines, gentle highlights and shading, charming children\u0027s textbook art, matching a glossy illustrated golden corn cob with green husks. NOT photorealistic, NOT flat emoji, NOT watercolor background. Square canvas, centered, entire object fully in frame, generous transparent margin 10 percent, readable silhouette at small size. Actual transparent alpha background. No background, no floor, no ground shadow, no backdrop, no frame, no sticker border, no text, no labels, no letters, no watermark, no extra props."
+                   },
+                   {
+                       "id":  "matar",
+                       "hi":  "मटर",
+                       "source":  "C:\\Users\\ys330\\.codex\\generated_images\\01a26438-930f-70b1-a812-6ac29efc33ec\\exec-486c69f9-63d3-4c9a-ab67-7cfdd5a6ba16.png",
+                       "file":  "obj_matar.png",
+                       "prompt":  "Use case: illustration-story. Single isolated object asset for a Grade 3 Hindi educational game. One fresh green pea pod opened to clearly reveal a neat row of round green peas, with two loose peas beside it. Consistent polished hand-painted digital cartoon illustration, softly rounded dimensional forms, vibrant rich colors, fine restrained dark outlines, gentle highlights and shading, charming children\u0027s textbook art, matching a glossy illustrated golden corn cob with green husks. NOT photorealistic, NOT flat emoji, NOT watercolor background. Square canvas, centered, entire object fully in frame, generous transparent margin 10 percent, readable silhouette at small size. Actual transparent alpha background. No background, no floor, no ground shadow, no backdrop, no frame, no sticker border, no text, no labels, no letters, no watermark, no extra props."
+                   },
+                   {
+                       "id":  "sikka",
+                       "hi":  "सिक्का",
+                       "source":  "C:\\Users\\ys330\\.codex\\generated_images\\01a26438-930f-70b1-a812-6ac29efc33ec\\exec-0065e492-5433-44fa-baa0-d56803427007.png",
+                       "file":  "obj_sikka.png",
+                       "prompt":  "Use case: illustration-story. Single isolated object asset for a Grade 3 Hindi educational game. One gold coin in slight three-quarter view, thick ridged rim, simple embossed five-point star in center. No writing or digits. Consistent polished hand-painted digital cartoon illustration, softly rounded dimensional forms, vibrant rich colors, fine restrained dark outlines, gentle highlights and shading, charming children\u0027s textbook art, matching a glossy illustrated golden corn cob with green husks. NOT photorealistic, NOT flat emoji, NOT watercolor background. Square canvas, centered, entire object fully in frame, generous transparent margin 10 percent, readable silhouette at small size. Actual transparent alpha background. No background, no floor, no ground shadow, no backdrop, no frame, no sticker border, no text, no labels, no letters, no watermark, no extra props."
+                   },
+                   {
+                       "id":  "chhatri",
+                       "hi":  "छतरी",
+                       "source":  "C:\\Users\\ys330\\.codex\\generated_images\\01a26438-930f-70b1-a812-6ac29efc33ec\\exec-a6c1efde-3987-4318-a388-2af356d8676d.png",
+                       "file":  "obj_chhatri.png",
+                       "prompt":  "Use case: illustration-story. Single isolated object asset for a Grade 3 Hindi educational game. One open cheerful umbrella with red yellow and blue canopy panels, visible shaft and curved hook handle, slightly tilted. Consistent polished hand-painted digital cartoon illustration, softly rounded dimensional forms, vibrant rich colors, fine restrained dark outlines, gentle highlights and shading, charming children\u0027s textbook art, matching a glossy illustrated golden corn cob with green husks. NOT photorealistic, NOT flat emoji, NOT watercolor background. Square canvas, centered, entire object fully in frame, generous transparent margin 10 percent, readable silhouette at small size. Actual transparent alpha background. No background, no floor, no ground shadow, no backdrop, no frame, no sticker border, no text, no labels, no letters, no watermark, no extra props."
+                   },
+                   {
+                       "id":  "laddoo",
+                       "hi":  "लड्डू",
+                       "source":  "C:\\Users\\ys330\\.codex\\generated_images\\01a26438-930f-70b1-a812-6ac29efc33ec\\exec-368c80f2-f7bf-4b27-9678-626e5df6282f.png",
+                       "file":  "obj_laddoo.png",
+                       "prompt":  "Use case: illustration-story. Single isolated object asset for a Grade 3 Hindi educational game. Three golden orange Indian boondi laddoo sweets in a small triangular pile, clearly round with detailed tiny boondi pearls and a few pistachio slivers. No plate. Consistent polished hand-painted digital cartoon illustration, softly rounded dimensional forms, vibrant rich colors, fine restrained dark outlines, gentle highlights and shading, charming children\u0027s textbook art, matching a glossy illustrated golden corn cob with green husks. NOT photorealistic, NOT flat emoji, NOT watercolor background. Square canvas, centered, entire object fully in frame, generous transparent margin 10 percent, readable silhouette at small size. Actual transparent alpha background. No background, no floor, no ground shadow, no backdrop, no frame, no sticker border, no text, no labels, no letters, no watermark, no extra props."
+                   },
+                   {
+                       "id":  "jalebi",
+                       "hi":  "जलेबी",
+                       "source":  "C:\\Users\\ys330\\.codex\\generated_images\\01a26438-930f-70b1-a812-6ac29efc33ec\\exec-cb6c5bc4-6ad7-4b28-b945-837f41ec7fc3.png",
+                       "file":  "obj_jalebi.png",
+                       "prompt":  "Use case: illustration-story. Single isolated object asset for a Grade 3 Hindi educational game. Three bright orange Indian jalebi sweets overlapping in a small pile, distinctive irregular concentric spiral loops of fried batter with glossy sugar syrup, not pretzels. No plate. Consistent polished hand-painted digital cartoon illustration, softly rounded dimensional forms, vibrant rich colors, fine restrained dark outlines, gentle highlights and shading, charming children\u0027s textbook art, matching a glossy illustrated golden corn cob with green husks. NOT photorealistic, NOT flat emoji, NOT watercolor background. Square canvas, centered, entire object fully in frame, generous transparent margin 10 percent, readable silhouette at small size. Actual transparent alpha background. No background, no floor, no ground shadow, no backdrop, no frame, no sticker border, no text, no labels, no letters, no watermark, no extra props."
+                   },
+                   {
+                       "id":  "gubbara",
+                       "hi":  "गुब्बारा",
+                       "source":  "C:\\Users\\ys330\\.codex\\generated_images\\01a26438-930f-70b1-a812-6ac29efc33ec\\exec-647d005e-15fd-4998-b769-8d902e502428.png",
+                       "file":  "obj_gubbara.png",
+                       "prompt":  "Use case: illustration-story. Single isolated object asset for a Grade 3 Hindi educational game. One inflated bright red oval balloon, tied knot and a gently curving short string fully visible. Consistent polished hand-painted digital cartoon illustration, softly rounded dimensional forms, vibrant rich colors, fine restrained dark outlines, gentle highlights and shading, charming children\u0027s textbook art, matching a glossy illustrated golden corn cob with green husks. NOT photorealistic, NOT flat emoji, NOT watercolor background. Square canvas, centered, entire object fully in frame, generous transparent margin 10 percent, readable silhouette at small size. Actual transparent alpha background. No background, no floor, no ground shadow, no backdrop, no frame, no sticker border, no text, no labels, no letters, no watermark, no extra props."
+                   },
+                   {
+                       "id":  "gudiya",
+                       "hi":  "गुड़िया",
+                       "source":  "C:\\Users\\ys330\\.codex\\generated_images\\01a26438-930f-70b1-a812-6ac29efc33ec\\exec-be7c491d-4d4f-4789-a329-009819e38536.png",
+                       "file":  "obj_gudiya.png",
+                       "prompt":  "Use case: illustration-story. Single isolated object asset for a Grade 3 Hindi educational game. One charming toy doll with visible stitched fabric toy construction, black yarn pigtails, warm brown fabric skin, round friendly eyes, pink dress and little shoes, seated with full body visible. Clearly a doll not a real child. Consistent polished hand-painted digital cartoon illustration, softly rounded dimensional forms, vibrant rich colors, fine restrained dark outlines, gentle highlights and shading, charming children\u0027s textbook art, matching a glossy illustrated golden corn cob with green husks. NOT photorealistic, NOT flat emoji, NOT watercolor background. Square canvas, centered, entire object fully in frame, generous transparent margin 10 percent, readable silhouette at small size. Actual transparent alpha background. No background, no floor, no ground shadow, no backdrop, no frame, no sticker border, no text, no labels, no letters, no watermark, no extra props."
+                   },
+                   {
+                       "id":  "patta",
+                       "hi":  "पत्ता",
+                       "source":  "C:\\Users\\ys330\\.codex\\generated_images\\01a26438-930f-70b1-a812-6ac29efc33ec\\exec-eb30c517-1ac7-4811-aa98-6bf34fadcbe9.png",
+                       "file":  "obj_patta.png",
+                       "prompt":  "Use case: illustration-story. Single isolated object asset for a Grade 3 Hindi educational game. One fresh bright green broad peepal leaf with pointed tip, clearly visible branching veins and a short stem, gently diagonal. Consistent polished hand-painted digital cartoon illustration, softly rounded dimensional forms, vibrant rich colors, fine restrained dark outlines, gentle highlights and shading, charming children\u0027s textbook art, matching a glossy illustrated golden corn cob with green husks. NOT photorealistic, NOT flat emoji, NOT watercolor background. Square canvas, centered, entire object fully in frame, generous transparent margin 10 percent, readable silhouette at small size. Actual transparent alpha background. No background, no floor, no ground shadow, no backdrop, no frame, no sticker border, no text, no labels, no letters, no watermark, no extra props."
+                   },
+                   {
+                       "id":  "patang",
+                       "hi":  "पतंग",
+                       "source":  "C:/Users/ys330/.codex/generated_images/01a264bf-1602-7a22-8a7c-3bc56e5b6491/exec-5f905409-6717-411b-a6cb-728f181949cf.png",
+                       "file":  "obj_patang-v2.png",
+                       "prompt":  "Preserve the colorful cartoon kite and ribbon tail. Remove all background haze and glow. Fully transparent background, clean alpha edges, no shadow or text."
+                   },
+                   {
+                       "id":  "kutta",
+                       "hi":  "कुत्ता",
+                       "source":  "C:\\Users\\ys330\\.codex\\generated_images\\01a26438-930f-70b1-a812-6ac29efc33ec\\exec-74370c77-6e9e-495d-b80c-2e65f9db6123.png",
+                       "file":  "obj_kutta.png",
+                       "prompt":  "Use case: illustration-story. Single isolated object asset for a Grade 3 Hindi educational game. One friendly golden brown puppy sitting, floppy ears, bright eyes, small dark nose, cream chest, four paws and wagging tail fully visible. Natural dog, no clothing. Consistent polished hand-painted digital cartoon illustration, softly rounded dimensional forms, vibrant rich colors, fine restrained dark outlines, gentle highlights and shading, charming children\u0027s textbook art, matching a glossy illustrated golden corn cob with green husks. NOT photorealistic, NOT flat emoji, NOT watercolor background. Square canvas, centered, entire object fully in frame, generous transparent margin 10 percent, readable silhouette at small size. Actual transparent alpha background. No background, no floor, no ground shadow, no backdrop, no frame, no sticker border, no text, no labels, no letters, no watermark, no extra props."
+                   },
+                   {
+                       "id":  "kurta",
+                       "hi":  "कुरता",
+                       "source":  "C:\\Users\\ys330\\.codex\\generated_images\\01a26438-930f-70b1-a812-6ac29efc33ec\\exec-c9197b5a-8a1e-4bca-b397-8c40b75fa764.png",
+                       "file":  "obj_kurta.png",
+                       "prompt":  "Use case: illustration-story. Single isolated object asset for a Grade 3 Hindi educational game. One turquoise blue Indian knee-length kurta garment with long sleeves, mandarin collar, short button placket and side slits, laid out in clear front view, sleeves gently spread. Empty garment only, no person, no hanger, no trousers. Consistent polished hand-painted digital cartoon illustration, softly rounded dimensional forms, vibrant rich colors, fine restrained dark outlines, gentle highlights and shading, charming children\u0027s textbook art, matching a glossy illustrated golden corn cob with green husks. NOT photorealistic, NOT flat emoji, NOT watercolor background. Square canvas, centered, entire object fully in frame, generous transparent margin 10 percent, readable silhouette at small size. Actual transparent alpha background. No background, no floor, no ground shadow, no backdrop, no frame, no sticker border, no text, no labels, no letters, no watermark, no extra props."
+                   }
+               ]
+}
