@@ -93,3 +93,11 @@
   background:linear-gradient(90deg,#C8925A,#E6B47A,#C8925A);box-shadow:0 2px 3px rgba(0,0,0,.25);}
 .s03-board{background:#fff;border:0;border-radius:14px;padding:14px 6px 6px;box-shadow:0 6px 12px rgba(60,40,10,.22);}
 .s03-word{color:#C2410C;}
+
+/* [s03-clothesline] user 2026-12-13: the cards slide in from the right along a real rope (driven by JS);
+   once in place each one sways gently in its own breeze. The entrance is on .s03-tag, the breeze on .s03-sway. */
+.s03-tag{animation:none !important;}
+.s03-sway{transform-origin:50% 0;}
+.s03-sway.s03-breeze{animation:s03Breeze var(--sw-d,3.6s) ease-in-out infinite;}
+@keyframes s03Breeze{0%,100%{transform:rotate(calc(var(--sw-a,1.6deg) * -1))}50%{transform:rotate(var(--sw-a,1.6deg))}}
+@media (prefers-reduced-motion:reduce){ .s03-sway.s03-breeze{animation:none;} }

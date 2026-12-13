@@ -1,0 +1,87 @@
+/* ============================================================== [s03-ref] HI03H11_L01_S01's layout and QA behaviour
+   The reference: github.com/Prashantkumar12345678/Bindu-aur-Chandrabindu @2c13779 (HI03H11_L01_S01/index.html).
+   Every number below was measured in that build on its 1333 x 750 stage. Its FLN animation kit (the cover's drifting
+   stars) is vendored unchanged in fln_kit.css / fln_kit.js; this file is the rest, written for this engine's classes. */
+
+/* ---- (1) cover card: 1229 x 646, 52 px in from every edge, 8 px white rim inside, radius 40 (ref [HI03] 12-09) ---- */
+.start-gate .sg-card{ width:1229px !important; height:646px !important; max-width:none !important; border-radius:40px !important;
+  box-shadow:inset 0 0 0 8px #fff, 0 18px 40px rgba(0,47,118,.25) !important; }
+/* the wooden tags a size up, so the taller card is filled (they hang from the same point on the rope) */
+.s03-tag{ scale:1.32; }
+
+/* ---- (2) teach screens' blue box: 1229 x 646, 52 px in from every edge (ref [HI03] 12-09) ---- */
+#stage.tut .tut-card{ flex:0 0 auto !important; width:1229px !important; height:646px !important; max-width:none !important;
+  align-self:flex-start !important; margin:52px auto auto !important; }
+
+/* ---- (3) the teach thumbnail box (T1/T2 name cards, T3's picture): 300 x 330, 5 px grey rim, radius 30, pastel ----
+   the ref's .pl-card: 5px #C3C9D2, radius 30, #F2FBF8 / #F6F2FF, 0 14px 28px rgba(11,61,140,.14). The pictures stay. */
+.stage:not(.quest) .nm-card{ width:300px !important; height:330px !important; min-height:0 !important; box-sizing:border-box;
+  border:5px solid #C3C9D2; border-radius:30px; background:#F2FBF8;
+  box-shadow:0 14px 28px rgba(11,61,140,.14); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; padding:14px 12px 12px; }
+.stage:not(.quest) .nm-card:is(.nm-c1,.nm-c3){ background:#F6F2FF; }
+.stage:not(.quest) .nm-card .nm-pic{ display:flex; align-items:center; justify-content:center; width:100%; height:190px; flex:0 0 auto; }
+.stage:not(.quest) .nm-card .nm-img{ width:100% !important; height:190px !important; object-fit:contain !important; background:transparent !important; border-radius:0; }
+.stage:not(.quest) .nm-card.is-on{ border-color:#FF8A00; background:#FFF1E0; }
+.stage.tut .wh-has-scene .wh-simg{ width:300px !important; height:330px !important; box-sizing:border-box; padding:12px;
+  border:5px solid #C3C9D2 !important; border-radius:30px !important; background:#F2FBF8 !important; box-shadow:0 14px 28px rgba(11,61,140,.14) !important; }
+
+/* ---- (4) the practice screens' picture boxes: 4 px pale-blue rim, radius 24, soft blue shadow (the ref's .sf-pic) ---- */
+.stage:not(.quest) .tt-simg,
+.stage:not(.quest):not(.tut) .wh-has-scene .wh-simg{ border:4px solid #CFE0F7 !important; border-radius:24px !important; background:#fff !important;
+  box-shadow:0 8px 20px rgba(11,61,140,.12) !important; }
+.stage:not(.quest) .jb-left{ border:4px solid #CFE0F7; border-radius:24px; box-shadow:0 8px 20px rgba(11,61,140,.12); }
+.stage:not(.quest) .wh-card{ border:4px solid #CFE0F7; border-radius:24px; box-shadow:0 8px 20px rgba(11,61,140,.12); }
+.stage:not(.quest):not(.tut) .sc-stage .sc-scene{ border-color:#CFE0F7 !important; border-width:4px !important; border-bottom:0 !important; border-radius:24px 24px 0 0 !important; }
+.stage:not(.quest):not(.tut) .sc-stage .sc-card{ border:4px solid #CFE0F7 !important; border-top:0 !important; border-radius:0 0 24px 24px !important;
+  box-shadow:0 8px 20px rgba(11,61,140,.12) !important; }
+.stage:not(.quest):not(.tut) .sc-stage .sc-card::before{ border-color:#CFE0F7 !important; }
+.stage:not(.quest) .sc-card.sc-done{ border-color:#CFE0F7; }
+
+/* ---- (5) option cards: white, 3 px pale-blue rim, radius 14, a light blue foot (the ref's P3 options) ----
+   right / wrong / reading / nudge keep their own colours (those rules carry one more class) */
+.stage:not(.quest) .tr-wrap:not(.ts-wrap) .tr-car{ border:3px solid #CFE3FA; border-radius:14px; box-shadow:0 3px 0 rgba(11,61,140,.10); }
+.stage:not(.quest) .tr-wrap:not(.ts-wrap) .tr-body{ border-radius:10px; }
+.stage:not(.quest) .jb-tile,
+.stage:not(.quest) .tr-card,
+.stage:not(.quest) .sc-opt{ border:3px solid #CFE3FA; border-radius:14px; box-shadow:0 3px 0 rgba(11,61,140,.10); }
+.stage:not(.quest) .wh-w > .ink-box,
+.stage:not(.quest) .wh-w.wh-seq-hidden-hit > .ink-box,.stage:not(.quest) .wh-w.wh-seq-hidden-not > .ink-box{ border:3px solid #CFE3FA; border-radius:14px; box-shadow:0 3px 0 rgba(11,61,140,.10); }
+
+/* ---- (6) the question line 36 px (ref --band-font 36, user 12-09); a long line is fitted by ref_layer.js ---- */
+:root{ --band-font:36px; }
+.prompt-band .prompt-text{ white-space:nowrap; }
+
+/* ---- (7) the practice screens' page background (ref 12-08): the meadow behind the picking / sorting screens,
+   the plain light page behind the sentence screens; the teach screens stay white ---- */
+body.s03-bg-meadow{ background:#5CCBFA url("assets/Images/bg_g2_meadow.webp") center bottom / cover no-repeat !important; }
+body.s03-bg-plain{ background:#F2F7FA !important; }
+body:is(.s03-bg-meadow,.s03-bg-plain):not(.is-start):not(.is-end) #stage,
+body:is(.s03-bg-meadow,.s03-bg-plain):not(.is-start):not(.is-end) .stage-inner{ background:transparent !important; }
+
+/* ---- read-along: the word being said lights - orange and a touch bigger (ref 12-03 «hl-say») ---- */
+#stage .hl-say{ color:#FF8A00 !important; -webkit-text-fill-color:#FF8A00 !important; scale:1.1; transition:scale .12s ease; }
+#stage .s03-rw{ display:inline-block; }
+.stage:not(.quest) .wh-w:has(.hl-say) > .ink-box{ border-color:#FF8A00 !important; background:#FFF1E0 !important; box-shadow:0 3px 0 #F3C99A,0 0 0 5px rgba(255,138,0,.24) !important; }
+.stage:not(.quest) .tr-coach:has(.hl-say) .tr-car{ border-color:#FF8A00 !important; background:#FFF1E0 !important; }
+.stage:not(.quest) .tr-coach:has(.hl-say) .tr-body{ background:#FFF1E0 !important; }
+.stage:not(.quest) :is(.jb-tile,.sc-opt,.tr-card):has(.hl-say){ border-color:#FF8A00 !important; background:#FFF1E0 !important; }
+
+/* ---- the cover's Play button: pops in when the greeting is over, then pulses; a pop sound (ref r98/r103, 12-09) ---- */
+@keyframes s03PlayIn{ 0%{ opacity:0; scale:.4; } 70%{ opacity:1; scale:1.06; } 100%{ opacity:1; scale:1; } }
+@keyframes s03PlayPulse{ 0%,100%{ scale:1; } 50%{ scale:1.09; } }
+.start-gate .sg-btn.lt-play-shown:not(.sg-waiting):not(:disabled){
+  animation:s03PlayIn .45s cubic-bezier(.34,1.4,.6,1) both, s03PlayPulse 1.3s ease-in-out .45s infinite; }
+.start-gate .sg-btn.lt-play-shown:not(.sg-waiting):not(:disabled):active{ animation:none; }
+@media (prefers-reduced-motion:reduce){ .start-gate .sg-btn.lt-play-shown{ animation:none !important; } }
+
+/* ---- while a voice line plays, Play / आगे are grey and cannot be pressed (ref QA 12-08 #1 #3 #6); before आगे has ever
+   been shown in colour it waits hidden, not grey (ref 12-09) - body.hi03-vo is set by ref_layer.js ---- */
+body.hi03-vo:not(.is-start) #sgBtn.lt-play-shown,
+body.hi03-vo #navBtn.active.hi03-seen{ pointer-events:none !important; opacity:.45 !important; filter:grayscale(.75) !important; animation:none !important; }
+body.hi03-vo #navBtn.active:not(.hi03-seen){ visibility:hidden !important; opacity:0 !important; pointer-events:none !important; }
+
+/* ---- ?dev=1: the «16:9» button blacks out everything outside the 16:9 stage (ref 12-08) ---- */
+#dev169Mask{ display:none; }
+body.dev-169 #dev169Mask{ display:block; position:fixed; left:calc(50% + var(--safe-dx,0px)); top:calc(50% + var(--safe-dy,0px)); translate:-50% -50%;
+  width:calc(1333px * var(--scale,1)); height:calc(750px * var(--scale,1)); box-shadow:0 0 0 200vmax #000; pointer-events:none; z-index:2147483500; }
+.dev-nav-btn.on{ background:#FF8A00; }

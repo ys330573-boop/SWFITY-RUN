@@ -162,27 +162,62 @@ patch("""  /* ================================================================ t
   };
   window.S03_TAGS = function(el, hero){
     const W = 1114, Y0 = 128, SAG = 180;            /* the rope: y(x) = Y0 + SAG * t(1-t), t = x / W */
-    const XS = [250, 410, 704, 864];                 /* tag centres: two left of the play button, two right */
+    const XS = [250, 410, 704, 864];                 /* card centres: two left of the play button, two right */
     const ropeY = x => { const t = x / W; return Y0 + SAG * t * (1 - t); };
+    const D = 'M-6 ' + Y0 + ' Q' + (W / 2) + ' ' + (Y0 + SAG / 2) + ' ' + (W + 6) + ' ' + Y0;
     const wrap = document.createElement("div");
     wrap.className = "s03-tags";
+    /* [s03-rope] a twisted jute rope: a soft shadow, the brown core, light strands and dark grooves laid
+       along it in short alternating dashes - read at this size as the twist of a real rope */
     wrap.innerHTML = '<svg class="s03-rope" viewBox="0 0 ' + W + ' 456" preserveAspectRatio="none" aria-hidden="true">' +
-      '<path d="M-4 ' + Y0 + ' Q' + (W / 2) + ' ' + (Y0 + SAG / 2) + ' ' + (W + 4) + ' ' + Y0 + '" fill="none" stroke="#A0773F" ' +
-      'stroke-width="6" stroke-linecap="round" stroke-dasharray="2 9"/></svg>';   /* the jute rope, dotted (scheme 1) */
+      '<path d="' + D + '" transform="translate(0 3)" fill="none" stroke="rgba(70,40,10,.22)" stroke-width="9" stroke-linecap="round"/>' +
+      '<path d="' + D + '" fill="none" stroke="#8A5A2B" stroke-width="8" stroke-linecap="round"/>' +
+      '<path d="' + D + '" fill="none" stroke="#C99A5B" stroke-width="5" stroke-dasharray="7 5"/>' +
+      '<path d="' + D + '" fill="none" stroke="#6B4320" stroke-width="8" stroke-dasharray="1.6 10.4" stroke-dashoffset="-6"/>' +
+      '<path d="' + D + '" transform="translate(0 -1.5)" fill="none" stroke="rgba(255,236,200,.55)" stroke-width="1.4" stroke-dasharray="5 7"/>' +
+      '</svg>';
+    const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const anims = [];
     (hero.cells || []).slice(0, 4).forEach((c, i) => {
       const x = XS[i], tg = document.createElement("div");
       tg.className = "s03-tag";
       tg.style.left = (x - 52) + "px"; tg.style.top = Math.round(ropeY(x)) + "px";
-      tg.style.setProperty("--from", (-x - 80) + "px");
-      tg.style.animationDelay = (0.5 + i * 0.6) + "s";
-      tg.innerHTML = '<span class="s03-clip"></span><div class="s03-board">' +
+      tg.innerHTML = '<div class="s03-sway"><span class="s03-clip"></span><div class="s03-board">' +
         '<span class="s03-pic">' + imgOrEmoji(c.img, c.emoji, "s03-img", "s03-emoji") + "</span>" +
-        '<span class="s03-word ink-glyph">' + c.word + "</span></div>";
+        '<span class="s03-word ink-glyph">' + c.word + "</span></div></div>";
       wrap.appendChild(tg);
+      const sway = tg.firstChild;
+      /* each card sways in its own breeze: a slightly different period and phase */
+      sway.style.setProperty("--sw-d", (3.2 + i * 0.45) + "s");
+      sway.style.setProperty("--sw-a", (i % 2 ? -1 : 1) * (1.6 + (i % 3) * 0.35) + "deg");
+      if(still || !tg.animate){ sway.classList.add("s03-breeze"); return; }
+      /* [s03-clothesline] slid in from the right edge ALONG the rope, like a shirt pushed along a line: while
+         it moves its bottom trails behind (it leans back, more when fast), and when the clip stops it swings
+         through, smaller each time, and the line gives a little under it */
+      const x0 = W + 70, dist = x0 - x, travel = 900 + 900 * dist / W, settle = 1500, total = travel + settle;
+      const kf = [], N = 14;
+      for(let k = 0; k <= N; k++){
+        const q = k / N, e = 1 - Math.pow(1 - q, 3), v = 3 * Math.pow(1 - q, 2) / 3;   /* ease-out-cubic, its speed 0..1; leaning back = bottom trails right = a negative rotation */
+        const cx = x0 - dist * e;
+        kf.push({ offset: (travel * q) / total, opacity: q < 0.12 ? q / 0.12 : 1,
+                  transform: "translate(" + (cx - x).toFixed(1) + "px," + (ropeY(cx) - ropeY(x)).toFixed(1) + "px) rotate(" + (-14 * v).toFixed(2) + "deg)" });
+      }
+      [[9, 5], [-6, 1], [3.6, 2.5], [-2, 0.5], [0.9, 0], [0, 0]].forEach((s, k, arr) => {
+        kf.push({ offset: (travel + settle * (k + 1) / arr.length) / total, opacity: 1,
+                  transform: "translate(0px," + s[1] + "px) rotate(" + s[0] + "deg)" });
+      });
+      const an = tg.animate(kf, { duration: total, delay: 500 + i * 650, fill: "both", easing: "linear" });
+      an.pause(); anims.push(an);   /* held (off the right edge) until the loading screen has gone */
+      an.finished.then(() => sway.classList.add("s03-breeze")).catch(() => {});
     });
     const card = el.closest(".sg-card") || el;
     card.appendChild(wrap);
     el.classList.add("show");
+    /* [s03-after-loader] the entrance starts when the boot loader is gone (body.loaded), so the child sees it all */
+    const go = () => anims.forEach(a => { try{ a.play(); }catch(e){} });
+    if(document.body.classList.contains("loaded")) go();
+    else { const mo = new MutationObserver(() => { if(document.body.classList.contains("loaded")){ mo.disconnect(); go(); } });
+           mo.observe(document.body, { attributes: true, attributeFilter: ["class"] }); }
   };
 
   /* ================================================================ the moti LANDING */""")
