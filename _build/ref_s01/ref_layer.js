@@ -1,0 +1,371 @@
+/* ============================================================== [s03-ref] HI03H11_L01_S01's QA behaviour, for this engine
+   Ported from github.com/Prashantkumar12345678/Bindu-aur-Chandrabindu @2c13779 (HI03H11_L01_S01/index.html); each part
+   names the place it comes from. Runs after the engine and the FLN kit (fln_kit.js). Every part is wrapped so a throw
+   here can never take the lesson down. */
+(function(){
+  "use strict";
+  const guard = (fn)=>{ try{ fn(); }catch(e){ try{ console.warn("[s03-ref]", e && e.message); }catch(_){} } };
+
+  /* ---- [r28] the hole in the sky sits on the cover card, measured (ref _fitSkyHole, index.html 7735) ---- */
+  function fitSkyHole(){
+    const card = document.querySelector(".sg-card"), sky = document.querySelector(".sg-sky");
+    if(!card || !sky) return;
+    const r = card.getBoundingClientRect();
+    if(!r.width || !r.height) return;          // gate hidden: leave the last good values in place
+    const bleed = 12;
+    sky.style.setProperty("--sg-hole-w", (r.width  + bleed * 2) + "px");
+    sky.style.setProperty("--sg-hole-h", (r.height + bleed * 2) + "px");
+    sky.style.setProperty("--sg-hole-x", (r.left - bleed) + "px");
+    sky.style.setProperty("--sg-hole-y", (r.top  - bleed) + "px");
+  }
+  window._fitSkyHole = fitSkyHole;
+  window.addEventListener("resize", ()=> guard(fitSkyHole));
+  if(window.visualViewport) window.visualViewport.addEventListener("resize", ()=> guard(fitSkyHole));
+  window.addEventListener("load", ()=> guard(fitSkyHole));
+  [0, 300, 900, 2000, 4000].forEach(ms => setTimeout(()=> guard(fitSkyHole), ms));   // the card eases in
+
+  /* ---- [r98/r103] the cover's Play button appears once the greeting is over, with a pop (ref index.html 22582) ---- */
+  guard(function playButtonAppears(){
+    const hook = ()=>{
+      const b = document.getElementById("sgBtn"); if(!b) return false;
+      let held = false, ob = null;
+      const chk = ()=>{
+        const waiting = b.disabled || b.classList.contains("sg-waiting");
+        if(waiting){ held = true; return; }
+        if(!held) return;
+        if(ob){ ob.disconnect(); ob = null; }
+        if(!b.classList.contains("lt-play-shown")){ b.classList.add("lt-play-shown");
+          /* [HI03] user 2026-12-09 «play button ka sfx jab aata hai»: a pop as the button comes up */
+          if(typeof playSfx === "function" && document.body.classList.contains("is-start")) playSfx("sfx_pop"); }
+      };
+      ob = new MutationObserver(chk);
+      ob.observe(b, { attributes:true, attributeFilter:["class", "disabled"] });
+      chk();
+      return true;
+    };
+    if(!hook()) document.addEventListener("DOMContentLoaded", hook);
+  });
+
+  /* ---- [HI03] QA 12-08 #1 #3 #6: while a voice line plays (and 1.2 s after) body.hi03-vo is on; आगे is marked
+     .hi03-seen once it has been shown in colour (ref index.html 7782) ---- */
+  guard(function(){
+    let lastOn = 0;
+    setInterval(()=>{
+      const now = performance.now(), on = (typeof isPlaying !== "undefined" && isPlaying);
+      if(on) lastOn = now;
+      const busy = on || (lastOn && now - lastOn < 1200);
+      if(document.body && document.body.classList.contains("hi03-vo") !== !!busy) document.body.classList.toggle("hi03-vo", !!busy);
+      const nb = document.getElementById("navBtn");
+      if(nb){ if(!nb.classList.contains("active")) nb.classList.remove("hi03-seen");
+              else if(!busy) nb.classList.add("hi03-seen"); }
+    }, 60);
+  });
+
+  /* ---- (7) the page behind each screen (ref 12-08): the meadow behind the picking / sorting screens, the plain light
+     page behind the sentence screens, white behind the teach screens ---- */
+  const MEADOW = { TRAIN_TAP:1, PICK_CONJ:1, TRAIN_SORT:1 }, PLAIN = { SENTENCE_COMPLETE:1, WORD_HUNT:1 };
+  function pageFor(slide){
+    const b = document.body; if(!b) return;
+    b.classList.remove("s03-bg-meadow", "s03-bg-plain");
+    if(!slide || slide.phase === "tutorial") return;
+    if(MEADOW[slide.type]) b.classList.add("s03-bg-meadow");
+    else if(PLAIN[slide.type]) b.classList.add("s03-bg-plain");
+  }
+
+  /* ---- (6) the question line at 36 px: a line too long for the band steps down until it fits (never below 26) ---- */
+  function fitBand(){
+    const t = document.getElementById("promptText"); if(!t) return;
+    t.style.fontSize = "";
+    const box = t.parentElement; if(!box || !t.textContent) return;
+    let fs = parseFloat(getComputedStyle(t).fontSize) || 36;
+    const room = ()=> box.clientWidth - (t.offsetLeft - box.offsetLeft) - 24;
+    let guardN = 0;
+    while(t.scrollWidth > room() && fs > 26 && guardN++ < 20){ fs -= 1; t.style.fontSize = fs + "px"; }
+  }
+
+  /* ---- READ-ALONG: the word being said lights (ref 12-03 hl-say: orange, a touch bigger) ----
+     CARD.word_times[clip] = [[start_ms, end_ms, word], ...], read from the voice's own word boundaries
+     (_build/gen_word_times.py). While a clip plays, each word lights on screen for exactly its own stretch of the
+     clip. The clock is the clip's: a Web Audio source's start moment (__swcAt, set by the celebration wrapper's
+     AudioBufferSourceNode.start hook) or the <audio> element's currentTime when opened as a file. */
+  const WT = (typeof CARD !== "undefined" && CARD.word_times) || {};
+  const PUNCT = /[।॥,.!?;:"'‘’“”()\-–—\s]/g;
+  const norm = (s)=> (s || "").replace(PUNCT, "");
+  const LEAF = ".ink-glyph, .tr-word, .wh-txt, .nm-word, .sc-optlbl, .tr-cardlbl";
+  /* on screen for real: laid out, not in the question band, and neither it nor any box around it is hidden or faded
+     out (a card waiting for its turn is opacity 0 on an ancestor) */
+  function visible(el){
+    if(!el.isConnected || el.offsetParent === null) return false;
+    if(el.closest(".prompt-band")) return false;
+    for(let n = el; n && n.id !== "stage"; n = n.parentElement){
+      const cs = getComputedStyle(n);
+      if(cs.visibility === "hidden" || cs.display === "none" || parseFloat(cs.opacity) < 0.15) return false;
+    }
+    return true;
+  }
+  /* a span holding several words (the sentence around a blank) is split once into one span per word */
+  function splitWords(el){
+    if(el.dataset.s03rw || el.children.length) return;
+    const txt = el.textContent; if(!/\S\s+\S/.test(txt)) return;
+    el.dataset.s03rw = "1";
+    el.innerHTML = txt.split(/(\s+)/).map(p => /\S/.test(p) ? '<span class="s03-rw">' + p.replace(/[&<>]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;" })[c]) + "</span>" : p).join("");
+  }
+  function candidates(){
+    const st = document.getElementById("stage"); if(!st) return [];
+    st.querySelectorAll(".sc-pre, .sc-post").forEach(splitWords);
+    const out = [];
+    st.querySelectorAll(LEAF + ", .s03-rw").forEach(el => {
+      if(el.querySelector(".s03-rw")) return;            // its words are lit one by one instead
+      if(el.classList.contains("ink-glyph") && el.querySelector(".tr-word, .wh-txt, .nm-word")) return;
+      /* [s03-hl-letter] user 2026-12-13: on the T1/T2 cards only the letter lights (त / त्त, क / क्क), never the whole word */
+      if(el.closest(".nm-word")) return;
+      if(visible(el)) out.push(el);
+    });
+    return out;
+  }
+  let RA = null;
+  function raClear(){ document.querySelectorAll("#stage .hl-say").forEach(e => e.classList.remove("hl-say")); }
+  function raStop(){ if(RA){ RA.dead = true; RA = null; } raClear(); }
+  function raStart(src){
+    raStop();
+    const id = String(src || "").split("/").pop().split("?")[0].replace(/\.[a-z0-9]+$/i, "");
+    const times = WT[id]; if(!times || !times.length) return;
+    const gen = (typeof _audioGen !== "undefined") ? _audioGen : null;
+    /* the i-th «के» of the line lights the i-th «के» on screen */
+    const occ = {}; const plan = times.map(([s, e, w]) => { const k = norm(w); occ[k] = (occ[k] || 0); return { s, e, k, n: occ[k]++ }; });
+    const me = RA = { dead:false };
+    let lit = null;
+    (function tick(){
+      if(me.dead) return;
+      const live = (typeof _audioGen === "undefined" || _audioGen === gen) && (typeof isPlaying === "undefined" || isPlaying);
+      if(!live){ if(RA === me) raStop(); return; }
+      let t = null;
+      try{
+        if(typeof currentVoiceSource !== "undefined" && currentVoiceSource && currentVoiceSource.__swcAt != null)
+          t = performance.now() - currentVoiceSource.__swcAt;
+        else if(typeof currentAudio !== "undefined" && currentAudio && !currentAudio.paused && currentAudio.currentTime > 0)
+          t = currentAudio.currentTime * 1000;
+      }catch(e){}
+      let want = null;
+      if(t != null){ const p = plan.find(x => t >= x.s && t < x.e); if(p) want = p; }
+      if(want !== lit){
+        raClear(); lit = want;
+        if(want){
+          const els = candidates().filter(el => norm(el.textContent) === want.k);
+          const el = els[Math.min(want.n, els.length - 1)];
+          if(el) el.classList.add("hl-say");
+        }
+      }
+      requestAnimationFrame(tick);
+    })();
+  }
+
+  /* hook the engine's one voice entry point and its page mount */
+  guard(function(){
+    if(typeof window.play === "function" && !window.play.__s03ra){
+      const _play = window.play;
+      window.play = function(src){ const r = _play.apply(this, arguments); guard(()=> raStart(src)); return r; };
+      window.play.__s03ra = true;
+    }
+    if(typeof window.stopAudio === "function" && !window.stopAudio.__s03ra){
+      const _stop = window.stopAudio;
+      window.stopAudio = function(){ guard(raStop); return _stop.apply(this, arguments); };
+      window.stopAudio.__s03ra = true;
+    }
+    if(typeof window.mountSlide === "function" && !window.mountSlide.__s03ra){
+      const _mount = window.mountSlide;
+      window.mountSlide = function(idx){
+        guard(raStop);
+        const r = _mount.apply(this, arguments);
+        guard(()=> pageFor(CARD.slides[idx]));
+        guard(fitBand); setTimeout(()=> guard(fitBand), 60); setTimeout(()=> guard(fitBand), 600);
+        return r;
+      };
+      window.mountSlide.__s03ra = true;
+    }
+    /* a page mounted before these hooks existed (?slide=N mounts inside boot()) gets its page now */
+    if(typeof state !== "undefined" && !document.body.classList.contains("is-start")) guard(()=>{ pageFor(CARD.slides[state.idx]); fitBand(); });
+    if(window.document && document.fonts && document.fonts.ready) document.fonts.ready.then(()=> guard(fitBand));
+    window.addEventListener("resize", ()=> guard(fitBand));
+    /* the landing and the end screen have their own page colour. Only touch the class when it is there:
+       classList.remove() rewrites the attribute even when nothing changes, which would wake this observer
+       again - for ever (the ref's warning at its play-button observer) */
+    new MutationObserver(()=> guard(()=>{
+      const b = document.body, c = b.classList;
+      if((c.contains("is-start") || c.contains("is-end")) && (c.contains("s03-bg-meadow") || c.contains("s03-bg-plain")))
+        c.remove("s03-bg-meadow", "s03-bg-plain");
+    })).observe(document.body, { attributes:true, attributeFilter:["class"] });
+  });
+})();
+
+/* ---- [HI03] the reference's idle nudge on teach screens (ref index.html 20475, user 2026-12-09 «idle pe screen mein T1 se
+   T6 mein bole "is button pe tap kijiye"»; the QA 2026-12-08 #5 «T2 par idle VO nahi hai» fix in this lesson's form - its
+   T1-T3 are watch-only, so the quiet that needs a voice is the one after आगे has come up): once आगे is up in colour and
+   nothing is playing, 10 s with no tap or key says «इस बटन पर टैप कीजिए।» with the hand on आगे, again after every further
+   10 s of quiet. While that line plays, body.hi03-navnudge keeps आगे in colour and pressable. ---- */
+(function(){
+  const guard = (fn)=>{ try{ fn(); }catch(e){ try{ console.warn("[nav-idle]", e && e.message); }catch(_){} } };
+  const NUDGE_ID = "vo_nav_nudge";
+  const NUDGE_SRC = "assets/Audio/" + NUDGE_ID + ".ogg";
+  let quietSince = 0, nudgeAt = -1;
+  const touch = ()=>{ if(quietSince) quietSince = performance.now(); };
+  ["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, touch, true));
+  setInterval(()=> guard(()=>{
+    if(typeof CARD === "undefined" || typeof state === "undefined") return;
+    const sl = CARD.slides[state.idx], nb = document.getElementById("navBtn"), b = document.body;
+    const playing = (typeof isPlaying !== "undefined" && isPlaying);
+    if(b && b.classList.contains("hi03-navnudge") && (state.idx !== nudgeAt || (!b.classList.contains("hi03-vo") && !playing)))
+      b.classList.remove("hi03-navnudge");
+    const ok = !!(sl && sl.phase === "tutorial" && nb && nb.classList.contains("active") && nb.classList.contains("hi03-seen")
+               && b && !b.classList.contains("is-start") && !b.classList.contains("hi03-vo") && !playing && !state.locked);
+    if(!ok){ quietSince = 0; return; }
+    if(!quietSince){ quietSince = performance.now(); return; }
+    if(performance.now() - quietSince < 10000) return;
+    quietSince = 0;
+    nudgeAt = state.idx; b.classList.add("hi03-navnudge");
+    if(typeof pointNudgeAt === "function") guard(()=> pointNudgeAt(nb));
+    play(NUDGE_SRC, ()=>{ if(typeof stopNudge === "function") guard(stopNudge); });
+  }), 200);
+  if(document.getElementById("navBtn")) document.getElementById("navBtn").addEventListener("click", ()=>{ quietSince = 0; guard(()=>{ if(typeof stopNudge === "function") stopNudge(); }); }, true);
+})();
+
+/* ==== [s03-t3] user 2026-12-14: T3's demo, one word at a time, on the voice's own clock (CARD.word_times):
+     «अम्मा» is said    -> the word is highlighted orange (no pulse)
+     «म (दो बार)» is said -> only its double consonant stays orange in the word, an animated arrow comes below it,
+                           then the letter pill («म्म») below the arrow
+   window.S03_T3STEP(chip, token, clipSrc, reveal) is called by the WORD_HUNT demo (ref_port.py). ==== */
+(function(){
+  "use strict";
+  /* [s03-t3-draw] user 2026-12-14: the arrow DRAWS itself, like a pen - the shaft top to bottom, then the head - once,
+     then stays still (no bob, no pulse). pathLength=1 lets a 1-long dash be "drawn" by its offset going 1 -> 0. */
+  const ARROW = '<svg viewBox="0 0 30 38" aria-hidden="true">' +
+                '<path class="ar-shaft" pathLength="1" d="M15 3 V32" fill="none" stroke="#FF8A00" stroke-width="5" stroke-linecap="round"/>' +
+                '<path class="ar-head" pathLength="1" d="M5 23 L15 34 L25 23" fill="none" stroke="#FF8A00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  let _cx = null;
+  /* orange over the conjunct alone: its start / end in the word, measured with the word's own font; above the
+     headline stays navy (a े / ि sign over the conjunct belongs to the matra) */
+  function paintConj(t, word, conj){
+    const at = word.indexOf(conj); if(at < 0) return;
+    const cs = getComputedStyle(t), cx = (_cx = _cx || document.createElement("canvas").getContext("2d", { willReadFrequently:true }));
+    const font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily; cx.font = font;
+    const full = cx.measureText(word).width; if(!full) return;
+    const pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0;
+    const k = (t.clientWidth - pl - pr) / full || 1;
+    const a = cx.measureText(word.slice(0, at)).width, b = cx.measureText(word.slice(0, at + conj.length)).width;
+    t.style.setProperty("--cfA", (pl + a * k).toFixed(2) + "px");
+    t.style.setProperty("--cfB", (pl + b * k).toFixed(2) + "px");
+    try{
+      const fpx = parseFloat(cs.fontSize) || 40, W = Math.ceil(full) + 8, H = Math.ceil(fpx * 1.5), cv = cx.canvas;
+      cv.width = W; cv.height = H; cx.font = font; cx.clearRect(0, 0, W, H); cx.fillStyle = "#000"; cx.textBaseline = "alphabetic";
+      cx.fillText(word, 0, Math.round(fpx * 1.05));
+      const px = cx.getImageData(0, 0, W, H).data, cnt = []; let hb = -1, hc = 0;
+      for(let Y = 0; Y < H; Y++){ let c = 0; for(let X = 0; X < W; X++) if(px[(Y * W + X) * 4 + 3] > 60) c++; cnt[Y] = c; if(c > hc){ hc = c; hb = Y; } }
+      let ht = hb; while(ht > 0 && cnt[ht - 1] > hc * .5) ht--;
+      const above = Math.round(fpx * 1.05) - ht, mm = cx.measureText(word), asc = mm.fontBoundingBoxAscent, desc = mm.fontBoundingBoxDescent;
+      const lhv = parseFloat(cs.lineHeight), lh = isNaN(lhv) ? asc + desc : lhv;
+      /* an inline element's background box is the font's content area (its top = the ascent above the baseline) */
+      const by = cs.display === "inline" ? asc : (parseFloat(cs.paddingTop) || 0) + (lh - (asc + desc)) / 2 + asc;
+      t.style.setProperty("--cfTop", (by - above - 1).toFixed(2) + "px");
+    }catch(e){}
+    /* EXACT, when it can be done: the letter's own ink = the word drawn up to the end of the letter («लड्ड») minus
+       the word up to its start («ल»). A stacked conjunct (ड्ड) with its ू right under it, or a े / ी over it, cannot
+       be told apart by straight cuts - by ink it can. An orange copy of the word shows through that ink only; the
+       word itself stays navy. Falls back to the cut gradient above if anything is missing. */
+    try{
+      const fpx = parseFloat(cs.fontSize) || 40, W = Math.ceil(full) + 12, H = Math.ceil(fpx * 1.8), base = Math.round(fpx * 1.25);
+      const draw = (s)=>{ const c2 = document.createElement("canvas"); c2.width = W; c2.height = H; const g = c2.getContext("2d", { willReadFrequently:true });
+        g.font = font; g.fillStyle = "#000"; g.textBaseline = "alphabetic"; g.fillText(s, 0, base); return { c: c2, d: g.getImageData(0, 0, W, H).data }; };
+      const A = draw(word.slice(0, at)), B = draw(word.slice(0, at + conj.length));
+      const out = document.createElement("canvas"); out.width = W; out.height = H;
+      const og = out.getContext("2d"), img = og.createImageData(W, H);
+      const inA = (X, Y)=>{ for(let dy = -1; dy <= 1; dy++) for(let dx = -1; dx <= 1; dx++){ const x = X + dx, y = Y + dy;
+        if(x >= 0 && y >= 0 && x < W && y < H && A.d[(y * W + x) * 4 + 3] > 40) return true; } return false; };   // A grown by 1 px: no orange fringe
+      let n = 0;
+      for(let Y = 0; Y < H; Y++) for(let X = 0; X < W; X++){
+        const i = (Y * W + X) * 4, a = B.d[i + 3];
+        if(a > 0 && !inA(X, Y)){ img.data[i] = img.data[i + 1] = img.data[i + 2] = 255; img.data[i + 3] = a; n++; }
+      }
+      if(!n) throw 0;
+      /* [s03-t3-clean] user 2026-12-14 «a blue stroke line shows along the highlighted letter»: the navy word under the
+         orange copy peeked out along every edge. Now the word itself is transparent and TWO copies are laid on it:
+         navy through «everything but the letter», orange through «the letter» - the letter's area grown by 1 px in both,
+         so their edges meet with nothing showing between or under them. */
+      const D = new Uint8ClampedArray(W * H);
+      for(let Y = 0; Y < H; Y++) for(let X = 0; X < W; X++){
+        let m = 0; for(let dy = -1; dy <= 1; dy++) for(let dx = -1; dx <= 1; dx++){ const x = X + dx, y = Y + dy;
+          if(x >= 0 && y >= 0 && x < W && y < H){ const v = img.data[(y * W + x) * 4 + 3]; if(v > m) m = v; } }
+        D[Y * W + X] = m;
+      }
+      const maskURL = (inv)=>{ const c3 = document.createElement("canvas"); c3.width = W; c3.height = H; const g3 = c3.getContext("2d"), d3 = g3.createImageData(W, H);
+        for(let j = 0; j < W * H; j++){ const v = inv ? 255 - D[j] : (D[j] ? 255 : 0); d3.data[j * 4] = d3.data[j * 4 + 1] = d3.data[j * 4 + 2] = 255; d3.data[j * 4 + 3] = v; }
+        g3.putImageData(d3, 0, 0); return 'url("' + c3.toDataURL() + '")'; };
+      const asc = cx.measureText(word).fontBoundingBoxAscent;
+      const copy = (cls, url)=>{ let ov = t.querySelector("." + cls);
+        if(!ov){ ov = document.createElement("span"); ov.className = "s03-conj-ov " + cls; ov.setAttribute("aria-hidden", "true"); t.appendChild(ov); }
+        ov.textContent = word;
+        ov.style.cssText = "-webkit-mask-image:" + url + ";mask-image:" + url + ";-webkit-mask-size:" + W + "px " + H + "px;mask-size:" + W + "px " + H + "px;" +
+                           "-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;left:0px;top:0px;";
+        return ov; };
+      const ovs = [copy("s03-cv-navy", maskURL(true)), copy("s03-cv-orange", maskURL(false))];
+      t.classList.add("s03-conj-x"); t.classList.remove("s03-conj");
+      /* lay each copy exactly on the word (measured where the texts are drawn), and its mask on its own text:
+         the copy's baseline = its text's top + the font's ascent */
+      const textRect = (el)=>{ const n = [...el.childNodes].find(x => x.nodeType === 3); if(!n) return null;
+        const r = document.createRange(); r.selectNodeContents(n); return r.getBoundingClientRect(); };
+      const rw = textRect(t), sc = t.offsetWidth ? ((t.getBoundingClientRect().width / t.offsetWidth) || 1) : 1;
+      ovs.forEach(ov => {
+        const ro = textRect(ov); if(!rw || !ro) return;
+        ov.style.left = ((rw.left - ro.left) / sc).toFixed(2) + "px";
+        ov.style.top  = ((rw.top  - ro.top)  / sc).toFixed(2) + "px";
+        const ob = ov.getBoundingClientRect(), ro2 = textRect(ov);
+        if(ro2){ const p2 = ((ro2.left - ob.left) / sc).toFixed(2) + "px " + ((ro2.top - ob.top) / sc + asc - base).toFixed(2) + "px";
+                 ov.style.webkitMaskPosition = p2; ov.style.maskPosition = p2; }
+      });
+      return;
+    }catch(e){}
+    t.classList.add("s03-conj");
+  }
+  window.S03_PAINTCONJ = paintConj;   /* [s03-g6] used by G6's sort cards too (build.py S03_SORTHL) */
+  window.S03_T3STEP = function(c, tok, src, reveal){
+    const seq = state.mountSeq, alive = ()=> state.mountSeq === seq && c.isConnected;
+    const t = c.querySelector(".wh-txt"), cat = c.querySelector(".wh-cat");
+    let ar = c.querySelector(".wh-arrow");
+    if(!ar && cat){ ar = document.createElement("span"); ar.className = "wh-arrow"; ar.innerHTML = ARROW; c.insertBefore(ar, cat); }
+    c.classList.add("is-reading");                                   // the word, as it is said: orange
+    /* when the letter is said («इसमें म दो बार है»): the cue in the clip's word timings, else 45% in */
+    const id = String(src || "").split("/").pop().replace(/\.[a-z0-9]+$/i, "");
+    const wt = (CARD.word_times || {})[id] || [], one = (tok.cat || "").charAt(0);
+    const cue = wt.find(w => w[2] === one), end = wt.length ? wt[wt.length - 1][1] : 2400;
+    const at = cue ? cue[0] : Math.round(end * .45);
+    setTimeout(()=>{ if(!alive()) return;
+      c.classList.remove("is-reading", "wh-seq-hidden-hit", "wh-seq-hidden-not");
+      if(t && tok.cat) paintConj(t, (tok.w || "").replace(/[।,?!]/g, ""), tok.cat);
+      if(ar) ar.classList.add("on");
+      setTimeout(()=>{ if(!alive()) return;
+        if(cat) cat.classList.remove("wh-seq-hidden");
+        if(reveal) reveal(); }, 700);   /* [s03-t3-draw] after the arrow has drawn itself (.65 s) */
+    }, at);
+  };
+})();
+
+/* ==== [s03-g910] G9 / G10: the words at the largest size (<= 58 px) that keeps every sentence on one line ==== */
+(function(){
+  "use strict";
+  function fitWH(){
+    const st = document.querySelector("#stage:not(.tut) .wh-stage.wh-has-scene"); if(!st) return;
+    const card = st.querySelector(".wh-card"), lines = [...st.querySelectorAll(".wh-line")]; if(!card || !lines.length) return;
+    let fs = 58; st.style.setProperty("--fs", fs + "px");
+    const room = ()=> card.clientWidth - 32;
+    let n = 0; while(lines.some(l => l.scrollWidth > room()) && fs > 28 && n++ < 40){ fs -= 1; st.style.setProperty("--fs", fs + "px"); }
+  }
+  window.S03_FITWH = fitWH;
+  const later = ()=> [0, 80, 400, 1200].forEach(ms => setTimeout(()=>{ try{ fitWH(); }catch(e){} }, ms));
+  if(typeof window.mountSlide === "function" && !window.mountSlide.__s03wh){
+    const _m = window.mountSlide;
+    window.mountSlide = function(){ const r = _m.apply(this, arguments); later(); return r; };
+    window.mountSlide.__s03wh = true;
+  }
+  later();
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(later);
+  window.addEventListener("resize", later);
+})();

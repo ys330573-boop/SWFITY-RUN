@@ -9,7 +9,7 @@ Grade 3 Hindi · LO HI03H11_L01 अक्षर संगम · first build: han
 **2026-12-11:** the game has been rebuilt to the SME review deck (Bindu Gupta's edits of 2026-12-08), on the
 HI03H11_L01_S02 "island" engine and layout. The round-3 quest (old screens 14–23) has been removed. See the top section of `IMPLEMENTATION_STATUS.md`.
 To rebuild, run `python -I _build/build.py`. The previous game is in `_backup_before_SME_deck/`.
-`HI03H11_L01_S03.zip` is still the **old** bundle.
+`HI03H11_L01_S03.zip` is the current game (repackaged 2026-12-14).
 
 - **HI03H11_L01_S03.html**: the game. Run `python -m http.server 8833` in this folder, then go to
   http://localhost:8833/HI03H11_L01_S03.html
@@ -18,10 +18,12 @@ To rebuild, run `python -I _build/build.py`. The previous game is in `_backup_be
     `assets/MatraRunner/`. After the win the lesson moves on to the celebration by itself.
   - **Review tool:** add `?dev=1` (or `?nav=1`) to the address to get the slide navigator (⌂ ⏮ ◀ list ▶ ⏭)
     and the «engine ready» banner. Add `?slide=N` to open a screen; N counts from 0, so `?slide=13&dev=1` opens the runner (screen 14).
+    The «16:9» button on the navigator blacks out everything outside the 16:9 screen; ⌂ reloads the cover.
 - **HI03H11_L01_S03_ReviewDeck.pptx**: the SME review deck (17 pages + 2 gates, DRAFT speaker notes).
 - **Game.html**: the mastery-check game «जुड़वाँ अक्षर की खोज», a single file. Double-click to open it in Chrome; no server is needed. Mastery = 12/12 first try; hints move the child forward. The «शिक्षक के लिए» button on the end screen shows the result.
 - **MASTERY_GAME_IDEA.md**: a separate mastery-check game idea («जुड़वाँ अक्षर की खोज»), 12 items; mastery = 12/12, with hints moving the child forward; only new, easy words.
-- **HI03H11_L01_S03.zip**: the OLD playable game (html + card.json + assets), from before the SME deck and the runner. It has not been repackaged.
+- **HI03H11_L01_S03.zip**: the CURRENT playable game (html + index.html + card.json + assets), repackaged 2026-12-14. The old zip (from before the SME deck) is `_backup_before_SME_deck/HI03H11_L01_S03_OLD_2026-12-11.zip`; do not use it, nor `_backup_before_SME_deck/HI03H11_L01_S03.html`, for review.
+- **REFERENCE_PORT_PROMPT.md**: a reusable prompt to make a game look and behave like a reference repo (UI, ratios, responsive scheme, triggers, dev tool).
 - **IMPLEMENTATION_STATUS.md**: the flow, the 31-word bank and the SME decisions of 2026-12-01, what was checked, and open questions.
 
 The pictures are hand-drawn flat-vector art (made without the Gemini key). The voice is the offline Windows voice (Microsoft Kalpana).

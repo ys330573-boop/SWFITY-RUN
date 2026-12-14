@@ -66,6 +66,49 @@ stay 800 × 800. The old flat art is in `_backup_images_flat/`. The pages were c
 
 ---
 
+**2026-12-13 · the layout and QA behaviour of HI03H11_L01_S01** (github.com/Prashantkumar12345678/Bindu-aur-Chandrabindu @2c13779)
+Every number was measured on that build's 1333 x 750 stage. The code is in `_build/ref_port.py` and `_build/ref_s01/`.
+The FLN animation kit is vendored unchanged; the rest is a layer written for this engine's classes.
+
+- **Layout:**
+  - cover card 1229 x 646 (52 px in, 8 px white rim, radius 40); the rope and tags are scaled evenly to fit it;
+  - teach blue box 1229 x 646 (52 px in);
+  - teach thumbnail box 300 x 330 (5 px #C3C9D2, radius 30, pastel), pictures unchanged;
+  - practice picture and sentence boxes: 4 px #CFE0F7, radius 24, soft shadow;
+  - option cards: 3 px #CFE3FA, radius 14; right / wrong / hint keep their colours;
+  - question line 36 px, shrinking to fit a long line.
+- **Page backgrounds:** the meadow (`bg_g2_meadow.webp`) behind the picking and sorting screens (G1–G6); plain
+  #F2F7FA behind the sentence screens (G7–G10); white behind the teach screens. The 16:9 ratio and the responsive
+  fit were already the same.
+- **Cover:**
+  - the kit's drifting stars, sparkles and bubbles, with tap-to-burst, the glow and a hole measured over the card
+    (on the plain cover background); the stars drift on the end screen too;
+  - Play stays hidden while the greeting plays, then pops in, pulses and plays `sfx_pop`;
+  - on press, its own sound gets 0.45 s alone before the gate's whoosh.
+- **Read-along:** the word being said lights (orange, a little bigger) in sync with the voice. This covers the
+  sentence lines on T3/G9/G10 word by word, a named word on a card or option, and «शाबाश! चप्पल…».
+  The timings come from the voice's own word boundaries (`_build/gen_word_times.py`, 117/117 clips). No pre-answer
+  line lights an answer; only G8 hint 2 reads the options one by one, as the reference's hint 2 does.
+- **Voice while a line plays:** आगे / Play are grey and cannot be pressed. आगे stays hidden until it has first been
+  shown in colour (body.hi03-vo).
+- **The voice of another screen** (heard when stepping with `?dev=1`, e.g. G10's line on MG1, G9's on the cover,
+  G3's prompt on G4):
+  - say()'s 9 s safety net used to run the old page's next step after a jump;
+  - TRAIN_TAP / PICK_CONJ / SENTENCE_COMPLETE timer chains and NAAM_MEET's later() had no page check.
+  Every chain now stops when its page is left. ⌂ used to show the cover over a still-talking page; it now reloads the
+  cover clean.
+- **`?dev=1`:** the reference's «16:9» mask button (blacks out everything outside the stage; remembered).
+- **End screen:** already the reference's (the same celebration kit, its jump-then-speak wrapper and byte-identical
+  sprite sheets); now with the drifting stars too. (The reference's own end screen shows a broken image for its
+  first ~4 s, when its mascot art is lazy-loaded; this one does not.)
+- **Checked:**
+  - a full playthrough, 0 console errors;
+  - screenshots at 1280x720, 1024x768, 1920x1080 and 844x390;
+  - cover and end-screen frame sequences;
+  - a randomised dev-nav jump test over file:// and http: no foreign voice;
+  - a read-along trace (T3, G9: each word lit for exactly its stretch of the clip).
+- `REFERENCE_PORT_PROMPT.md` is a reusable prompt for doing the same with another reference repo.
+
 ## Earlier build (2026-12-01)
 
 **Stage:** first build, **review deck (hand-drawn art, placeholder voice)** ready: `HI03H11_L01_S03_Built_Review.pptx`

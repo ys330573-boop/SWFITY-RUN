@@ -101,3 +101,25 @@
 .s03-sway.s03-breeze{animation:s03Breeze var(--sw-d,3.6s) ease-in-out infinite;}
 @keyframes s03Breeze{0%,100%{transform:rotate(calc(var(--sw-a,1.6deg) * -1))}50%{transform:rotate(var(--sw-a,1.6deg))}}
 @media (prefers-reduced-motion:reduce){ .s03-sway.s03-breeze{animation:none;} }
+
+/* ==== [s03-g6] user 2026-12-14: G6 - no panel behind the options, bigger pictures and words, and only the
+   double consonant highlighted (orange) when the line names it - no glow, no pulse ==== */
+#stage:not(.quest):not(.tut) .tr-tray.ts-tray{ background:transparent !important; border:0 !important; box-shadow:none !important;
+  padding:0 !important; gap:44px !important; }
+#stage:not(.quest):not(.tut) .tr-card.ts-card,#stage:not(.quest):not(.tut) .tr-card.ts-card.snapped{ width:206px !important; }
+#stage:not(.quest):not(.tut) .tr-card.ts-card .tr-pic,#stage:not(.quest):not(.tut) .tr-card.ts-card.snapped .tr-pic{
+  width:200px !important; height:148px !important; object-fit:contain !important; }
+#stage:not(.quest):not(.tut) .tr-card.ts-card .tr-emoji{ font-size:100px !important; line-height:148px !important; }
+#stage:not(.quest):not(.tut) .tr-card.ts-card .tr-cardlbl,#stage:not(.quest):not(.tut) .tr-card.ts-card.snapped .tr-cardlbl{
+  font-size:42px !important; line-height:1.3 !important; }
+#stage .tr-cardlbl.w-glow{ text-shadow:none !important; }
+/* the exact letter highlight (S03_PAINTCONJ): the word goes transparent, a navy copy and an orange copy are laid on it */
+#stage .tr-cardlbl.s03-conj-x{ position:relative !important; display:block; color:transparent !important; -webkit-text-fill-color:transparent !important;
+  text-shadow:none !important; animation:none !important; scale:1 !important; }
+#stage .tr-cardlbl .s03-conj-ov{ position:absolute; left:0; top:0; white-space:nowrap; pointer-events:none; line-height:normal; font:inherit; }
+#stage .tr-cardlbl .s03-cv-navy{ color:#0B3D8C !important; -webkit-text-fill-color:#0B3D8C !important; }
+#stage .tr-cardlbl .s03-cv-orange{ color:#FF8A00 !important; -webkit-text-fill-color:#FF8A00 !important; }
+#stage .tr-cardlbl.s03-conj{ color:transparent !important; -webkit-text-fill-color:transparent !important; text-shadow:none !important;
+  background:linear-gradient(90deg,#0B3D8C 0 var(--cfA,0px),#FF8A00 var(--cfA,0px) var(--cfB,0px),#0B3D8C var(--cfB,0px)) !important;
+  -webkit-background-clip:text !important; background-clip:text !important; }
+#stage .ts-card:has(.s03-sorthl), #stage .ts-card.snapped{ animation:none !important; }

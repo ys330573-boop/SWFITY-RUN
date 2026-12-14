@@ -6,7 +6,7 @@ What the deck asks for, slide by slide (deck slide -> card slide):
   3  Landing          VO rewritten; the four pearls carry their pictures («चित्र के साथ दिखाने हैं»)
   5  T1 (was T2)      moved FIRST; VO rewritten (पता/पत्ता, पका/पक्का)
   6  T2 (was T1)      VO rewritten; only बिल्ली and मक्का are voiced -> two cards
-  7  T3               sentence «अम्मा ने बच्चे को लड्डू दिया।», 3 targets, new heading + VO
+  7  T3               sentence «अम्मा ने बच्चे को गुब्बारा दिया।», 3 targets, new heading + VO
      T4               DELETED in the deck
   9 10 G1 G2          new heading, hint ladder rewritten (hint 2 = the three words only)
   11 G3               now a PICTURE screen: बिल्ली picture, options बिल्ली / बिली / बल्ली
@@ -83,14 +83,14 @@ S = []   # slides
 # ------------------------------------------------------------------ T1 · एक बार या दो बार? (deck slide 5, moved first)
 S.append({"id": "T1", "phase": "tutorial", "eis": "iconic", "type": "NAAM_MEET", "prompt_hi": "एक बार या दो बार?",
           "audio": {"prompt": vo("vo_t1_prompt", "आइए, सुनें कि एक ही व्यंजन दो बार आने से शब्द कैसे बदलता है।")},
-          "data": {"cards": [
-              {"cat": "एक त", "hide_cat": True, "word": "पता", "img": "obj_pata", "emoji": "📍",
+          "data": {"cards": [   # [s03-hl-letter] user 2026-12-13: only the letter lights - त / त्त, क / क्क (not the matra)
+              {"cat": "एक त", "hide_cat": True, "word": "पता", "img": "obj_pata", "emoji": "📍", "hl": "त",
                "audio": vo("vo_t1_c1", "इस शब्द को देखिए, पता। इसमें त एक बार है।")},
-              {"cat": "दो त", "hide_cat": True, "word": "पत्ता", "img": "obj_patta", "emoji": "🍃", "hl": "त्ता",
+              {"cat": "दो त", "hide_cat": True, "word": "पत्ता", "img": "obj_patta", "emoji": "🍃", "hl": "त्त",
                "audio": vo("vo_t1_c2", "जब पता शब्द में एक आधा त और एक पूरा त आता है, तो शब्द बनता है, पत्ता।")},
-              {"cat": "एक क", "hide_cat": True, "word": "पका", "img": "obj_paka", "emoji": "🥭",
+              {"cat": "एक क", "hide_cat": True, "word": "पका", "img": "obj_paka", "emoji": "🥭", "hl": "क",
                "audio": vo("vo_t1_c3", "अब इस शब्द को देखिए, पका। इसमें क एक बार है।")},
-              {"cat": "दो क", "hide_cat": True, "word": "पक्का", "img": "obj_pakka", "emoji": "🧱", "hl": "क्का",
+              {"cat": "दो क", "hide_cat": True, "word": "पक्का", "img": "obj_pakka", "emoji": "🧱", "hl": "क्क",
                "audio": vo("vo_t1_c4", "जब पका शब्द में एक आधा क और एक पूरा क आता है, तो शब्द बनता है, पक्का।")}],
               }})   # the deck's T1 VO has no rule line
 
@@ -98,28 +98,33 @@ S.append({"id": "T1", "phase": "tutorial", "eis": "iconic", "type": "NAAM_MEET",
 S.append({"id": "T2", "phase": "tutorial", "eis": "iconic", "type": "NAAM_MEET", "prompt_hi": "द्वित्व व्यंजन",
           "audio": {"prompt": vo("vo_t2_prompt", "आइए, देखें कि किसी शब्द में एक ही व्यंजन दो बार कैसे आता है।")},
           "data": {"cards": [
-              {"cat": "ल्ल", "word": "बिल्ली", "img": "obj_billi", "emoji": "🐈", "parts": ["ल्", "ल"], "hl": "ल्ली",
+              {"cat": "ल्ल", "hide_cat": True, "word": "बिल्ली", "img": "obj_billi", "emoji": "🐈", "hl": "ल्ल",   # [s03-no-eq] user 2026-12-13: no «ल् + ल = ल्ल» chip
                "audio": vo("vo_t2_c1", "बिल्ली शब्द में एक बार आधा ल और एक बार पूरा ल आता है। फिर से सुनिए, बिल्ली।")},
-              {"cat": "क्क", "word": "मक्का", "img": "obj_makka", "emoji": "🌽", "parts": ["क्", "क"], "hl": "क्का",
-               "audio": vo("vo_t2_c2", "मक्का शब्द में एक बार आधा क और एक बार पूरा क आता है। फिर से सुनिए, मक्का।")}],
+              {"cat": "क्क", "hide_cat": True, "word": "मक्का", "img": "obj_makka", "emoji": "🌽", "hl": "क्क",
+               "audio": vo("vo_t2_c2", "मक्का शब्द में एक बार आधा क और एक बार पूरा क आता है। फिर से सुनिए, मक्का।")},
+              # [s03-t2-4] user 2026-12-14: after the corn, two more cards - डिब्बा and कुत्ता (4 in all; आगे only after the last)
+              {"cat": "ब्ब", "hide_cat": True, "word": "डिब्बा", "img": "obj_dibba_t2", "emoji": "📦", "hl": "ब्ब",
+               "audio": vo("vo_t2_c3", "डिब्बा शब्द में एक बार आधा ब और एक बार पूरा ब आता है। फिर से सुनिए, डिब्बा।")},
+              {"cat": "त्त", "hide_cat": True, "word": "कुत्ता", "img": "obj_kutta_t2", "emoji": "🐕", "hl": "त्त",
+               "audio": vo("vo_t2_c4", "कुत्ता शब्द में एक बार आधा त और एक बार पूरा त आता है। फिर से सुनिए, कुत्ता।")}],
               }})   # the deck's T2 VO has no rule line
 
 # ------------------------------------------------------------------ T3 · word hunt demo (deck slide 7)
 S.append({"id": "T3", "phase": "tutorial", "eis": "symbolic", "type": "WORD_HUNT",
           "prompt_hi": "वाक्य में एक जैसे जुड़े अक्षर देखिए।",
           "audio": {"prompt": vo("vo_t3_prompt", "आइए, इस वाक्य में एक जैसे जुड़े अक्षर वाले शब्द ढूँढें।"),
-                    "line": vo("vo_t3_line", "अम्मा ने बच्चे को लड्डू दिया।"),
+                    "line": vo("vo_t3_line", "अम्मा ने बच्चे को गुब्बारा दिया।"),   # [s03-t3-gubbara] user 2026-12-14
                     "summary": vo("vo_t3_summary",
-                                  "इस वाक्य में तीन शब्द ऐसे हैं, जिनमें एक जैसे जुड़े अक्षर हैं: अम्मा, बच्चे और लड्डू।")},
+                                  "इस वाक्य में तीन शब्द ऐसे हैं, जिनमें एक जैसे जुड़े अक्षर हैं: अम्मा, बच्चे और गुब्बारा।")},
           "data": {"tokens": [
               {"w": "अम्मा", "cat": "म्म", "t": True, "audio": N["अम्मा"]}, {"w": "ने"},
               {"w": "बच्चे", "cat": "च्च", "t": True, "audio": N["बच्चे"]}, {"w": "को"},
-              {"w": "लड्डू", "cat": "ड्ड", "t": True, "audio": N["लड्डू"]}, {"w": "दिया।"}],
+              {"w": "गुब्बारा", "cat": "ब्ब", "t": True, "audio": N["गुब्बारा"]}, {"w": "दिया।"}],
               "auto": True,
               "demo": [{"i": 0, "audio": vo("vo_t3_d1", "अम्मा, इसमें म दो बार है।")},
                        {"i": 2, "audio": vo("vo_t3_d2", "बच्चे, इसमें च दो बार है।")},
-                       {"i": 4, "audio": vo("vo_t3_d3", "लड्डू, इसमें ड दो बार है।")}],
-              "scene_img": "scn_amma_laddoo", "scene_emoji": "🟠"}})
+                       {"i": 4, "audio": vo("vo_t3_d3", "गुब्बारा, इसमें ब दो बार है।")}],
+              "scene_img": "scn_amma_gubbara", "scene_emoji": "🎈"}})
 
 
 # ------------------------------------------------------------------ G1 G2 · tap the word (deck slides 9, 10)
@@ -132,7 +137,14 @@ def tap_words(id_, words, target, letter):
                       "hint3": vo("vo_%s_hint3" % k, "%s में %s दो बार है। यह सही शब्द है, इसपर टैप कीजिए।" % (target, letter)),
                       "correct": vo("vo_%s_correct" % k, "शाबाश! %s में %s दो बार है।" % (target, letter))},
             "data": {"target": target, "hint3_hand": True, "stagger": True,
-                     "coaches": [{"word": w, "correct": w == target, "audio": N[w]} for w in words]}}
+                     "coaches": [dict({"word": w, "correct": w == target, "audio": N[w]}, **TAP_PICS.get(w, {})) for w in words]}}
+
+
+# [s03-g12-pics] user 2026-12-14: a picture above each word on G1 / G2. ट्रक: the user's truck picture
+# ("Colorful Cartoon Dump Truck.png", cleaned and trimmed) - obj_truck; the earlier train art is kept as obj_train
+TAP_PICS = {"कमल": {"img": "obj_kamal", "emoji": "🪷"}, "चप्पल": {"img": "obj_chappal", "emoji": "🩴"},
+            "ब्रश": {"img": "obj_brush", "emoji": "🪥"}, "ट्रक": {"img": "obj_truck", "emoji": "🚚"},
+            "पतंग": {"img": "obj_patang", "emoji": "🪁"}, "गुब्बारा": {"img": "obj_gubbara", "emoji": "🎈"}}
 
 
 S.append(tap_words("G1", ["कमल", "चप्पल", "ब्रश"], "चप्पल", "प"))
@@ -169,20 +181,20 @@ def pick(id_, word, pre, post, conj, img, emoji, half, opts):
 
 
 S.append(pick("G4", "चम्मच", "च", "च", "म्म", "obj_chammach", "🥄", "म", ["म्म", "ल्ल", "क्क"]))
-S.append(pick("G5", "गुल्लक", "गु", "क", "ल्ल", "obj_gullak", "🐷", "ल", ["क्क", "म्म", "ल्ल"]))
+S.append(pick("G5", "गुल्लक", "गु", "क", "ल्ल", "obj_gullak_g5", "🏺", "ल", ["क्क", "म्म", "ल्ल"]))   # [s03-g5-pic] user 2026-12-14: the terracotta gullak
 S[-1]["audio"].update({"prompt": "vo_g4_prompt", "hint1": "vo_g4_hint1", "hint3": "vo_g4_hint3"})
 
 # ------------------------------------------------------------------ G6 · sort त्त / ल्ल / ट्ट (deck slide 14)
 SORT = [("बत्तख", "tta", "obj_battakh", "🦆", "त"), ("उल्लू", "lla", "obj_ullu", "🦉", "ल"),
-        ("भुट्टा", "ttta", "obj_bhutta", "🌽", "ट"), ("बत्ती", "tta", "obj_batti", "💡", "त"),
-        ("लट्टू", "ttta", "obj_lattu", "🪀", "ट"), ("पिल्ला", "lla", "obj_pilla", "🐶", "ल")]
+        ("बत्ती", "tta", "obj_batti", "💡", "त"), ("पिल्ला", "lla", "obj_pilla", "🐶", "ल")]
+# [s03-g6-two] user 2026-12-14: the ट्ट box and its words (भुट्टा, लट्टू) are removed - two boxes, four words
 ROM = {"बत्तख": "battakh", "उल्लू": "ullu", "भुट्टा": "bhutta", "बत्ती": "batti", "लट्टू": "lattu", "पिल्ला": "pilla"}
 S.append({"id": "G6", "phase": "guided", "eis": "enactive", "type": "TRAIN_SORT", "prompt_hi": "हर शब्द को सही सीपी में डालिए।",
-          "audio": {"prompt": vo("vo_g6_prompt", "हर शब्द को उसकी सीपी में डालिए: त्त, ल्ल या ट्ट।"),
+          "audio": {"prompt": vo("vo_g6_prompt", "हर शब्द को उसकी सीपी में डालिए: त्त या ल्ल।"),
                     "hint1": vo("vo_g6_hint1", "फिर से पढ़िए। हर शब्द को सही सीपी में डालिए।"),
                     "hint2": vo("vo_g6_hint2", "ध्यान से देखिए, कौन-सा व्यंजन दो बार आया है?")},
           "data": {"kind": "word", "shuffle": False, "hint3_hand": True,
-                   "bins": [{"key": "tta", "label": "त्त"}, {"key": "lla", "label": "ल्ल"}, {"key": "ttta", "label": "ट्ट"}],
+                   "bins": [{"key": "tta", "label": "त्त"}, {"key": "lla", "label": "ल्ल"}],
                    "cards": [{"bin": b, "word": w, "img": im, "emoji": em, "audio": N[w],
                               "reveal": vo("vo_rev_g6_" + ROM[w], "%s में %s दो बार आया है। इसे %s वाली सीपी में डालिए।" % (w, l, l)),
                               "correct": vo("vo_ok_g6_" + ROM[w], "शाबाश! %s शब्द में एक आधा %s और एक पूरा %s है।" % (w, l, l))}
@@ -278,8 +290,8 @@ CARD["phase_distribution"] = {p: sum(1 for s in S if s["phase"] == p) for p in (
 
 # pictures used anywhere (the emoji is the fallback if a picture fails to load)
 EMOJI = {"obj_billi": "🐈", "obj_dibba": "📦", "obj_makka": "🌽", "obj_pata": "📍", "obj_patta": "🍃", "obj_paka": "🥭",
-         "obj_pakka": "🧱", "obj_chammach": "🥄", "obj_gullak": "🐷", "obj_rassi": "🪢", "obj_mitti": "🪴",
+         "obj_pakka": "🧱", "obj_chammach": "🥄", "obj_gullak": "🐷", "obj_gullak_g5": "🏺", "obj_rassi": "🪢", "obj_mitti": "🪴",
          "obj_battakh": "🦆", "obj_ullu": "🦉", "obj_bhutta": "🌽", "obj_batti": "💡", "obj_lattu": "🪀", "obj_pilla": "🐶",
-         "obj_shakkar": "🍬", "obj_gudda": "🧸", "obj_laddoo": "🟠", "obj_balla": "🏏", "scn_amma_laddoo": "🟠",
+         "obj_shakkar": "🍬", "obj_gudda": "🧸", "obj_laddoo": "🟠", "obj_balla": "🏏", "scn_amma_laddoo": "🟠", "scn_amma_gubbara": "🎈",
          "scn_pappu_mithai": "🍬", "scn_munna_dibba": "🐈", "scn_doodh_shakkar": "🥛", "scn_raju_balla": "🏏"}
 CARD["_emoji_fallback"] = EMOJI

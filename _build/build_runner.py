@@ -7,7 +7,7 @@ applies the only changes this lesson needs, each one asserted so a changed sourc
 
   · the words: two levels, the SME's two word-pair tables (deck slides 19 and 20), the द्वित्व word is the right
     portal and its look-alike the wrong one (was: छोटी उ / बड़ी ऊ word pools and a same-word matra-swap pair)
-  · the goal on the hanging medallion reads «द्वित्व» (was the matra); the goal line is «द्वित्व व्यंजन वाले शब्द पकड़िए।»
+  · the goal is a wooden board «एक जैसे जुड़े अक्षर वाले शब्द पकड़िए।» that comes down only while that line is spoken
   · after a miss, the word cards light their द्वित्व cluster (was the ु / ू matra) - the hand-off's r134
   · this engine has no newVoEpoch(); the lesson music steps out on the game's page (hand-off r99)
 """
@@ -46,6 +46,18 @@ def runner_js(rc):
         "const LEVEL_IDS = [].concat.apply([], LEVEL_PAIRS.map(lv => [].concat.apply([], lv.map(p => [p[1], p[3]]))));\n"
         "/* the cluster that makes a word द्वित्व: a consonant, the virama, the same consonant (and its matra) */\n"
         "const DV_RE = /([\\u0915-\\u0939\\u0958-\\u095F])\\u094D\\1[\\u093E-\\u094C\\u0902\\u0901]?/;\n"
+        "/* the goal board's line: [the highlighted words, the rest] */\n"
+        "const DV_BOARD = " + json.dumps(rc.GOAL_BOARD, ensure_ascii=False) + ";\n"
+        "/* [s03-l2pics] user 2026-12-14: on the SECOND table (level 2) the cards show the words' PICTURES; after a\n"
+        "   wrong portal the text comes - on that pair once chosen, and on the same pair when it comes back. */\n"
+        "const S03_L2PIC = {};\n"
+        "LEVEL_PAIRS[1].forEach(p => [p[1], p[3]].forEach(id => { const im = new Image();\n"
+        "  im.src = (window.S03_STAMP || (u => u))('assets/Images/rn_' + id + '.png'); S03_L2PIC[id] = im; }));\n"
+        "function S03_RPIC(g, w){\n"
+        "  if(!g || g.target !== UU || (g.err || 0) >= 1) return null;\n"
+        "  if(g.done && g.chosenLane !== g.okLane) return null;\n"
+        "  const im = S03_L2PIC[w.id]; return (im && im.complete && im.naturalWidth) ? im : null;\n"
+        "}\n"
     ) + js[b:]
     # 2 · the spoken lines
     a = js.index("const LINES = {")
@@ -96,8 +108,53 @@ def runner_js(rc):
     js = _sub(js, '  chip.className = "matra " + (isU?"u":"uu");\n'
                   '  chip.innerHTML = "<em>"+(isU?"उ":"ऊ")+"</em><span>"+(isU?U:UU)+"</span>";',
               '  chip.className = "matra dv " + (isU?"u":"uu");\n'
-              '  chip.innerHTML = "<em>द्वित्व</em>";   /* [s03] the goal is the double consonant, on both levels */',
+              '  /* [s03] a wooden board with the goal line, not the round medallion */\n'
+              '  chip.innerHTML = "<i class=\\"dv-leaf\\">🌿</i><em><b>" + DV_BOARD[0] + "</b>" + DV_BOARD[1] + "</em><i class=\\"dv-flower\\">🌼</i>";',
               what="medallion")
+    # 6b · the board comes down only while the goal line is spoken, then goes back up
+    js = _sub(js, '''function chipIn(target){
+  const h = document.getElementById("hang"); if(!h) return;
+  setGoal(target);
+  h.classList.remove("out", "in"); void h.offsetWidth; h.classList.add("in");
+}
+function chipOut(){
+  const h = document.getElementById("hang"); if(!h) return;
+  h.classList.remove("in", "out"); void h.offsetWidth; h.classList.add("out");
+}''', '''/* [s03] the goal board does not hang through the level: it comes down when the goal line starts,
+   and goes back up when the line ends (dvBoard, driven from VOICE). chipIn only sets its text. */
+function chipIn(target){ setGoal(target); }
+function chipOut(){ dvBoard(false); }
+let DV_UP = true, DV_T = 0;
+function dvBoard(down, holdMs){
+  const h = document.getElementById("hang"); if(!h) return;
+  clearTimeout(DV_T);
+  if(down){
+    if(holdMs) DV_T = setTimeout(function(){ dvBoard(false); }, holdMs);
+    if(!DV_UP) return;
+    DV_UP = false; setGoal();
+    h.classList.remove("out", "in"); void h.offsetWidth; h.classList.add("in");
+  } else {
+    if(DV_UP) return;
+    DV_UP = true;
+    h.classList.remove("in", "out"); void h.offsetWidth; h.classList.add("out");
+  }
+}
+const DV_IS_GOAL = function(id){ return id === "goal_u" || id === "goal_uu"; };''', what="board in/out")
+    js = _sub(js, "    if(this.mode < 2){ if(gate) gate.heard = true; return; }",
+              "    if(this.mode < 2){ if(gate) gate.heard = true; if(DV_IS_GOAL(id)) dvBoard(true, 3800); return; }   /* [s03] muted: the board alone */",
+              what="board when muted")
+    js = _sub(js, "      if(it.onStart){ try{ it.onStart(); }catch(e){} }     /* [r115] e.g. light the orb being read */",
+              "      if(it.onStart){ try{ it.onStart(); }catch(e){} }     /* [r115] e.g. light the orb being read */\n"
+              "      if(DV_IS_GOAL(it.id)) dvBoard(true);                 /* [s03] the goal board comes down with its line */",
+              what="board on goal start")
+    js = _sub(js, "      if(fired || tok !== this.tok) return; fired = true;\n",
+              "      if(fired || tok !== this.tok) return; fired = true;\n"
+              "      if(DV_IS_GOAL(it.id)) DV_T = setTimeout(function(){ dvBoard(false); }, 700);   /* [s03] and goes up after it */\n",
+              what="board on goal end")
+    js = _sub(js, "    const cut = this.queue.concat(this.cur ? [this.cur] : []);\n",
+              "    const cut = this.queue.concat(this.cur ? [this.cur] : []);\n"
+              "    if(this.cur && DV_IS_GOAL(this.cur.id)) dvBoard(false);   /* [s03] a cut goal line takes its board away */\n",
+              what="board on clear")
     js = _sub(js, '  const t = G.target===U ? "उ ( ु )" : "ऊ ( ू )";', '  const t = "द्वित्व व्यंजन";', what="over tip")
     # 7 · after a miss, light the द्वित्व cluster of each card (the hand-off's r134 lit the ु / ू)
     a = js.index("  if((g.err || 0) >= 1){\n    const by = ccy + (asc - desc)/2, left = ccx - tw/2;")
@@ -118,12 +175,27 @@ def runner_js(rc):
         "      ctx.restore();\n"
         "    }\n"
         "  }\n") + js[b:]
+    # 7b · [s03-l2pics] user 2026-12-14: level 2's cards show the PICTURE (a taller, squarer card); after a wrong
+    #      portal - on that pair once chosen, and when it comes back - the text again (S03_RPIC decides)
+    js = _sub(js, "  const padX = H0*0.62, ch = H0*1.85;",
+        "  const _pic = S03_RPIC(g, w);                         /* [s03-l2pics] level 2: the picture, until a mistake */\n"
+        "  const padX = H0*0.62, ch = _pic ? H0*3.3 : H0*1.85;", what="l2 pic size")
+    js = _sub(js, "  const cw = Math.max(tw + padX*2, ch*1.25);",
+        "  const cw = _pic ? ch*1.12 : Math.max(tw + padX*2, ch*1.25);", what="l2 pic width")
+    js = _sub(js, '  ctx.fillStyle = "#5a2a08";\n  ctx.fillText(w.t, ccx, ccy + (asc - desc)/2);',
+        '  if(_pic){                                             /* [s03-l2pics] the picture on the cream face */\n'
+        '    const iw = cw - bw*2 - ch*0.14, ih = ch - bw*2 - ch*0.14, k = Math.min(iw / _pic.naturalWidth, ih / _pic.naturalHeight);\n'
+        '    ctx.drawImage(_pic, ccx - _pic.naturalWidth*k/2, ccy - _pic.naturalHeight*k/2, _pic.naturalWidth*k, _pic.naturalHeight*k);\n'
+        '  } else {\n'
+        '  ctx.fillStyle = "#5a2a08";\n  ctx.fillText(w.t, ccx, ccy + (asc - desc)/2);\n'
+        '  }', what="l2 pic draw")
     # 8 · Level 2, 2nd hint (user, 2026-12-11): after the SECOND mistake on a pair, each word's picture appears
     #     with it - a tile in the card's own frame above the word. The picture is assets/Images/obj_<id>.png,
     #     loaded the first time it is needed; if the file is not there yet, the tile shows the word's emoji.
     js = _sub(js, "  /* the wrong one she took goes dull */\n  if(chosen && !w.ok){",
         "  /* [s03-pic-hint] Level 2, 2nd hint: the word's picture in a tile above its card */\n"
-        "  if(g.target === UU && (g.err || 0) >= 2) drawPicHint(w, ccx, ccy, ch, rr, bw);\n"
+        "  /* [s03-l2-textpic] user 2026-12-14: from the FIRST mistake (and on the pair just chosen wrongly) the text comes WITH its picture */\n"
+        "  if(g.target === UU && ((g.err || 0) >= 1 || (g.done && g.chosenLane !== g.okLane))) drawPicHint(w, ccx, ccy, ch, rr, bw);\n"
         "  /* the wrong one she took goes dull */\n  if(chosen && !w.ok){", what="pic hint call")
     emoji = json.dumps(rc.PIC_EMOJI, ensure_ascii=False)
     js = _sub(js, "function drawOrb(g, i, img, p, y){",
@@ -134,7 +206,7 @@ def runner_js(rc):
         "  let e = PIC_IMG[id];\n"
         "  if(!e){ e = PIC_IMG[id] = { ok:false, bad:false, im:new Image() };\n"
         "    e.im.onload = () => { e.ok = true; }; e.im.onerror = () => { e.bad = true; };\n"
-        "    e.im.src = \"assets/Images/obj_\" + id + \".png\"; }\n"
+        "    e.im.src = (window.S03_STAMP || (u => u))(\"assets/Images/rn_\" + id + \".png\"); }   /* [s03-l2-textpic] the level-2 art, all 12 */\n"
         "  return e;\n"
         "}\n"
         "function drawPicHint(w, ccx, ccy, ch, rr, bw){\n"
@@ -234,7 +306,36 @@ def stamp(html):
 def css():
     return (_read("runner_frame.css") + "\n" + _read("runner_embed.css") + "\n"
             "/* [s03] the medallion carries a word, «द्वित्व», not a single sign */\n"
-            ".mr-root .matra.dv em{font-size:var(--mr-badge-dv, .78em);letter-spacing:-.01em;white-space:nowrap}\n")
+            ".mr-root .matra.dv em{font-size:var(--mr-badge-dv, .78em);letter-spacing:-.01em;white-space:nowrap}\n" + _GOAL_BOARD_CSS)
+
+
+# [s03] THE GOAL BOARD (variation 1 of _preview/runner_banner_variations.html): a wide wooden board on two
+# ropes, cream face, the key words orange, a leaf and a flower. It drops in with a swing while the goal line
+# is spoken and is pulled back up after it (dvBoard in the runner's JS). The round medallion art is not used.
+_GOAL_BOARD_CSS = """
+.mr-root .hang .rope,.mr-root .hang .rope-ring{display:none}
+.mr-root .hang .hang-sw{animation:dvSway 3.2s ease-in-out infinite}
+.mr-root .hang.in{animation:dvIn 1.1s cubic-bezier(.3,1.45,.5,1) both}
+.mr-root .hang.out{animation:hangOut .55s cubic-bezier(.55,0,.8,.2) both}
+.mr-root .hang .matra.dv{position:relative;width:auto;height:auto;margin-top:2.1em;font-size:1.45em;
+  padding:.42em 1.25em .48em;white-space:nowrap;color:#4A2511;
+  background:linear-gradient(180deg,#FFF6E2,#F6E3BF);border:.32em solid #C07A35;border-radius:.5em;
+  box-shadow:inset 0 0 0 .07em #8F4F1C,0 0 0 .07em #8F4F1C,0 .3em .5em rgba(60,25,5,.45);filter:none}
+.mr-root .hang .matra.dv em{font-family:"Baloo 2",var(--font, sans-serif);font-size:1em;font-weight:800;line-height:1.25;letter-spacing:0}
+.mr-root .hang .matra.dv em b{color:#E8590C;font-weight:800}
+.mr-root .hang .matra.dv::before,.mr-root .hang .matra.dv::after{content:"";position:absolute;top:-2.5em;width:.16em;height:2.2em;
+  border-radius:.08em;background:repeating-linear-gradient(160deg,#C9A36A 0 .14em,#8C6A3A .14em .26em);
+  box-shadow:0 0 0 .02em #6b4a22}
+.mr-root .hang .matra.dv::before{left:22%}
+.mr-root .hang .matra.dv::after{right:22%}
+.mr-root .hang .matra.dv i.dv-leaf,.mr-root .hang .matra.dv i.dv-flower{position:absolute;font-style:normal;font-size:.95em;line-height:1}
+.mr-root .hang .matra.dv i.dv-leaf{left:-.55em;top:-.6em;transform:rotate(-20deg)}
+.mr-root .hang .matra.dv i.dv-flower{right:-.5em;bottom:-.55em}
+@keyframes dvIn{0%{transform:translate(-50%,-110%)}60%{transform:translate(-50%,4%)}100%{transform:translate(-50%,0)}}
+@keyframes dvSway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
+@media (prefers-reduced-motion:reduce){.mr-root .hang .hang-sw{animation:none}}
+"""
+
 
 
 def js_all(rc):

@@ -79,17 +79,21 @@ def main():
             if not os.path.exists(os.path.join(AUDIO, i + ".ogg")) or old.get(i) != t]
     print("clips:", len(want), "to voice:", len(todo))
     # M1's cue: the zoom starts on «जंगल»; voice the line up to it and measure
-    m1 = want["vo_q_map"]
-    pre = m1[:m1.index("जंगल")]
-    extra = [("__m1_prefix", pre)]
+    # (the quest - and its map line - was removed 2026-12-11: then the cue already in vo_meta.json is kept)
+    m1 = want.get("vo_q_map")
+    extra = [("__m1_prefix", m1[:m1.index("जंगल")])] if m1 and "जंगल" in m1 else []
     tmp = tts(todo + extra)
     for i, _ in todo:
         to_clip(os.path.join(tmp, i + ".wav"), os.path.join(AUDIO, i + ".ogg"))
         print("  voiced", i)
-    pref = os.path.join(tmp, "__m1_prefix.16k.wav")
-    to_clip(os.path.join(tmp, "__m1_prefix.wav"), pref)
-    # the prefix clip ends with ~0.35 s of trailing silence the full line does not have at that point
-    cue = max(0, duration_ms(pref) - 300)
+    if extra:
+        pref = os.path.join(tmp, "__m1_prefix.16k.wav")
+        to_clip(os.path.join(tmp, "__m1_prefix.wav"), pref)
+        # the prefix clip ends with ~0.35 s of trailing silence the full line does not have at that point
+        cue = max(0, duration_ms(pref) - 300)
+    else:
+        try: cue = json.load(open(os.path.join(HERE, "vo_meta.json"), encoding="utf8"))["m1_forest_cue_ms"]
+        except Exception: cue = 0
     bits, ms = rms_bits(os.path.join(AUDIO, "vo_cel_prompt.ogg"))
     meta = {"m1_forest_cue_ms": cue, "cel_track": {"bits": bits, "step_ms": 25, "ms": ms},
             "durations": {i: duration_ms(os.path.join(AUDIO, i + ".ogg")) for i in want}}

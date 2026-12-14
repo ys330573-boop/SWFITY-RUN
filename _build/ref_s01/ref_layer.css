@@ -6,12 +6,22 @@
 /* ---- (1) cover card: 1229 x 646, 52 px in from every edge, 8 px white rim inside, radius 40 (ref [HI03] 12-09) ---- */
 .start-gate .sg-card{ width:1229px !important; height:646px !important; max-width:none !important; border-radius:40px !important;
   box-shadow:inset 0 0 0 8px #fff, 0 18px 40px rgba(0,47,118,.25) !important; }
-/* the wooden tags a size up, so the taller card is filled (they hang from the same point on the rope) */
-.s03-tag{ scale:1.32; }
+/* Swifty and the speaker stand ON the card's bottom edge and hang over it, as in the reference (its card is
+   overflow:visible). s03.css clipped the card (overflow:hidden), which cut off Swifty's feet and the speaker's lower
+   half. The speaker is the reference's cover size (its .hi03-cover .sg-vo: 70 x 70, left 90, bottom -20). */
+.start-gate .sg-card{ overflow:visible !important; }
+.start-gate .sg-card .sg-vo{ width:70px !important; height:70px !important; left:90px; bottom:-20px; }
+/* ...so only the rope and its tags are clipped to the card: in the layer's own (unscaled) px the card spans
+   110/1.3 = 84.6 .. 1114 - 84.6 (the tags slide in from beyond the right edge and must stay hidden there) */
+.start-gate .sg-card .s03-tags{ clip-path:inset(-300px 84.6px -300px 84.6px); }
+/* the cover's rope and tags are laid out for the old 1114 x 456 card (build.py S03_TAGS): the whole layer is scaled
+   evenly (x 1.3) and centred, so the rope still runs edge to edge and nothing in it is stretched */
+.start-gate .sg-card .s03-tags{ inset:auto !important; left:-110px !important; top:14px !important; width:1114px !important; height:456px !important;
+  transform-origin:0 0; transform:scale(1.3); }   /* 1114 x 1.3 = 1448: the rope runs past both edges (the card clips it), the tags are a size up */
 
 /* ---- (2) teach screens' blue box: 1229 x 646, 52 px in from every edge (ref [HI03] 12-09) ---- */
 #stage.tut .tut-card{ flex:0 0 auto !important; width:1229px !important; height:646px !important; max-width:none !important;
-  align-self:flex-start !important; margin:52px auto auto !important; }
+  align-self:flex-start !important; margin:-44px auto auto !important; }   /* the page host starts at y 96: 96 - 44 = 52 */
 
 /* ---- (3) the teach thumbnail box (T1/T2 name cards, T3's picture): 300 x 330, 5 px grey rim, radius 30, pastel ----
    the ref's .pl-card: 5px #C3C9D2, radius 30, #F2FBF8 / #F6F2FF, 0 14px 28px rgba(11,61,140,.14). The pictures stay. */
@@ -85,3 +95,243 @@ body.hi03-vo #navBtn.active:not(.hi03-seen){ visibility:hidden !important; opaci
 body.dev-169 #dev169Mask{ display:block; position:fixed; left:calc(50% + var(--safe-dx,0px)); top:calc(50% + var(--safe-dy,0px)); translate:-50% -50%;
   width:calc(1333px * var(--scale,1)); height:calc(750px * var(--scale,1)); box-shadow:0 0 0 200vmax #000; pointer-events:none; z-index:2147483500; }
 .dev-nav-btn.on{ background:#FF8A00; }
+
+/* [s03-clip-fixed] the breeze takes over from the landing swing at 0deg (a quarter into its cycle), so the card does
+   not jump; only the card sways - the clip, outside .s03-sway, stays where it stopped on the rope */
+.s03-sway.s03-breeze{ animation-delay:calc(var(--sw-d,3.6s) * -.25) !important; }
+
+/* [s03-t1-big] user 2026-12-13 «T1 and T2: the cards bigger, there is empty space»: the thumbnail keeps the reference's
+   look and its ~10:11 ratio, grown to fill the blue box down to the → button (410 x 450, picture 280, word 84 px) */
+.stage:not(.quest) .nm-card{ width:410px !important; height:450px !important; padding:18px 14px 14px; gap:8px; }
+.stage:not(.quest) .nm-card .nm-pic{ height:280px; }
+.stage:not(.quest) .nm-card .nm-img{ height:280px !important; }
+.stage:not(.quest) .nm-card .nm-word{ font-size:84px !important; }
+/* [s03-t1-flow] user 2026-12-13 «T1 and T2: the cards move left to right, one by one; the same colour; space in the
+   centre; no shadow». Each card comes in on ITS OWN side - the first straight to the left slot, the second to the
+   right slot - with a short left-to-right glide and a fade (60 px; the second never crosses the first). A finished
+   pair drifts on to the right and fades. The two 410 px cards sit ±265 px from the centre: a 120 px gap. */
+.stage .nm-car .nm-card{ margin-left:-205px !important; }                       /* centred for 410 px (the engine's is for 360) */
+.stage .nm-car .nm-card.nm-sl,
+.stage .nm-car .nm-card.nm-sl.nm-c-mid{ transform:translateX(-265px); }
+.stage .nm-car .nm-card.nm-sr,
+.stage .nm-car .nm-card.nm-sr.nm-c-mid{ transform:translateX(265px); }
+.stage .nm-car .nm-card.nm-sl.nm-seq-hidden{ transform:translateX(-325px); opacity:0; }
+.stage .nm-car .nm-card.nm-sr.nm-seq-hidden{ transform:translateX(205px); opacity:0; }
+.stage .nm-car .nm-card.nm-sl.nm-c-gone{ transform:translateX(-205px); opacity:0; }
+.stage .nm-car .nm-card.nm-sr.nm-c-gone{ transform:translateX(325px); opacity:0; }
+/* one colour for every card, and no shadow */
+.stage:not(.quest) .nm-card, .stage:not(.quest) .nm-card:is(.nm-c1,.nm-c3){ background:#F2FBF8 !important; box-shadow:none !important; }
+.stage:not(.quest) .nm-card.is-on{ background:#FFF1E0 !important; }
+
+/* [s03-hl-letter] above the headline everything stays navy (a ी / ि hook curling over the conjunct is the matra's,
+   not the letter's); below it, the engine's orange band over the conjunct alone. --cfTop is measured (ref_port.py) */
+.stage .nm-car .nm-word.nm-cf{
+  background:linear-gradient(180deg,var(--cfN) 0 var(--cfTop,-1px),transparent var(--cfTop,-1px)),
+             linear-gradient(90deg,var(--cfN) 0 var(--cfA,0px),var(--cfH) var(--cfA,0px) var(--cfB,0px),var(--cfN) var(--cfB,0px));
+  -webkit-background-clip:text; background-clip:text; }
+
+/* ---- [HI03] read-along, the reference's final form (QA 2026-12-09 «orange highlight is not required, wo visibility kam kar
+   raha hai words ki - simply read karte hue, har word ko ek ek karke pop kar do»): the word being said POPS once (a quick
+   grow-and-settle) in its own colour - no orange on the word or its box. The engine's .is-reading (a card being read) pops
+   the same way instead of turning orange. ---- */
+@keyframes wdPop{ 0%{ scale:1; } 35%{ scale:1.28; } 100%{ scale:1; } }
+@keyframes wdPopCard{ 0%{ scale:1; } 35%{ scale:1.1; } 100%{ scale:1; } }
+#stage .hl-say{ color:inherit !important; -webkit-text-fill-color:currentColor !important; scale:1; display:inline-block;
+  animation:wdPop .55s cubic-bezier(.3,1.6,.5,1); }
+.stage:not(.quest) .wh-w:has(.hl-say) > .ink-box{ border-color:#CFE3FA !important; background:#fff !important; box-shadow:0 3px 0 rgba(11,61,140,.10) !important; }
+.stage:not(.quest) .tr-coach:has(.hl-say) .tr-car{ border-color:#CFE3FA !important; background:#fff !important; }
+.stage:not(.quest) .tr-coach:has(.hl-say) .tr-body{ background:#fff !important; }
+.stage:not(.quest) :is(.jb-tile,.sc-opt,.tr-card):has(.hl-say){ border-color:#CFE3FA !important; background:#fff !important; }
+#stage:not(.quest) .tr-coach.is-reading .tr-car{ border-color:#CFE3FA !important; background:#fff !important; transform:none !important;
+  box-shadow:0 3px 0 rgba(11,61,140,.10) !important; }
+#stage:not(.quest) .tr-coach.is-reading .tr-body{ background:#fff !important; }
+#stage:not(.quest) .tr-coach.is-reading .tr-word{ color:#0B3D8C !important; display:inline-block; animation:wdPop .55s cubic-bezier(.3,1.6,.5,1); }
+#stage:not(.quest) :is(.tr-card,.jb-tile,.sc-opt).is-reading{ border-color:#CFE3FA !important; background:#fff !important;
+  box-shadow:0 3px 0 rgba(11,61,140,.10) !important; animation:wdPopCard .55s cubic-bezier(.3,1.6,.5,1); }
+#stage:not(.quest) :is(.tr-card,.jb-tile,.sc-opt).is-reading :is(.tr-cardlbl,.sc-optlbl){ color:#0B3D8C !important; }
+#stage:not(.quest) .wh-w.is-reading > .ink-box{ border-color:#CFE3FA !important; background:#fff !important; transform:none !important;
+  box-shadow:0 3px 0 rgba(11,61,140,.10) !important; animation:wdPopCard .55s cubic-bezier(.3,1.6,.5,1); }
+#stage:not(.quest) .wh-w.is-reading .wh-txt{ color:inherit !important; }
+@media (prefers-reduced-motion:reduce){ #stage .hl-say, #stage .is-reading, #stage .is-reading *{ animation:none !important; } }
+
+/* ---- [HI03] while the idle line «इस बटन पर टैप कीजिए।» plays, आगे stays in colour AND can be pressed (ref 12-09) ---- */
+body.hi03-vo.hi03-navnudge #navBtn.active.hi03-seen{ pointer-events:auto !important; opacity:1 !important; filter:none !important; }
+
+/* ==== [s03-t3] user 2026-12-14 «T3: the picture on the LEFT, the sentence box on the RIGHT; when a word's double
+   consonant is shown, an animated arrow comes below it, then the letter below the arrow; whatever the voice names
+   is HIGHLIGHTED in orange - no pulse, only the highlight (as in the reference)» ==== */
+.stage.tut .wh-stage.wh-has-scene{ flex-direction:row !important; align-items:center !important; justify-content:center !important;
+  gap:56px !important; margin-top:0 !important; }
+.stage.tut .wh-has-scene .wh-right{ flex:0 0 auto !important; width:auto !important; max-width:none !important; }
+.stage.tut .wh-has-scene .wh-card{ width:auto !important; padding:22px 26px 18px !important; min-height:236px; box-sizing:border-box; }
+.stage.tut .wh-has-scene .wh-line{ gap:10px 8px !important; align-items:flex-start !important; }
+/* the arrow under a word (hidden until its turn), then the letter pill under the arrow */
+.wh-w .wh-arrow{ display:block; width:30px; height:38px; margin:4px auto 0; visibility:hidden; opacity:0; }
+.wh-w .wh-arrow svg{ width:100%; height:100%; display:block; }
+.wh-w .wh-arrow.on{ visibility:visible; opacity:1; animation:s03ArrowIn .35s ease-out both, s03ArrowBob 1s ease-in-out .35s infinite; }
+@keyframes s03ArrowIn{ 0%{ opacity:0; translate:0 -14px; } 100%{ opacity:1; translate:0 0; } }
+@keyframes s03ArrowBob{ 0%,100%{ translate:0 0; } 50%{ translate:0 5px; } }   /* the arrow's own motion - the highlights do not pulse */
+.stage.tut .wh-w .wh-cat{ margin-top:2px; font-size:30px !important; padding:0 16px !important; background:#FF8A00 !important; }
+.stage.tut .wh-w .wh-cat:not(.wh-seq-hidden):not(.wh-cat-off){ animation:s03CatIn .4s cubic-bezier(.3,1.4,.5,1) both; }
+@keyframes s03CatIn{ 0%{ opacity:0; translate:0 -12px; } 100%{ opacity:1; translate:0 0; } }
+@media (prefers-reduced-motion:reduce){ .wh-w .wh-arrow.on, .stage.tut .wh-w .wh-cat{ animation:none !important; } }
+/* only the double consonant of the word is orange (the matra stays navy): a measured gradient, like T1/T2's */
+.stage .wh-w .wh-txt.s03-conj{ color:transparent !important; -webkit-text-fill-color:transparent !important;
+  background:linear-gradient(180deg,#0B3D8C 0 var(--cfTop,-1px),transparent var(--cfTop,-1px)),
+             linear-gradient(90deg,#0B3D8C 0 var(--cfA,0px),#FF8A00 var(--cfA,0px) var(--cfB,0px),#0B3D8C var(--cfB,0px)) !important;
+  -webkit-background-clip:text !important; background-clip:text !important; }
+
+/* ---- highlight ONLY - orange, no pulse, no pop, no grow - everywhere a line names a word or a card is read
+   (this replaces the «pop, no orange» read-along above, by the user's later word of 2026-12-14) ---- */
+#stage .hl-say{ color:#FF8A00 !important; -webkit-text-fill-color:#FF8A00 !important; scale:1 !important; animation:none !important; }
+.stage:not(.quest) .wh-w:has(.hl-say) > .ink-box,
+#stage:not(.quest) .wh-w.is-reading > .ink-box{ border-color:#FF8A00 !important; background:#FFF1E0 !important;
+  box-shadow:0 3px 0 #F3C99A !important; transform:none !important; animation:none !important; }
+#stage:not(.quest) .wh-w.is-reading .wh-txt:not(.s03-conj){ color:#E06A00 !important; -webkit-text-fill-color:#E06A00 !important; }
+.stage:not(.quest) .tr-coach:has(.hl-say) .tr-car,
+#stage:not(.quest) .tr-coach.is-reading .tr-car{ border-color:#FF8A00 !important; background:#FFF1E0 !important; transform:none !important;
+  box-shadow:0 3px 0 #F3C99A !important; animation:none !important; }
+.stage:not(.quest) .tr-coach:has(.hl-say) .tr-body,
+#stage:not(.quest) .tr-coach.is-reading .tr-body{ background:#FFF1E0 !important; }
+#stage:not(.quest) .tr-coach.is-reading .tr-word{ color:#E06A00 !important; animation:none !important; }
+.stage:not(.quest) :is(.jb-tile,.sc-opt,.tr-card):has(.hl-say),
+#stage:not(.quest) :is(.tr-card,.jb-tile,.sc-opt).is-reading{ border-color:#FF8A00 !important; background:#FFF1E0 !important;
+  box-shadow:0 3px 0 #F3C99A !important; transform:none !important; scale:1 !important; animation:none !important; }
+#stage:not(.quest) :is(.tr-card,.jb-tile,.sc-opt).is-reading :is(.tr-cardlbl,.sc-optlbl){ color:#E06A00 !important; }
+.wh-w.wh-hl2{ animation:none !important; }                                 /* G9 hint 2: lit, not pulsing */
+/* [s03-t3] sized up to fill the blue box: picture 360 x 396, words 46 px, the pill 34 px, a longer arrow */
+.stage.tut .wh-has-scene .wh-simg{ width:360px !important; height:396px !important; }
+.stage.tut .wh-has-scene .wh-txt{ font-size:46px !important; }
+.stage.tut .wh-has-scene .wh-w > .ink-box{ padding:4px 14px 6px !important; }
+.stage.tut .wh-has-scene .wh-card{ padding:26px 28px 22px !important; min-height:300px; }
+.stage.tut .wh-w .wh-cat{ font-size:34px !important; padding:2px 18px !important; }
+.wh-w .wh-arrow{ width:34px; height:46px; }
+.stage.tut .wh-stage.wh-has-scene{ margin-top:-34px !important; }   /* [s03-t3] clear of Swifty's head */
+/* [s03-t3] the exact letter highlight: the word stays navy; an orange copy on top shows through the letter's own ink */
+.stage .wh-w .wh-txt.s03-conj-x{ position:relative !important; color:#0B3D8C !important; -webkit-text-fill-color:#0B3D8C !important; }
+.stage .wh-w .wh-txt .s03-conj-ov{ position:absolute; left:0; top:0; white-space:nowrap; pointer-events:none; line-height:normal;
+  font:inherit; color:#FF8A00; -webkit-text-fill-color:#FF8A00; }
+/* [s03-t3-gubbara] the longer sentence (…गुब्बारा दिया।) fits inside the blue box: picture 330 x 363, a 36 px gap, words 44 px */
+.stage.tut .wh-has-scene .wh-simg{ width:330px !important; height:363px !important; }
+.stage.tut .wh-stage.wh-has-scene{ gap:36px !important; }
+.stage.tut .wh-has-scene .wh-txt{ font-size:44px !important; }
+.stage.tut .wh-has-scene .wh-card{ padding:24px 22px 20px !important; }
+
+/* [s03-t3-clean] the word under its two masked copies is transparent; each copy carries its own colour */
+.stage .wh-w .wh-txt.s03-conj-x{ color:transparent !important; -webkit-text-fill-color:transparent !important; }
+.stage .wh-w .wh-txt .s03-cv-navy{ color:#0B3D8C !important; -webkit-text-fill-color:#0B3D8C !important; }
+.stage .wh-w .wh-txt .s03-cv-orange{ color:#FF8A00 !important; -webkit-text-fill-color:#FF8A00 !important; }
+/* [s03-t3-draw] the arrow draws itself once (shaft, then head) and then stays still - replaces the bob */
+.wh-w .wh-arrow.on{ animation:none !important; }
+.wh-w .wh-arrow path{ stroke-dasharray:1; stroke-dashoffset:1; }
+.wh-w .wh-arrow.on .ar-shaft{ animation:s03Draw .4s ease-out forwards; }
+.wh-w .wh-arrow.on .ar-head{ animation:s03Draw .25s ease-out .4s forwards; }
+@keyframes s03Draw{ to{ stroke-dashoffset:0; } }
+@media (prefers-reduced-motion:reduce){ .wh-w .wh-arrow path{ stroke-dashoffset:0; } .wh-w .wh-arrow.on path{ animation:none !important; } }
+/* [s03-t3-pic] the picture fills its box, and the box is rounder (radius 40) - no white square inside the frame */
+.stage.tut .wh-has-scene .wh-simg{ padding:0 !important; object-fit:cover !important; border-radius:40px !important; }
+
+/* ==== [s03-g45] user 2026-12-14 «G4 / G5: layout 1 (two cards) - the picture further to the LEFT, the question
+   bigger on the RIGHT, the options bigger under it, everything lined up». A grid: the picture card on the left;
+   on the right the question card and, under it, the three options - the same 640 px width, left and right edges
+   aligned (3 x 190 + 2 x 35 = 640). ==== */
+#stage .pc-stage{ display:grid !important; grid-template-columns:460px 640px; grid-template-rows:auto auto;
+  grid-template-areas:"pic word" "pic tray"; column-gap:80px; row-gap:32px; align-content:center; justify-content:center;
+  width:100% !important; max-width:none !important; margin:0 auto !important; }
+#stage .pc-stage .jb-left{ display:contents !important; }
+#stage .pc-stage .jb-pic{ grid-area:pic; align-self:center; width:460px !important; height:460px !important; box-sizing:border-box; padding:22px;
+  display:flex; align-items:center; justify-content:center; background:#fff; border:4px solid #CFE0F7; border-radius:30px;
+  box-shadow:0 8px 20px rgba(11,61,140,.12); }
+#stage .pc-stage .jb-pic img{ width:100% !important; height:100% !important; object-fit:contain !important; background:transparent !important; box-shadow:none !important; border-radius:0 !important; }
+#stage .pc-stage .jb-word{ grid-area:word; align-self:end; justify-self:stretch; box-sizing:border-box; justify-content:center;
+  font-size:128px !important; line-height:1.1; gap:12px !important; padding:16px 30px 30px; background:#fff; border:4px solid #CFE0F7;
+  border-radius:30px; box-shadow:0 8px 20px rgba(11,61,140,.12); }
+#stage .pc-stage .jb-word > span{ font-size:inherit !important; }
+#stage .pc-stage .jb-gap{ min-width:170px !important; height:112px !important; font-size:72px !important; }
+#stage .pc-stage .pc-tray{ grid-area:tray; align-self:start; justify-self:stretch; display:grid !important;
+  grid-template-columns:repeat(3, 190px); gap:35px !important; justify-content:space-between; margin:0 !important; }
+#stage .pc-stage .pc-tile{ width:190px !important; height:150px !important; font-size:96px !important; }
+
+/* ==== [s03-g6] user 2026-12-14: G6 with two boxes (त्त, ल्ल) - the panel rises in after the boxes ==== */
+.ts-tray{ transition:opacity .45s ease, transform .45s cubic-bezier(.22,.9,.3,1); }
+.ts-tray.s03-tray-wait{ opacity:0; transform:translateY(36px); }
+/* bigger: the two boxes 520 x 260 with a wider gap, the panel 1080 wide, the word cards 176 wide with bigger pictures */
+.stage:not(.quest):not(.tut) .tr-wrap.ts-wrap .tr-body{ width:520px !important; height:260px !important; }
+.stage:not(.quest):not(.tut) .tr-wrap.ts-wrap .tr-rail{ gap:80px !important; }
+.stage:not(.quest):not(.tut) .ts-wrap .tr-label{ font-size:44px !important; min-width:124px; padding-left:20px; padding-right:20px; }
+.stage:not(.quest):not(.tut) .tr-tray.ts-tray{ width:1080px !important; min-height:214px !important; justify-content:center; gap:56px !important;
+  transition:opacity .45s ease, transform .45s cubic-bezier(.22,.9,.3,1) !important; }
+.stage:not(.quest):not(.tut) .tr-tray.ts-tray.s03-tray-wait{ opacity:0 !important; transform:translateY(36px); }
+.stage:not(.quest):not(.tut) .tr-card.ts-card,.stage:not(.quest):not(.tut) .tr-card.ts-card.snapped{ width:176px !important; }
+.stage:not(.quest):not(.tut) .tr-card.ts-card .tr-pic,.stage:not(.quest):not(.tut) .tr-card.ts-card.snapped .tr-pic{ width:170px !important; height:118px !important; object-fit:contain !important; }
+.stage:not(.quest):not(.tut) .tr-card.ts-card .tr-emoji{ font-size:80px !important; line-height:118px !important; }
+.stage:not(.quest):not(.tut) .tr-card.ts-card .tr-cardlbl,.stage:not(.quest):not(.tut) .tr-card.ts-card.snapped .tr-cardlbl{ font-size:34px !important; }
+.stage:not(.quest):not(.tut) .tr-wrap.ts-wrap{ margin-top:46px !important; }   /* [s03-g6] the box labels clear of the question band */
+/* [s03-g6-label] user 2026-12-14 «the box labels' text is cut»: .slide-stage (overflow:hidden, top y 150) clipped the
+   labels' top 9 px. The boxes sit 16 px lower, and G6's page box no longer clips (the labels pop in with a scale) */
+.stage:not(.quest):not(.tut) .tr-wrap.ts-wrap{ margin-top:62px !important; }
+#stage .slide-stage:has(.ts-wrap){ overflow:visible !important; }
+
+/* ==== [s03-g78] user 2026-12-14 «G7 / G8: layout 1 (two cards)»: the picture card on the left; on the right the sentence
+   card and, under it, the three options - the same 640 px width, edges aligned (3 x 190 + 2 x 35 = 640), like G4 / G5 ==== */
+#stage .sc-stage{ display:flex !important; flex-direction:row !important; align-items:center !important; justify-content:center !important;
+  gap:80px !important; width:100% !important; max-width:none !important; margin:0 auto !important; padding:0 !important;
+  background:transparent !important; border:0 !important; box-shadow:none !important; }
+#stage .sc-stage .sc-scene{ flex:0 0 auto !important; width:460px !important; height:460px !important; box-sizing:border-box; padding:22px !important;
+  display:flex !important; align-items:center; justify-content:center; background:#fff !important; border:4px solid #CFE0F7 !important;
+  border-radius:30px !important; box-shadow:0 8px 20px rgba(11,61,140,.12) !important; margin:0 !important; }
+#stage .sc-stage .sc-scene img{ width:100% !important; height:100% !important; object-fit:contain !important; box-shadow:none !important; border-radius:0 !important; background:transparent !important; }
+#stage .sc-stage .sc-right{ flex:0 0 auto !important; width:640px !important; display:flex !important; flex-direction:column !important; gap:32px !important; margin:0 !important; }
+#stage .sc-stage .sc-card{ width:100% !important; box-sizing:border-box; border:4px solid #CFE0F7 !important; border-radius:30px !important; background:#fff !important;
+  box-shadow:0 8px 20px rgba(11,61,140,.12) !important; padding:34px 24px !important; font-size:58px !important; justify-content:center; margin:0 !important; }
+#stage .sc-stage .sc-card::before{ display:none !important; }
+#stage .sc-stage .sc-opts{ display:grid !important; grid-template-columns:repeat(3, 190px); gap:35px !important; justify-content:space-between; width:100% !important; margin:0 !important; }
+#stage .sc-stage .sc-opt{ width:190px !important; min-height:130px; box-sizing:border-box; display:flex; align-items:center; justify-content:center; }
+#stage .sc-stage .sc-optlbl{ font-size:52px !important; }
+
+/* ==== [s03-g910] user 2026-12-14 «G9 / G10: layout 1 - the picture further LEFT, the words bigger, each sentence on ONE line»:
+   the picture card (360) near the left edge; on the right a white card, one line per sentence (G9 one, G10 two), the words
+   at the largest size that still keeps every line on one line (ref_layer.js fits --fs) ==== */
+.stage:not(.quest):not(.tut) .wh-stage.wh-has-scene{ display:flex !important; flex-direction:row !important; align-items:center !important;
+  justify-content:flex-start !important; gap:36px !important; width:auto !important; max-width:none !important;
+  margin:0 0 0 -40px !important; padding:0 !important; }
+.stage:not(.quest):not(.tut) .wh-has-scene .wh-scene{ flex:0 0 auto !important; line-height:0; }
+.stage:not(.quest):not(.tut) .wh-has-scene .wh-simg{ width:360px !important; height:360px !important; box-sizing:border-box; padding:18px !important;
+  object-fit:contain !important; background:#fff !important; border:4px solid #CFE0F7 !important; border-radius:30px !important;
+  box-shadow:0 8px 20px rgba(11,61,140,.12) !important; }
+.stage:not(.quest):not(.tut) .wh-has-scene .wh-right{ flex:1 1 auto !important; width:auto !important; max-width:none !important; min-width:0; }
+.stage:not(.quest):not(.tut) .wh-has-scene .wh-card{ width:100% !important; box-sizing:border-box; padding:30px 16px 34px !important;
+  display:flex !important; flex-direction:column; gap:34px; align-items:center; }
+.stage:not(.quest):not(.tut) .wh-has-scene .wh-line{ flex-wrap:nowrap !important; justify-content:center !important; gap:8px !important; margin:0 !important; white-space:nowrap; }
+.stage:not(.quest):not(.tut) .wh-has-scene .wh-w{ padding:2px 1px 14px !important; position:relative; }
+.stage:not(.quest):not(.tut) .wh-has-scene .wh-cat{ position:absolute !important; left:50%; top:100%; translate:-50% -10px; }
+.stage:not(.quest):not(.tut) .wh-has-scene .wh-txt{ font-size:var(--fs,46px) !important; }
+.stage:not(.quest):not(.tut) .wh-has-scene .wh-w > .ink-box{ padding:4px 11px 8px !important; }
+/* [s03-g910] no negative margin (it pushed G9's picture off the stage); the picture keeps 360 on G10 too (s03.css shrank a
+   two-line scene's picture to 220) */
+.stage:not(.quest):not(.tut) .wh-stage.wh-has-scene{ margin:0 !important; }
+#stage:not(.quest):not(.tut) .wh-has-scene .wh-simg,
+#stage:not(.quest):not(.tut) .wh-has-scene:has(.wh-line + .wh-line) .wh-simg{ width:360px !important; height:360px !important; }
+/* [s03-g910] the row is exactly the page's width (it grew with G10's one-line sentences and ran off both edges): the words
+   column takes what is left after the picture, and the fitter shrinks the words, not the page */
+.stage:not(.quest):not(.tut) .wh-stage.wh-has-scene{ width:100% !important; box-sizing:border-box; padding:0 14px !important; }
+.stage:not(.quest):not(.tut) .wh-has-scene .wh-right{ flex:1 1 0 !important; min-width:0 !important; overflow:visible; }
+.stage:not(.quest):not(.tut) .wh-has-scene .wh-card{ min-width:0 !important; }
+/* [s03-g910] the page host grew to fit the one-line sentences (1394 > 1333) - capped at the page's width, so the fitter
+   shrinks the words instead */
+#stage .slide-host:has(> .wh-stage.wh-has-scene){ min-width:0 !important; max-width:100% !important; width:100% !important; }
+.stage:not(.quest):not(.tut) .wh-stage.wh-has-scene{ min-width:0 !important; max-width:100% !important; }
+/* [s03-g910] the page's side padding (150 px each side) is given to the row on G9 / G10, so the picture sits near the left
+   edge and the words get the width they need: 40 px in from each edge */
+#stage .slide-stage:has(.wh-stage.wh-has-scene){ padding-left:40px !important; padding-right:40px !important; }
+.stage:not(.quest):not(.tut) .wh-has-scene .wh-card{ padding-bottom:54px !important; }   /* [s03-g910] room for the last line's found-letter pills inside the card */
+#stage .pc-stage .jb-gap{ color:transparent !important; -webkit-text-fill-color:transparent !important; }   /* [s03-g45-noq] user 2026-12-14: no «?» in the blank - only the dashed line (the right answer replaces the whole word) */
+
+/* ==== [s03-g10-big] user 2026-12-14 «G10: version 1 - bigger words (picture 320)»: tighter chips and edges give the two
+   one-line sentences the width for ~57 px words. Only the two-line screen (G10); G9 keeps its layout. ==== */
+#stage .slide-stage:has(.wh-stage.wh-has-scene .wh-line + .wh-line){ padding-left:26px !important; padding-right:26px !important; }
+.stage:not(.quest):not(.tut) .wh-stage.wh-has-scene:has(.wh-line + .wh-line){ gap:28px !important; }
+.stage:not(.quest):not(.tut) .wh-has-scene:has(.wh-line + .wh-line) .wh-line{ gap:6px !important; }
+.stage:not(.quest):not(.tut) .wh-has-scene:has(.wh-line + .wh-line) .wh-w > .ink-box{ padding:4px 8px 8px !important; }
+.stage:not(.quest):not(.tut) .wh-has-scene:has(.wh-line + .wh-line) .wh-card{ padding-left:10px !important; padding-right:10px !important; }
+#stage:not(.quest):not(.tut) .wh-has-scene:has(.wh-line + .wh-line) .wh-simg{ width:320px !important; height:320px !important; }

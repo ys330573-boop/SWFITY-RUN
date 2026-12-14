@@ -68,6 +68,10 @@ def walk(o):
             walk(v)
 walk(card["slides"]); walk(card["landing_hero"])
 
+# [s03-ref] the read-along: each clip's word timings (gen_word_times.py), only for clips the card plays
+import ref_port  # noqa: E402
+card["word_times"] = {k: v for k, v in ref_port.word_times().items() if k in card["assets"]["audio"]}
+
 card_json = json.dumps(card, ensure_ascii=False)
 html = html[:m.start(1)] + card_json.replace("</", "<\\/") + html[m.end(1):]
 with open(os.path.join(ROOT, "card.json"), "w", encoding="utf-8") as f:
@@ -170,11 +174,13 @@ patch("""  /* ================================================================ t
     /* [s03-rope] a twisted jute rope: a soft shadow, the brown core, light strands and dark grooves laid
        along it in short alternating dashes - read at this size as the twist of a real rope */
     wrap.innerHTML = '<svg class="s03-rope" viewBox="0 0 ' + W + ' 456" preserveAspectRatio="none" aria-hidden="true">' +
-      '<path d="' + D + '" transform="translate(0 3)" fill="none" stroke="rgba(70,40,10,.22)" stroke-width="9" stroke-linecap="round"/>' +
-      '<path d="' + D + '" fill="none" stroke="#8A5A2B" stroke-width="8" stroke-linecap="round"/>' +
-      '<path d="' + D + '" fill="none" stroke="#C99A5B" stroke-width="5" stroke-dasharray="7 5"/>' +
-      '<path d="' + D + '" fill="none" stroke="#6B4320" stroke-width="8" stroke-dasharray="1.6 10.4" stroke-dashoffset="-6"/>' +
-      '<path d="' + D + '" transform="translate(0 -1.5)" fill="none" stroke="rgba(255,236,200,.55)" stroke-width="1.4" stroke-dasharray="5 7"/>' +
+      /* [s03-rope-ribbon] user 2026-12-13 picked variation 4 of 5: a flat pastel pink satin ribbon - a soft shadow,
+         the ribbon, a lighter band and a white sheen along its top, a deeper pink edge along its bottom */
+      '<path d="' + D + '" transform="translate(0 3)" fill="none" stroke="rgba(190,90,130,.18)" stroke-width="14"/>' +
+      '<path d="' + D + '" fill="none" stroke="#F5A9C8" stroke-width="12"/>' +
+      '<path d="' + D + '" transform="translate(0 -2)" fill="none" stroke="#FBD0E1" stroke-width="5"/>' +
+      '<path d="' + D + '" transform="translate(0 -3.5)" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="1.6"/>' +
+      '<path d="' + D + '" transform="translate(0 5)" fill="none" stroke="#E68AB0" stroke-width="1.4"/>' +
       '</svg>';
     const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const anims = [];
@@ -182,11 +188,14 @@ patch("""  /* ================================================================ t
       const x = XS[i], tg = document.createElement("div");
       tg.className = "s03-tag";
       tg.style.left = (x - 52) + "px"; tg.style.top = Math.round(ropeY(x)) + "px";
-      tg.innerHTML = '<div class="s03-sway"><span class="s03-clip"></span><div class="s03-board">' +
+      /* [s03-clip-fixed] user 2026-12-13: the clip holds its place on the rope; only the card below it swings.
+         So the clip is OUTSIDE the swinging part: .s03-tag (clip + card) only slides along the rope, .s03-sway
+         (the card) leans, swings and sways from the clip's grip */
+      tg.innerHTML = '<span class="s03-clip"></span><div class="s03-sway"><div class="s03-board">' +
         '<span class="s03-pic">' + imgOrEmoji(c.img, c.emoji, "s03-img", "s03-emoji") + "</span>" +
         '<span class="s03-word ink-glyph">' + c.word + "</span></div></div>";
       wrap.appendChild(tg);
-      const sway = tg.firstChild;
+      const sway = tg.querySelector(".s03-sway");
       /* each card sways in its own breeze: a slightly different period and phase */
       sway.style.setProperty("--sw-d", (3.2 + i * 0.45) + "s");
       sway.style.setProperty("--sw-a", (i % 2 ? -1 : 1) * (1.6 + (i % 3) * 0.35) + "deg");
@@ -195,20 +204,25 @@ patch("""  /* ================================================================ t
          it moves its bottom trails behind (it leans back, more when fast), and when the clip stops it swings
          through, smaller each time, and the line gives a little under it */
       const x0 = W + 70, dist = x0 - x, travel = 900 + 900 * dist / W, settle = 1500, total = travel + settle;
-      const kf = [], N = 14;
+      const kf = [], sw = [], N = 14;
       for(let k = 0; k <= N; k++){
         const q = k / N, e = 1 - Math.pow(1 - q, 3), v = 3 * Math.pow(1 - q, 2) / 3;   /* ease-out-cubic, its speed 0..1; leaning back = bottom trails right = a negative rotation */
-        const cx = x0 - dist * e;
-        kf.push({ offset: (travel * q) / total, opacity: q < 0.12 ? q / 0.12 : 1,
-                  transform: "translate(" + (cx - x).toFixed(1) + "px," + (ropeY(cx) - ropeY(x)).toFixed(1) + "px) rotate(" + (-14 * v).toFixed(2) + "deg)" });
+        const cx = x0 - dist * e, off = (travel * q) / total;
+        /* the clip and card slide together along the rope, the clip upright... */
+        kf.push({ offset: off, opacity: q < 0.12 ? q / 0.12 : 1,
+                  transform: "translate(" + (cx - x).toFixed(1) + "px," + (ropeY(cx) - ropeY(x)).toFixed(1) + "px)" });
+        /* ...while the card hanging from it trails behind */
+        sw.push({ offset: off, transform: "rotate(" + (-14 * v).toFixed(2) + "deg)" });
       }
-      [[9, 5], [-6, 1], [3.6, 2.5], [-2, 0.5], [0.9, 0], [0, 0]].forEach((s, k, arr) => {
-        kf.push({ offset: (travel + settle * (k + 1) / arr.length) / total, opacity: 1,
-                  transform: "translate(0px," + s[1] + "px) rotate(" + s[0] + "deg)" });
+      /* the clip has stopped (and stays exactly there): only the card swings through, smaller each time */
+      kf.push({ offset: 1, opacity: 1, transform: "translate(0px,0px)" });
+      [9, -6, 3.6, -2, 0.9, 0].forEach((r, k, arr) => {
+        sw.push({ offset: (travel + settle * (k + 1) / arr.length) / total, transform: "rotate(" + r + "deg)" });
       });
-      const an = tg.animate(kf, { duration: total, delay: 500 + i * 650, fill: "both", easing: "linear" });
-      an.pause(); anims.push(an);   /* held (off the right edge) until the loading screen has gone */
-      an.finished.then(() => sway.classList.add("s03-breeze")).catch(() => {});
+      const opt = { duration: total, delay: 500 + i * 650, fill: "both", easing: "linear" };
+      const an = tg.animate(kf, opt), sa = sway.animate(sw, opt);
+      an.pause(); sa.pause(); anims.push(an, sa);   /* held (off the right edge) until the loading screen has gone */
+      sa.finished.then(() => { sa.cancel(); sway.classList.add("s03-breeze"); }).catch(() => {});
     });
     const card = el.closest(".sg-card") || el;
     card.appendChild(wrap);
@@ -224,6 +238,29 @@ patch("""  /* ================================================================ t
 patch("""  $("sgTitle").textContent = (CARD.title.hi || "").split(/[:：(]/)[0].trim();""",
       """  $("sgTitle").textContent = (CARD.title.hi || "").split(/[:：(]/)[0].trim();
   try{ delete $("sgTitle").dataset.s03t; if(window.S03_TITLE3D && CARD.landing_hero && CARD.landing_hero.kind === "moti") window.S03_TITLE3D($("sgTitle")); }catch(e){}""")
+
+# ------------------------------------------------------------------ G6 sort: highlight ONLY the double consonant (user 2026-12-14)
+# «जब वो बोले कि ... आधा ल ... तो वो हाइलाइट हो, पल्सेट ना हो» - on a right drop (its line names आधा ल / पूरा ल) and on
+# Hint 2, the card's ल्ल / त्त turns orange, the rest of the word stays navy; no w-glow, no pulse.
+patch("""              if(lbl) hlWord(lbl, tile.dataset.bin, { glow:true });""",
+      """              if(lbl){ if(window.S03_SORTHL) window.S03_SORTHL(lbl, tile.dataset.word); else hlWord(lbl, tile.dataset.bin, { glow:true }); }""")
+patch("""          if(L) hlWord(L, k.dataset.bin, {});""",
+      """          if(L){ if(d.kind === "word" && window.S03_SORTHL) window.S03_SORTHL(L, k.dataset.word); else hlWord(L, k.dataset.bin, {}); }""")
+patch("""  /* ================================================================ the moti LANDING */""",
+      """  /* [s03-g6] the sort card's double consonant in orange (the exact-ink painter from ref_layer.js), nothing else */
+  window.S03_SORTHL = function(lbl, word){
+    word = String(word || lbl.textContent || "");
+    let conj = "";
+    for(let k = 0; k + 2 < word.length; k++) if(word[k + 1] === "्" && word[k] === word[k + 2]){ conj = word.substr(k, 3); break; }
+    if(!conj) return;
+    lbl.classList.remove("w-glow", "hl-say");
+    lbl.classList.add("s03-sorthl");
+    const run = ()=>{ if(lbl.isConnected && window.S03_PAINTCONJ) window.S03_PAINTCONJ(lbl, word, conj); };
+    requestAnimationFrame(run);
+    setTimeout(run, 560);                       /* again once the card has landed in its shell */
+  };
+
+  /* ================================================================ the moti LANDING */""")
 
 # ------------------------------------------------------------------ MG1: the hand-off's runner game (its slide 19)
 import build_runner, runner_content  # noqa: E402
@@ -258,8 +295,11 @@ patch("""  // [no-banner] the "engine ready · slides=N" badge is gone (user, 20
     if($("devBanner")){ $("devBanner").textContent = "engine ready · slides=" + CARD.slides.length; $("devBanner").className = "dev-banner show"; }
     buildDevNav();""")
 
+# ------------------------------------------------------------------ [s03-ref] HI03H11_L01_S01's layout, cover stars, QA behaviour
+ref_port.apply(html, patch)
+
 # ------------------------------------------------------------------ this lesson's CSS, after everything else
-css = open(os.path.join(HERE, "s03.css"), encoding="utf-8").read() + "\n" + build_runner.css()
+css = open(os.path.join(HERE, "s03.css"), encoding="utf-8").read() + "\n" + build_runner.css() + "\n" + ref_port.css()
 patch("</head>", "<style id=\"s03-overrides\">\n" + css + "\n</style>\n</head>")
 
 out = os.path.join(ROOT, "HI03H11_L01_S03.html")
