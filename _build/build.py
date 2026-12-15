@@ -277,6 +277,36 @@ patch("""        document.body.classList.add("loaded");     // starts the .sg-ac
 patch("""if(!_audible && !_greetingHeard) playLanding(); }, { once:true });""",
       """if(!_audible && !_greetingHeard && !window.S03_COVER_BUSY) playLanding(); }, { once:true });   /* [s03-cover-vo] mid-animation: the tap only unlocked audio */""")
 
+# ------------------------------------------------------------------ [s03-g78-tap] user 2026-12-15: G7/G8 - a tap on the right
+# card makes it FLY into the blank (an arc, shrinking and melting into it); then the word pops into the blank, the options fade
+# and the sentence zooms ([s03-g78-done] in ref_layer.css). A drop on the blank fills it straight away, as before.
+patch("""      const attempt = (el)=>{""",
+      """      /* [s03-g78-tap] the tapped card flies along an arc into the blank, then the blank is filled */
+      const flyIn = (el, then)=>{
+        let went = false; const go = ()=>{ if(went) return; went = true; then(); };
+        try{
+          const r = el.getBoundingClientRect(), bz = blank.getBoundingClientRect();
+          const k = (r.width / (el.offsetWidth || r.width)) || 1;
+          const dx = (bz.left + bz.width / 2 - (r.left + r.width / 2)) / k, dy = (bz.top + bz.height / 2 - (r.top + r.height / 2)) / k;
+          el.style.position = "relative"; el.style.zIndex = "60";
+          const an = el.animate([
+            { transform:"translate(0px,0px) scale(1)", opacity:1 },
+            { transform:"translate(" + (dx * .5).toFixed(1) + "px," + (dy * .5 - 60).toFixed(1) + "px) scale(.9)", opacity:1, offset:.5 },
+            { transform:"translate(" + (dx * .92).toFixed(1) + "px," + (dy * .92).toFixed(1) + "px) scale(.5)", opacity:.9, offset:.86 },
+            { transform:"translate(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px) scale(.4)", opacity:0 }],
+            { duration:560, easing:"cubic-bezier(.45,.05,.3,1)", fill:"forwards" });
+          an.finished.then(go, go); setTimeout(go, 800);   /* never strand the answer */
+        }catch(e){ go(); }
+      };
+      const attempt = (el, tapped)=>{""")
+patch("""        if(el.dataset.word === d.answer){ settle(el); return; }""",
+      """        if(el.dataset.word === d.answer){
+          if(tapped && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)){
+            state.locked = true; flyIn(el, ()=> settle(el)); return; }   /* [s03-g78-tap] */
+          settle(el); return; }""")
+patch("""}, { onTap: ()=>{ hints.touch(); if(isPlaying) return; attempt(el); } });""",
+      """}, { onTap: ()=>{ hints.touch(); if(isPlaying) return; attempt(el, true); } });""")
+
 # ------------------------------------------------------------------ G6 sort: highlight ONLY the double consonant (user 2026-12-14)
 # «जब वो बोले कि ... आधा ल ... तो वो हाइलाइट हो, पल्सेट ना हो» - on a right drop (its line names आधा ल / पूरा ल) and on
 # Hint 2, the card's ल्ल / त्त turns orange, the rest of the word stays navy; no w-glow, no pulse.

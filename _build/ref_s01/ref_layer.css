@@ -465,3 +465,38 @@ body.s03-bg-meadow, body.s03-bg-plain{ background:#C2EFFF url("assets/Images/bg_
 /* [s03-band-white] user 2026-12-15: the question band's fill is white (was the pale blue --band-bg, which the phase
    transition screen also uses - so the variable is left alone); its rim, radius, text and Swifty/speaker are unchanged */
 .prompt-band{ background:#FFFFFF !important; }
+
+/* [s03-g78-tap] user 2026-12-15: after the tapped card has flown into the blank, the word pops in there (a small overshoot),
+   then the sentence zooms ([s03-g78-done]) */
+@keyframes s03FillPop{ 0%{ transform:scale(.55); opacity:0; } 60%{ transform:scale(1.14); opacity:1; } 100%{ transform:scale(1); opacity:1; } }
+#stage .sc-stage .sc-card.sc-done .sc-blank.filled{ animation:s03FillPop .42s cubic-bezier(.3,1.3,.5,1) both; transform-origin:50% 60%; }
+@media (prefers-reduced-motion:reduce){ #stage .sc-stage .sc-card.sc-done .sc-blank.filled{ animation:none; } }
+
+/* [s03-g45-done] user 2026-12-15 «G4 / G5 as G7 / G8»: once the right tile is tapped (.jb-fused) the options fade away and
+   the whole word card grows a little and moves to the middle of the picture's height (word card centre y 317 -> the
+   picture's centre y 403 = 86 px), with a stronger shadow - smoothly, after the word has joined into one */
+#stage .pc-stage .pc-tray{ transition:opacity .45s ease .25s, transform .45s ease .25s; }
+#stage .pc-stage .jb-word{ transition:transform .6s cubic-bezier(.3,1.25,.5,1) .45s, box-shadow .6s ease .45s; }
+#stage .pc-stage.jb-fused .pc-tray{ opacity:0; transform:translateY(18px) scale(.94); pointer-events:none; }
+#stage .pc-stage.jb-fused .jb-word{ transform:translateY(86px) scale(1.12); box-shadow:0 14px 34px rgba(11,61,140,.18) !important; }
+@media (prefers-reduced-motion:reduce){ #stage .pc-stage .pc-tray, #stage .pc-stage .jb-word{ transition:none; } }
+
+/* [s03-nm-cardlit] user 2026-12-15: T1 / T2 - the card whose text is being lit is highlighted orange (the lesson's
+   #FF8A00 rim on a #FFF1E0 fill, a soft orange halo); it fades in and out in .3 s. The slide transition (transform .75s,
+   opacity .5s) is kept in the same list, so the cards still glide as before. No pulse, no size change. */
+#stage .nm-car .nm-card{ transition:transform .75s cubic-bezier(.3,.85,.3,1), opacity .5s ease,
+  border-color .3s ease, background-color .3s ease, box-shadow .3s ease !important; }
+#stage:not(.quest) .nm-car .nm-card.s03-nm-lit{ border-color:#FF8A00 !important; background-color:#FFF1E0 !important;
+  box-shadow:0 0 0 5px rgba(255,138,0,.20) !important; }
+/* ...and the lit TEXT's own pulse (nmPulseW 1.14 / nmPulseL 1.28) is cut to a barely-there breath (2 %), as asked:
+   «pulse ना के बराबर» */
+@keyframes s03NmBreath{ 0%,100%{ scale:1; } 50%{ scale:1.02; } }
+#stage:not(.quest) .nm-card .nm-hl{ animation:s03NmBreath 1.4s ease-in-out infinite !important; }
+@media (prefers-reduced-motion:reduce){ #stage:not(.quest) .nm-card .nm-hl{ animation:none !important; } }
+
+/* [s03-bin-say] user 2026-12-15: G6 - the bin whose letters the voice is saying (त्त / ल्ल) lights: an orange rim, a light
+   orange fill and a soft orange halo on the box, and its letter tab turns orange; in and out in .25 s (the pulse is JS) */
+#stage .tr-coach .tr-car, #stage .tr-coach .tr-label{ transition:border-color .25s ease, background-color .25s ease, box-shadow .25s ease, color .25s ease; }
+#stage .tr-coach.s03-bin-say .tr-car{ border-color:#FF8A00 !important; background-color:#FFF1E0 !important; box-shadow:0 0 0 6px rgba(255,138,0,.22) !important; }
+#stage .tr-coach.s03-bin-say .tr-body{ background-color:#FFF1E0 !important; }
+#stage .tr-coach.s03-bin-say .tr-label{ background:#FF8A00 !important; color:#fff !important; box-shadow:0 4px 0 #D96F00, 0 0 0 5px rgba(255,138,0,.25) !important; }

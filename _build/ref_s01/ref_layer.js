@@ -135,10 +135,30 @@
     const occ = {}; const plan = times.map(([s, e, w]) => { const k = norm(w); occ[k] = (occ[k] || 0); return { s, e, k, n: occ[k]++ }; });
     const me = RA = { dead:false };
     let lit = null;
+    /* [s03-ra-fix] user 2026-12-15 «on a wrong answer the hint VO lights words that are not what it is saying» (G9/G10):
+       read-along lit ANY on-screen word equal to ANY word in ANY clip - so a hint «फिर से पढ़िए…» lit the sentence's «से»,
+       a prompt «कहानी में…» lit the story's «में», and Hint 2 (which replays the sentence) lit every word although the
+       SME's Hint 2 lights only the target words. Now:
+         (1) nothing lights while a hint / reveal rung is running (the engine marks it .hint-locked) - the rung's own
+             visuals (is-reading, hint2_hl, the reveal glow) are the only highlight then;
+         (2) a clip lights words only if it READS the screen: at least 80 % of its words (counting repeats) are on screen.
+             Prompts, hints, praise and feedback that merely mention a screen word light nothing;
+         (3) the n-th «के» of a line lights the n-th «के» on screen, or nothing - never the last one again. */
+    const hintOn = ()=> !!document.querySelector("#stage .hint-locked");
+    let reads = null;                                    // decided once, when the first word is due (the screen is up)
+    const readsScreen = ()=>{
+      const have = {};
+      candidates().forEach(el => { const k = norm(el.textContent); if(k) have[k] = (have[k] || 0) + 1; });
+      const words = plan.filter(x => x.k);
+      if(!words.length) return false;
+      const hit = words.filter(x => (have[x.k] || 0) > x.n).length;
+      return hit / words.length >= 0.8;
+    };
     (function tick(){
       if(me.dead) return;
       const live = (typeof _audioGen === "undefined" || _audioGen === gen) && (typeof isPlaying === "undefined" || isPlaying);
       if(!live){ if(RA === me) raStop(); return; }
+      if(hintOn()){ if(lit){ raClear(); lit = null; } requestAnimationFrame(tick); return; }
       let t = null;
       try{
         if(typeof currentVoiceSource !== "undefined" && currentVoiceSource && currentVoiceSource.__swcAt != null)
@@ -148,11 +168,13 @@
       }catch(e){}
       let want = null;
       if(t != null){ const p = plan.find(x => t >= x.s && t < x.e); if(p) want = p; }
+      if(want && reads === null) reads = readsScreen();
+      if(reads === false){ if(RA === me) raStop(); return; }   /* (2) not a reading of the screen: stay dark */
       if(want !== lit){
         raClear(); lit = want;
         if(want){
           const els = candidates().filter(el => norm(el.textContent) === want.k);
-          const el = els[Math.min(want.n, els.length - 1)];
+          const el = els[want.n];                         /* (3) */
           if(el) el.classList.add("hl-say");
         }
       }
@@ -160,22 +182,68 @@
     })();
   }
 
+  /* ---- [s03-bin-say] user 2026-12-15 «G6: when the voice says त्त the त्त box is highlighted, its letters too, with a light
+     pulse; when it says ल्ल, the ल्ल box». On a sort screen, a spoken word equal to a bin's label (.tr-label) lights that
+     bin (.s03-bin-say: orange rim and fill, orange letter tab - ref_layer.css) from the word's start for a comfortable
+     stretch: at least 1.1 s, but never into the next bin's word, so the two never overlap. Over that stretch the bin
+     pulses twice, gently (scale 1 -> 1.04 -> 1 -> 1.025 -> 1), ending exactly at its own size. Driven by the clip's clock,
+     like the read-along; a stop / page change clears it. ---- */
+  let BIN = null;
+  function binClear(){ document.querySelectorAll("#stage .s03-bin-say").forEach(e => e.classList.remove("s03-bin-say")); }
+  function binStop(){ if(BIN){ BIN.dead = true; BIN.timers.forEach(clearTimeout); BIN = null; } binClear(); }
+  function binStart(src){
+    const coaches = [...document.querySelectorAll("#stage .tr-coach")].filter(c => c.querySelector(".tr-label"));
+    if(!coaches.length) return;
+    const id = String(src || "").split("/").pop().split("?")[0].replace(/\.[a-z0-9]+$/i, "");
+    const times = WT[id]; if(!times || !times.length) return;
+    const byLabel = {}; coaches.forEach(c => { const k = norm(c.querySelector(".tr-label").textContent); if(k) byLabel[k] = c; });
+    const hits = times.map(([s0, e0, w]) => ({ s: s0, e: e0, c: byLabel[norm(w)] })).filter(x => x.c);
+    if(!hits.length) return;                             /* a clip with no bin word leaves a running highlight to finish */
+    binStop();
+    hits.forEach((h, i) => { const nx = hits[i + 1]; h.end = Math.max(h.e, h.s + 1100); if(nx) h.end = Math.min(h.end, nx.s - 40); });
+    const me = BIN = { dead:false, timers:[] };
+    const gen = (typeof _audioGen !== "undefined") ? _audioGen : null;
+    const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let t0 = null;
+    (function wait(){                                    /* find the clip's own start moment, then schedule on it */
+      if(me.dead) return;
+      if(typeof _audioGen !== "undefined" && _audioGen !== gen){ binStop(); return; }
+      try{
+        if(typeof currentVoiceSource !== "undefined" && currentVoiceSource && currentVoiceSource.__swcAt != null) t0 = currentVoiceSource.__swcAt;
+        else if(typeof currentAudio !== "undefined" && currentAudio && !currentAudio.paused && currentAudio.currentTime > 0) t0 = performance.now() - currentAudio.currentTime * 1000;
+      }catch(e){}
+      if(t0 == null){ requestAnimationFrame(wait); return; }
+      const now = performance.now() - t0;
+      hits.forEach(h => {
+        const on = Math.max(0, h.s - now), dur = Math.max(300, h.end - Math.max(h.s, now));
+        if(h.end <= now) return;
+        me.timers.push(setTimeout(()=>{
+          if(me.dead || !h.c.isConnected) return;
+          binClear(); h.c.classList.add("s03-bin-say");
+          if(!still && h.c.animate) h.c.animate([{ scale:"1" }, { scale:"1.04", offset:.25 }, { scale:"1", offset:.5 }, { scale:"1.025", offset:.75 }, { scale:"1" }],
+                                                { duration: dur, easing:"ease-in-out" });
+          me.timers.push(setTimeout(()=>{ if(!me.dead) h.c.classList.remove("s03-bin-say"); }, dur));
+        }, on));
+      });
+    })();
+  }
+
   /* hook the engine's one voice entry point and its page mount */
   guard(function(){
     if(typeof window.play === "function" && !window.play.__s03ra){
       const _play = window.play;
-      window.play = function(src){ const r = _play.apply(this, arguments); guard(()=> raStart(src)); return r; };
+      window.play = function(src){ const r = _play.apply(this, arguments); guard(()=> raStart(src)); guard(()=> binStart(src)); return r; };
       window.play.__s03ra = true;
     }
     if(typeof window.stopAudio === "function" && !window.stopAudio.__s03ra){
       const _stop = window.stopAudio;
-      window.stopAudio = function(){ guard(raStop); return _stop.apply(this, arguments); };
+      window.stopAudio = function(){ guard(raStop); return _stop.apply(this, arguments); };   /* [s03-bin-say] a bin highlight finishes its short stretch even across the engine's stop-before-play; a page change ends it */
       window.stopAudio.__s03ra = true;
     }
     if(typeof window.mountSlide === "function" && !window.mountSlide.__s03ra){
       const _mount = window.mountSlide;
       window.mountSlide = function(idx){
-        guard(raStop);
+        guard(raStop); guard(binStop);
         const r = _mount.apply(this, arguments);
         guard(()=> pageFor(CARD.slides[idx]));
         guard(fitBand); setTimeout(()=> guard(fitBand), 60); setTimeout(()=> guard(fitBand), 600);
@@ -201,8 +269,8 @@
 /* ---- [HI03] the reference's idle nudge on teach screens (ref index.html 20475, user 2026-12-09 «idle pe screen mein T1 se
    T6 mein bole "is button pe tap kijiye"»; the QA 2026-12-08 #5 «T2 par idle VO nahi hai» fix in this lesson's form - its
    T1-T3 are watch-only, so the quiet that needs a voice is the one after आगे has come up): once आगे is up in colour and
-   nothing is playing, 10 s with no tap or key says «इस बटन पर टैप कीजिए।» with the hand on आगे, again after every further
-   10 s of quiet. While that line plays, body.hi03-navnudge keeps आगे in colour and pressable. ---- */
+   nothing is playing, 14 s with no tap or key says «इस बटन पर टैप कीजिए।» with the hand on आगे, again after every further
+   14 s of quiet ([s03-idle14] user 2026-12-15; was 10 s). While that line plays, body.hi03-navnudge keeps आगे in colour and pressable. ---- */
 (function(){
   const guard = (fn)=>{ try{ fn(); }catch(e){ try{ console.warn("[nav-idle]", e && e.message); }catch(_){} } };
   const NUDGE_ID = "vo_nav_nudge";
@@ -219,8 +287,10 @@
     const ok = !!(sl && sl.phase === "tutorial" && nb && nb.classList.contains("active") && nb.classList.contains("hi03-seen")
                && b && !b.classList.contains("is-start") && !b.classList.contains("hi03-vo") && !playing && !state.locked);
     if(!ok){ quietSince = 0; return; }
-    if(!quietSince){ quietSince = performance.now(); return; }
-    if(performance.now() - quietSince < 10000) return;
+    /* [s03-idle14] the 14 s run from the moment the voice stopped: body.hi03-vo lingers 1.2 s after every line, so the
+       quiet clock starts 1.2 s back */
+    if(!quietSince){ quietSince = performance.now() - 1200; return; }
+    if(performance.now() - quietSince < 14000) return;   /* [s03-idle14] user 2026-12-15: 14 s (was 10 s) */
     quietSince = 0;
     nudgeAt = state.idx; b.classList.add("hi03-navnudge");
     if(typeof pointNudgeAt === "function") guard(()=> pointNudgeAt(nb));
@@ -414,3 +484,19 @@ window.S03_ZONE50 = function(tile){
   });
   return bestA >= area * 0.5 ? best : null;
 };
+
+/* ==== [s03-nm-cardlit] user 2026-12-15 «T1 / T2: not the pulse - the card is HIGHLIGHTED (orange) while its text is lit, and
+   no pulse, or next to none». (Replaces [s03-nm-cardpulse].) While any text inside a teach card carries .nm-hl the card gets
+   .s03-nm-lit - an orange rim and a light orange fill that fade in and out (ref_layer.css [s03-nm-cardlit]); the card's
+   size never changes. ==== */
+(function(){
+  "use strict";
+  setInterval(()=>{
+    try{
+      document.querySelectorAll("#stage .nm-card").forEach(c => {
+        const on = !!c.querySelector(".nm-hl");
+        if(c.classList.contains("s03-nm-lit") !== on) c.classList.toggle("s03-nm-lit", on);
+      });
+    }catch(e){}
+  }, 60);
+})();

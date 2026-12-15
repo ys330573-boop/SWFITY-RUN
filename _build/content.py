@@ -70,7 +70,7 @@ CARD = {
     "phase_transition_audio": {"tutorial": "vo_pt_tutorial", "guided": "vo_pt_guided", "practice": "vo_pt_practice"},
     "phase_transition_title": {"tutorial": "चलिए, शुरू करें!", "guided": "चलिए, साथ में करें!",
                                "practice": "अब आपकी बारी!", "independent": "अब आपकी बारी!"},
-    "scaffold_rules": {"nudge_timeout_ms": {"guided": 6000, "practice": 8000}, "idle_hint_ms": 9000,
+    "scaffold_rules": {"nudge_timeout_ms": {"guided": 6000, "practice": 8000}, "idle_hint_ms": 14000, "idle_vo_replay_ms": 14000,   # [s03-idle14] user 2026-12-15: every idle VO after 14 s of quiet
                        "max_attempts": 3, "hand_on_attempt": 3, "reveal_on_attempt": 3, "silent_after_reveal": True},
     "signals_expected": ["slide_entered", "slide_completed", "train_tap_first_try", "pick_conj_first_try",
                          "matra_sort_item", "matra_sort_first_try", "word_hunt_found", "word_hunt_complete",
@@ -190,7 +190,7 @@ SORT = [("बत्तख", "tta", "obj_battakh", "🦆", "त"), ("उल्ल
         ("बत्ती", "tta", "obj_batti", "💡", "त"), ("पिल्ला", "lla", "obj_pilla", "🐶", "ल")]
 # [s03-g6-two] user 2026-12-14: the ट्ट box and its words (भुट्टा, लट्टू) are removed - two boxes, four words
 ROM = {"बत्तख": "battakh", "उल्लू": "ullu", "भुट्टा": "bhutta", "बत्ती": "batti", "लट्टू": "lattu", "पिल्ला": "pilla"}
-S.append({"id": "G6", "phase": "guided", "eis": "enactive", "type": "TRAIN_SORT", "prompt_hi": "हर शब्द को सही सीपी में डालिए।",
+S.append({"id": "G6", "phase": "guided", "eis": "enactive", "type": "TRAIN_SORT", "prompt_hi": "हर शब्द को सही डिब्बे में डालिए।",   # [s03-g6-text] user 2026-12-15 (was «सीपी»)
           "audio": {"prompt": vo("vo_g6_prompt", "हर शब्द को उसकी सीपी में डालिए: त्त या ल्ल।"),
                     "hint1": vo("vo_g6_hint1", "फिर से पढ़िए। हर शब्द को सही सीपी में डालिए।"),
                     "hint2": vo("vo_g6_hint2", "ध्यान से देखिए, कौन-सा व्यंजन दो बार आया है?")},
@@ -217,13 +217,13 @@ def sent(id_, pre, post, answer, scene, scene_emoji, opts, hint3, hint2_words, h
                       "sent": vo("vo_sent_%s_%s" % (k, r), "%s%s%s" % (pre, w, post))} for (w, im, em, r) in opts]}
     if hint2_words:
         d["hint2_words"] = True
+    d["tap_to_fill"] = True   # [s03-g78-tap] user 2026-12-15: a TAP on the right card fills the blank (a drag still works too)
     return {"id": id_, "phase": "guided", "eis": "symbolic", "type": "SENTENCE_COMPLETE",
             "prompt_hi": "सही शब्द चुनकर वाक्य पूरा कीजिए।", "audio": a, "data": d}
 
 
 # G7: «Hint 2: मिट्टी, शक्कर, रस्सी» — the three words, nothing after
 S.append(sent("G7", "मैंने दूध में ", " डाली।", "शक्कर", "scn_doodh_shakkar_v2", "🥛",   # [s03-g7] user 2026-12-15: new picture, पत्ता for मिट्टी
-             
               [("पत्ता", "obj_patta", "🍃", "patta"), ("शक्कर", "obj_shakkar", "🍬", "shakkar"), ("रस्सी", "obj_rassi", "🪢", "rassi")],
               "चित्र में दूध में शक्कर डाली जा रही है। शक्कर शब्द पर टैप कीजिए।", True))
 # G8: «Hint 2: the sentence with each option previewed, then: गुड्डा · लड्डू · बल्ला»
