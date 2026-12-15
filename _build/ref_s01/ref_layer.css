@@ -500,3 +500,16 @@ body.s03-bg-meadow, body.s03-bg-plain{ background:#C2EFFF url("assets/Images/bg_
 #stage .tr-coach.s03-bin-say .tr-car{ border-color:#FF8A00 !important; background-color:#FFF1E0 !important; box-shadow:0 0 0 6px rgba(255,138,0,.22) !important; }
 #stage .tr-coach.s03-bin-say .tr-body{ background-color:#FFF1E0 !important; }
 #stage .tr-coach.s03-bin-say .tr-label{ background:#FF8A00 !important; color:#fff !important; box-shadow:0 4px 0 #D96F00, 0 0 0 5px rgba(255,138,0,.25) !important; }
+/* [s03-g78-cue] [s03-cue-all] user 2026-12-15: while the voice names a box («चित्र देखकर», «वाक्य पूरा कीजिए», «शब्द पूरा कीजिए»,
+   «सही व्यंजन चुनकर», «कहानी पढ़िए» …) that box lights softly (ref_layer.js). The big boxes also grow a touch; the option cards
+   only glow - they carry their own pop / shake transforms. */
+#stage :is(.sc-scene,.sc-card,.tt-simg,.jb-pic,.jb-word,.wh-card,.tr-car,.pc-tile){ transition:box-shadow .25s ease, border-color .25s ease, transform .25s ease; }
+#stage .slide-host .s03-sc-cue{ border-color:#FFB347 !important;
+  box-shadow:0 0 0 6px rgba(255,170,60,.35), 0 0 26px rgba(255,150,30,.45) !important; }
+#stage .slide-host :is(.sc-scene,.sc-card,.tt-simg,.jb-pic,.jb-word,.wh-card).s03-sc-cue{ transform:scale(1.025); }
+@media (prefers-reduced-motion:reduce){ #stage .slide-host .s03-sc-cue{ transform:none !important; } }
+/* [s03-g78-demo] the drag demo: the real card waits dimmed while its ghost is carried to the blank */
+#stage .sc-stage .sc-opt.s03-demo-src{ opacity:.35; transition:opacity .2s; }
+#stage .sc-stage .s03-demo-ghost{ box-shadow:0 12px 24px rgba(11,61,140,.22) !important; }
+#stage .sc-stage .s03-demo-hand{ filter:drop-shadow(0 6px 10px rgba(0,0,0,.25)); object-fit:contain; }
+@media (prefers-reduced-motion:reduce){ #stage .sc-stage :is(.sc-scene,.sc-card).s03-sc-cue{ transform:none; } }

@@ -500,3 +500,187 @@ window.S03_ZONE50 = function(tile){
     }catch(e){}
   }, 60);
 })();
+
+/* ==== [s03-vo-lock-all] user 2026-12-15 «जब भी VO चलता है (idle repeat भी), ड्रैग/टैप वाले कार्ड जैसे हैं वैसे ही रहें, बस ड्रैग
+   और क्लिक न हों - हमेशा». The engine's body.vo-lock is a CSS DENYLIST that does not name this lesson's mechanics
+   (.tr-coach, .pc-tile/.jb-tile, .sc-opt, .ts-card, .wh-w, MG1 parts…), and its drag gate lets go after 4 s. This is one
+   capture-phase gate for the whole stage: while a voice plays, a press that STARTS on a game element is swallowed
+   (pointerdown / mousedown / touchstart and the same press's click). Nothing visual changes. Kept reachable: the replay
+   chips, Next (it has its own grey vo-busy state), the mascot. One decision per press, made at pointerdown - so a
+   card's own speak-on-press clip can never block the very press that started it. Safety: the lock never outlives the
+   clip's own length + 1.5 s (20 s if that is unknown), so a stalled clip can't leave a dead screen. ==== */
+(function(){
+  "use strict";
+  const FREE = ".audio-chip, .tut-audio, .nav-btn, .mascot-wrap, .sg-vo, .start-gate";
+  function voLive(){
+    if(typeof isPlaying === "undefined" || !isPlaying) return false;
+    let dur = 0;
+    try{
+      if(currentVoiceSource && currentVoiceSource.buffer) dur = currentVoiceSource.buffer.duration;
+      else if(currentAudio && isFinite(currentAudio.duration)) dur = currentAudio.duration;
+    }catch(e){}
+    const cap = dur ? dur * 1000 + 1500 : 20000;
+    return (typeof _voStart === "undefined") || (Date.now() - _voStart) < cap;
+  }
+  let dec = 0, at = 0;                     // 0 none · 1 allow · 2 block
+  function decide(e){
+    const t = e.target;
+    if(!t || !t.closest || !t.closest("#stage") || t.closest(FREE)) return 1;
+    return voLive() ? 2 : 1;
+  }
+  function gate(e){
+    const now = Date.now();
+    let d;
+    if(e.type === "pointerdown" || !dec || now - at > (e.type === "click" ? 1500 : 400)){ d = decide(e); if(e.type === "pointerdown" || e.type === "touchstart"){ dec = d; at = now; } }
+    else d = dec;
+    if(d === 2){ e.stopImmediatePropagation(); if(e.cancelable) e.preventDefault(); }
+  }
+  ["pointerdown","mousedown","click"].forEach(t => document.addEventListener(t, gate, true));
+  document.addEventListener("touchstart", gate, {capture:true, passive:false});
+})();
+
+/* ==== [s03-g78-cue] user 2026-12-15 «G7 / G8: जब VO बोले "चित्र देखकर" तो चित्र हल्का-सा हाईलाइट हो, फिर "वाक्य पूरा कीजिए" पर
+   वाक्य हाईलाइट हो» - and [s03-cue-all] the same on every screen whose layout has the box the voice names (G3, G4/G5, G9, G10).
+   While a clip says a phrase from the table below, the box it names lights softly (.s03-sc-cue, ref_layer.css). A rule is a
+   phrase from a word in `from` to the first word in `to` within `within` words after it; with no `to`, the `from` word alone.
+   On the clip's own clock (CARD.word_times), like the read-along; each light stays up at least 0.9 s. A page change or a new
+   clip clears it. ==== */
+(function(){
+  "use strict";
+  const guard = (fn)=>{ try{ fn(); }catch(e){ try{ console.warn("[cue]", e && e.message); }catch(_){} } };
+  const WT = (typeof CARD !== "undefined" && CARD.word_times) || {};
+  const norm = (s)=> String(s || "").replace(/[।॥,.!?\s]/g, "");
+  const RULES = {
+    /* G7 G8: «चित्र देखकर …» the picture, «वाक्य पूरा कीजिए» the sentence */
+    SENTENCE_COMPLETE: [
+      { from:["चित्र"], to:["देखकर", "देखिए"], within:3, sel:".sc-scene" },
+      { from:["वाक्य"], to:["कीजिए"], within:3, sel:".sc-card" }],
+    /* G3 (the picture round only - G1/G2 have no picture): «दिए गए चित्र के लिए» / «चित्र ध्यान से देखिए» the picture,
+       «सही शब्द पर टैप कीजिए» / «शब्दों को पढ़िए» the three word cards */
+    TRAIN_TAP: [
+      { from:["चित्र"], to:["लिए", "देखिए", "देखकर"], within:4, sel:".tt-stim .tt-simg", need:".tt-stim" },
+      { from:["सही"], to:["कीजिए"], within:4, sel:".tr-coach .tr-car", need:".tt-stim" },
+      { from:["शब्दों"], to:["पढ़िए"], within:3, sel:".tr-coach .tr-car", need:".tt-stim" }],
+    /* G4 G5: «चित्र देखिए» / «चित्र का नाम बोलकर देखिए» the picture, «सही व्यंजन चुनकर / चुनिए» the letter cards,
+       «शब्द पूरा कीजिए» the word */
+    PICK_CONJ: [
+      { from:["चित्र"], to:["देखिए", "देखकर"], within:4, sel:".jb-pic" },
+      { from:["सही"], to:["चुनकर", "चुनिए"], within:3, sel:".pc-tile" },
+      { from:["शब्द"], to:["कीजिए"], within:2, sel:".jb-word" }],
+    /* G9 G10: «वाक्य पढ़िए» / «कहानी पढ़िए» / «फिर से पढ़िए» the sentence (story) box. T3's «इस वाक्य में …» matches nothing. */
+    WORD_HUNT: [
+      { from:["वाक्य", "कहानी"], to:["पढ़िए"], within:1, sel:".wh-card", need:".wh-scene" },
+      { from:["फिर"], to:["पढ़िए"], within:2, sel:".wh-card", need:".wh-scene" }]
+  };
+  let CUE = null;
+  function clear(){ document.querySelectorAll("#stage .s03-sc-cue").forEach(e => e.classList.remove("s03-sc-cue")); }
+  function stop(){ if(CUE){ CUE.dead = true; CUE = null; } clear(); }
+  function clock(){
+    try{
+      if(typeof currentVoiceSource !== "undefined" && currentVoiceSource && currentVoiceSource.__swcAt != null)
+        return performance.now() - currentVoiceSource.__swcAt;
+      if(typeof currentAudio !== "undefined" && currentAudio && !currentAudio.paused && currentAudio.currentTime > 0)
+        return currentAudio.currentTime * 1000;
+    }catch(e){}
+    return null;
+  }
+  function start(src){
+    stop();
+    const sl = (typeof CARD !== "undefined" && typeof state !== "undefined") ? CARD.slides[state.idx] : null;
+    const rules = sl && RULES[sl.type]; if(!rules) return;
+    const id = String(src || "").split("/").pop().split("?")[0].replace(/\.[a-z0-9]+$/i, "");
+    const t = WT[id]; if(!t || !t.length) return;
+    const w = t.map(x => norm(x[2]));
+    const spans = [];
+    rules.forEach(r => {
+      if(r.need && !document.querySelector("#stage " + r.need)) return;
+      for(let i = 0; i < w.length; i++){
+        if(r.from.indexOf(w[i]) < 0) continue;
+        let j = -1;
+        for(let k = i + 1; k <= Math.min(w.length - 1, i + r.within); k++) if(r.to.indexOf(w[k]) >= 0){ j = k; break; }
+        if(j < 0) continue;
+        spans.push({ sel:r.sel, s:t[i][0], e:Math.max(t[j][1], t[i][0] + 900) });
+        break;
+      }
+    });
+    if(!spans.length) return;
+    const me = CUE = { dead:false };
+    const gen = (typeof _audioGen !== "undefined") ? _audioGen : null;
+    (function tick(){
+      if(me.dead) return;
+      const live = (typeof _audioGen === "undefined" || _audioGen === gen) && (typeof isPlaying === "undefined" || isPlaying);
+      if(!live){ if(CUE === me) stop(); return; }
+      const now = clock();
+      if(now != null){
+        const on = new Set();
+        spans.forEach(sp => { if(now >= sp.s && now < sp.e) document.querySelectorAll("#stage " + sp.sel).forEach(el => on.add(el)); });
+        spans.forEach(sp => document.querySelectorAll("#stage " + sp.sel).forEach(el => el.classList.toggle("s03-sc-cue", on.has(el))));
+      }
+      requestAnimationFrame(tick);
+    })();
+  }
+  guard(function(){
+    if(typeof window.play === "function" && !window.play.__s03cue){
+      const _play = window.play;
+      window.play = function(src){ const r = _play.apply(this, arguments); guard(()=> start(src)); return r; };
+      window.play.__s03cue = true;
+    }
+    if(typeof window.mountSlide === "function" && !window.mountSlide.__s03cue){
+      const _mount = window.mountSlide;
+      window.mountSlide = function(){ guard(stop); return _mount.apply(this, arguments); };
+      window.mountSlide.__s03cue = true;
+    }
+  });
+})();
+
+/* ==== [s03-g78-demo] user 2026-12-15 «सही शब्द को खाली जगह में डालने का ड्रैग-एंड-ड्रॉप एक बार एनिमेशन में दिखाना है: पहले वाले
+   (G7) में अपने-आप, दूसरे वाले (G8) में तब जब बच्चा गलत करे». S03_SC_DEMO(stage, done): a ghost copy of the right card, with the
+   hand on it, is pressed, lifted, carried along an arc to the blank, dropped there and fades; the real card waits dimmed in its
+   place and comes back. Nothing is answered - the child still has to do it. Input is held while it runs (~2.6 s). ==== */
+window.S03_SC_DEMO = function(stage, answer, done){
+  let ended = false;
+  const finish = ()=>{ if(ended) return; ended = true;
+    try{ if(typeof state !== "undefined"){ state.demoRunning = false; state.revealing = false; } }catch(e){}
+    if(ghost) ghost.remove(); if(hand) hand.remove(); if(real) real.classList.remove("s03-demo-src");
+    if(done) done(); };
+  let ghost = null, hand = null, real = null;
+  try{
+    if(!stage || !stage.isConnected) return finish();
+    real = [...stage.querySelectorAll(".sc-opt")].find(x => x.dataset.word === answer);
+    const blank = stage.querySelector(".sc-blank");
+    if(!real || !blank) return finish();
+    if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return finish();
+    if(typeof state !== "undefined"){ state.demoRunning = true; state.revealing = true; }
+    if(getComputedStyle(stage).position === "static") stage.style.position = "relative";
+    const sr = stage.getBoundingClientRect(), rr = real.getBoundingClientRect(), br = blank.getBoundingClientRect();
+    const k = (sr.width / (stage.offsetWidth || sr.width)) || 1;            /* the page's on-screen scale */
+    const x0 = (rr.left - sr.left) / k, y0 = (rr.top - sr.top) / k, w = rr.width / k, h = rr.height / k;
+    const dx = (br.left + br.width / 2 - (rr.left + rr.width / 2)) / k, dy = (br.top + br.height / 2 - (rr.top + rr.height / 2)) / k;
+    ghost = real.cloneNode(true);
+    ghost.classList.remove("q-pop", "q-hid", "is-reading", "is-nudge", "sc-shake");
+    ghost.classList.add("s03-demo-ghost");
+    Object.assign(ghost.style, { position:"absolute", left:x0 + "px", top:y0 + "px", width:w + "px", height:h + "px", margin:"0", zIndex:"70", pointerEvents:"none" });
+    stage.appendChild(ghost);
+    hand = document.createElement("img");
+    hand.src = "assets/UI/nudge_hand_new.svg"; hand.alt = ""; hand.className = "s03-demo-hand";
+    /* the fingertip is at (39%, 6%) of the 96x120 picture: put it on the card's centre */
+    const hx = x0 + w / 2 - 37, hy = y0 + h / 2 - 7;
+    Object.assign(hand.style, { position:"absolute", left:hx + "px", top:hy + "px", width:"96px", height:"120px", zIndex:"71", pointerEvents:"none" });
+    stage.appendChild(hand);
+    real.classList.add("s03-demo-src");
+    const path = (s)=> [
+      { transform:"translate(0px,0px) scale(" + s + ")", opacity:0, offset:0 },
+      { transform:"translate(0px,0px) scale(" + s + ")", opacity:1, offset:.12 },
+      { transform:"translate(0px,0px) scale(" + (s * .92) + ")", opacity:1, offset:.24 },               /* press */
+      { transform:"translate(0px,-14px) scale(" + (s * 1.04) + ")", opacity:1, offset:.32 },            /* lift */
+      { transform:"translate(" + (dx * .5).toFixed(1) + "px," + (dy * .5 - 70).toFixed(1) + "px) scale(" + s + ")", opacity:1, offset:.56 },
+      { transform:"translate(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px) scale(" + s + ")", opacity:1, offset:.76 },   /* drop */
+      { transform:"translate(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px) scale(" + (s * .96) + ")", opacity:1, offset:.88 },
+      { transform:"translate(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px) scale(" + (s * .96) + ")", opacity:0, offset:1 }];
+    const opt = { duration:2600, easing:"ease-in-out", fill:"forwards" };
+    const a1 = ghost.animate(path(1), opt);
+    const a2 = hand.animate(path(1), opt);
+    Promise.all([a1.finished, a2.finished]).then(finish, finish);
+    setTimeout(finish, 3200);                        /* never strand the screen */
+  }catch(e){ finish(); }
+};

@@ -231,6 +231,9 @@ S.append(sent("G8", "राजू के हाथ में ", " है।", "�
               [("बल्ला", "obj_balla", "🏏", "balla"), ("डिब्बा", "obj_dibba_t2", "📦", "dibba"), ("डंडा", "obj_danda", "🥢", "danda")],   # [s03-g8-opts] user 2026-12-15
               "चित्र में राजू के हाथ में बल्ला है। बल्ला शब्द पर टैप कीजिए।", False, "बल्ला, डिब्बा, डंडा।"))
 S[-1]["audio"].update({"prompt": "vo_g7_prompt", "hint1": "vo_g7_hint1"})
+# [s03-g78-demo] user 2026-12-15: the drag-and-drop animation - G7 shows it by itself, G8 only after a wrong answer
+S[-2]["data"]["demo"] = "auto"
+S[-1]["data"]["demo"] = "on_wrong"
 
 # ------------------------------------------------------------------ G9 · word hunt (deck slide 17)
 S.append({"id": "G9", "phase": "guided", "eis": "enactive", "type": "WORD_HUNT",

@@ -542,7 +542,8 @@
           }
         ],
         "hint2_words": true,
-        "tap_to_fill": true
+        "tap_to_fill": true,
+        "demo": "auto"
       }
     },
     {
@@ -588,7 +589,8 @@
             "sent": "vo_sent_g8_danda"
           }
         ],
-        "tap_to_fill": true
+        "tap_to_fill": true,
+        "demo": "on_wrong"
       }
     },
     {

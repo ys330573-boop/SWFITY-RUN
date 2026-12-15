@@ -307,6 +307,29 @@ patch("""        if(el.dataset.word === d.answer){ settle(el); return; }""",
 patch("""}, { onTap: ()=>{ hints.touch(); if(isPlaying) return; attempt(el); } });""",
       """}, { onTap: ()=>{ hints.touch(); if(isPlaying) return; attempt(el, true); } });""")
 
+# ------------------------------------------------------------------ [s03-g78-demo] user 2026-12-15: the drag-and-drop shown once,
+# as an animation (S03_SC_DEMO in ref_layer.js). data.demo "auto" (G7): after the options have popped in, before the child's turn.
+# data.demo "on_wrong" (G8): after the FIRST wrong answer, once its hint voice is over.
+patch("""      const scShowAll = ()=>{ if(scDone) return; scDone = true; scOpts.forEach(x => x.classList.remove("q-hid")); state.revealing = false; hints.arm(); };""",
+      """      const scShowAll = ()=>{ if(scDone) return; scDone = true; scOpts.forEach(x => x.classList.remove("q-hid")); state.revealing = false;
+        /* [s03-g78-demo] G7: the drag shown once before the child's turn */
+        if(d.demo === "auto" && window.S03_SC_DEMO && !state.locked){ setTimeout(()=> window.S03_SC_DEMO(wrap, d.answer, ()=> hints.arm()), 350); return; }
+        hints.arm(); };""")
+patch("""        hints.wrong("_", el);
+      };""",
+      """        hints.wrong("_", el);
+        /* [s03-g78-demo] G8: after the first wrong answer, once its hint has been said, the drag is shown once */
+        if(d.demo === "on_wrong" && !wrap.dataset.s03demo && window.S03_SC_DEMO){
+          wrap.dataset.s03demo = "1";
+          const t0 = Date.now();
+          (function wait(){
+            if(!wrap.isConnected || state.locked) return;
+            if((isPlaying || state.revealing) && Date.now() - t0 < 15000){ setTimeout(wait, 150); return; }
+            setTimeout(()=>{ if(wrap.isConnected && !state.locked && !isPlaying) window.S03_SC_DEMO(wrap, d.answer); }, 300);
+          })();
+        }
+      };""")
+
 # ------------------------------------------------------------------ G6 sort: highlight ONLY the double consonant (user 2026-12-14)
 # «जब वो बोले कि ... आधा ल ... तो वो हाइलाइट हो, पल्सेट ना हो» - on a right drop (its line names आधा ल / पूरा ल) and on
 # Hint 2, the card's ल्ल / त्त turns orange, the rest of the word stays navy; no w-glow, no pulse.
