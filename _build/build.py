@@ -168,7 +168,7 @@ patch("""    const m = document.createElement("div");
     m.className = "ml-mala";
     m.innerHTML = '<svg class="ml-thread" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true">' +""",
       """    /* [s03-cover-tags] scheme 4: the rope edge to edge, wooden tags that swing in one by one */
-    if(window.S03_TAGS){ window.S03_TAGS(el, hero); const t0 = document.getElementById("sgTitle"); if(t0) window.S03_TITLE3D(t0);
+    if(window.S03_TAGS){ (window.S03_TRUCKCOV || window.S03_TAGS)(el, hero); const t0 = document.getElementById("sgTitle"); if(t0) window.S03_TITLE3D(t0);
       const box0 = el.closest && el.closest(".sg-content"); if(box0) box0.classList.add("has-hero", "s03-tags-land"); return; }
     const m = document.createElement("div");
     m.className = "ml-mala";
@@ -259,6 +259,23 @@ patch("""  /* ================================================================ t
 patch("""  $("sgTitle").textContent = (CARD.title.hi || "").split(/[:：(]/)[0].trim();""",
       """  $("sgTitle").textContent = (CARD.title.hi || "").split(/[:：(]/)[0].trim();
   try{ delete $("sgTitle").dataset.s03t; if(window.S03_TITLE3D && CARD.landing_hero && CARD.landing_hero.kind === "moti") window.S03_TITLE3D($("sgTitle")); }catch(e){}""")
+
+# ------------------------------------------------------------------ [s03-cover-truck] user 2026-12-15: the cover's inside is
+# the demo's variant 2 (a truck tosses the word cards, they bounce into a row) + SFX; S03_TAGS (the rope) stays as fallback
+patch("""  /* ================================================================ the moti LANDING */""",
+      open(os.path.join(HERE, "cover_truck.js"), encoding="utf-8").read() +
+      """\n  /* ================================================================ the moti LANDING */""")
+
+# ------------------------------------------------------------------ [s03-cover-vo] user 2026-12-15: the cover's order is
+# animation -> greeting VO -> Play. The greeting waits for the truck animation (window.S03_COVER_WAIT, cover_truck.js);
+# Play still appears when the greeting ends (the engine's own rule). A first tap during the animation only unlocks audio.
+patch("""        document.body.classList.add("loaded");     // starts the .sg-acell pop chain
+        playLanding();""",
+      """        document.body.classList.add("loaded");     // starts the .sg-acell pop chain
+        /* [s03-cover-vo] the greeting starts once the cover animation is over */
+        ((document.querySelector(".s03-tcov:not(.s03-still)") && window.S03_COVER_WAIT) || Promise.resolve()).then(playLanding);""")
+patch("""if(!_audible && !_greetingHeard) playLanding(); }, { once:true });""",
+      """if(!_audible && !_greetingHeard && !window.S03_COVER_BUSY) playLanding(); }, { once:true });   /* [s03-cover-vo] mid-animation: the tap only unlocked audio */""")
 
 # ------------------------------------------------------------------ G6 sort: highlight ONLY the double consonant (user 2026-12-14)
 # «जब वो बोले कि ... आधा ल ... तो वो हाइलाइट हो, पल्सेट ना हो» - on a right drop (its line names आधा ल / पूरा ल) and on

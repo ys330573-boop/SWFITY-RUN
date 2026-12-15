@@ -193,6 +193,11 @@ def apply(html, patch):
           return;
         }
         const src = clip(d.cards[k].audio);""")
+    # [s03-g6-50] user 2026-12-15 «G6: if even 50% of the card is over the box, the drop counts»: when the point under the
+    # finger is not on a box, a sort card (.ts-card) still drops into the box that holds at least half of its area
+    patch('    const zone = under?.closest?.(".dd-zone");',
+          '    let zone = under?.closest?.(".dd-zone");\n'
+          '    if(!zone && window.S03_ZONE50) zone = window.S03_ZONE50(tileEl);   /* [s03-g6-50] */', 2)
     # ?dev=1: the reference's «16:9» mask button; ⌂ reloads the cover clean (it used to show the cover OVER the page,
     # whose voice and timers carried on underneath it)
     patch('  land.onclick = ()=>{ const sg = $("startGate"); if(sg){ sg.classList.remove("hidden"); document.body.classList.add("is-start"); } };',

@@ -515,15 +515,15 @@
         "sentence_post": " डाली।",
         "answer": "शक्कर",
         "hint3_hand": false,
-        "scene_img": "scn_doodh_shakkar",
+        "scene_img": "scn_doodh_shakkar_v2",
         "scene_emoji": "🥛",
         "options": [
           {
-            "word": "मिट्टी",
-            "img": "obj_mitti",
-            "emoji": "🪴",
-            "audio": "vo_name_mitti",
-            "sent": "vo_sent_g7_mitti"
+            "word": "पत्ता",
+            "img": "obj_patta",
+            "emoji": "🍃",
+            "audio": "vo_name_patta",
+            "sent": "vo_sent_g7_patta"
           },
           {
             "word": "शक्कर",
@@ -565,25 +565,25 @@
         "scene_emoji": "🏏",
         "options": [
           {
-            "word": "गुड्डा",
-            "img": "obj_gudda",
-            "emoji": "🧸",
-            "audio": "vo_name_gudda",
-            "sent": "vo_sent_g8_gudda"
-          },
-          {
-            "word": "लड्डू",
-            "img": "obj_laddoo",
-            "emoji": "🟠",
-            "audio": "vo_name_laddoo",
-            "sent": "vo_sent_g8_laddoo"
-          },
-          {
             "word": "बल्ला",
             "img": "obj_balla",
             "emoji": "🏏",
             "audio": "vo_name_balla",
             "sent": "vo_sent_g8_balla"
+          },
+          {
+            "word": "डिब्बा",
+            "img": "obj_dibba_t2",
+            "emoji": "📦",
+            "audio": "vo_name_dibba",
+            "sent": "vo_sent_g8_dibba"
+          },
+          {
+            "word": "डंडा",
+            "img": "obj_danda",
+            "emoji": "🥢",
+            "audio": "vo_name_danda",
+            "sent": "vo_sent_g8_danda"
           }
         ]
       }
@@ -770,8 +770,10 @@
     "obj_gudda": "🧸",
     "obj_laddoo": "🟠",
     "obj_balla": "🏏",
+    "obj_danda": "🥢",
     "scn_amma_laddoo": "🟠",
     "scn_amma_gubbara": "🎈",
+    "scn_doodh_shakkar_v2": "🥛",
     "scn_pappu_mithai": "🍬",
     "scn_munna_dibba": "🐈",
     "scn_doodh_shakkar": "🥛",
@@ -942,6 +944,7 @@
       "vo_name_brush": "assets/Audio/vo_name_brush.ogg",
       "vo_name_chammach": "assets/Audio/vo_name_chammach.ogg",
       "vo_name_chappal": "assets/Audio/vo_name_chappal.ogg",
+      "vo_name_danda": "assets/Audio/vo_name_danda.ogg",
       "vo_name_dibba": "assets/Audio/vo_name_dibba.ogg",
       "vo_name_dibbe": "assets/Audio/vo_name_dibbe.ogg",
       "vo_name_gatte": "assets/Audio/vo_name_gatte.ogg",
@@ -986,12 +989,12 @@
       "vo_rev_g6_ullu": "assets/Audio/vo_rev_g6_ullu.ogg",
       "vo_rev_g9_pappu": "assets/Audio/vo_rev_g9_pappu.ogg",
       "vo_rev_g9_rasgulla": "assets/Audio/vo_rev_g9_rasgulla.ogg",
-      "vo_sent_g7_mitti": "assets/Audio/vo_sent_g7_mitti.ogg",
+      "vo_sent_g7_patta": "assets/Audio/vo_sent_g7_patta.ogg",
       "vo_sent_g7_rassi": "assets/Audio/vo_sent_g7_rassi.ogg",
       "vo_sent_g7_shakkar": "assets/Audio/vo_sent_g7_shakkar.ogg",
       "vo_sent_g8_balla": "assets/Audio/vo_sent_g8_balla.ogg",
-      "vo_sent_g8_gudda": "assets/Audio/vo_sent_g8_gudda.ogg",
-      "vo_sent_g8_laddoo": "assets/Audio/vo_sent_g8_laddoo.ogg",
+      "vo_sent_g8_danda": "assets/Audio/vo_sent_g8_danda.ogg",
+      "vo_sent_g8_dibba": "assets/Audio/vo_sent_g8_dibba.ogg",
       "vo_t1_c1": "assets/Audio/vo_t1_c1.ogg",
       "vo_t1_c2": "assets/Audio/vo_t1_c2.ogg",
       "vo_t1_c3": "assets/Audio/vo_t1_c3.ogg",
@@ -1046,7 +1049,7 @@
       "vo_g7_hint3": "चित्र में दूध में शक्कर डाली जा रही है। शक्कर शब्द पर टैप कीजिए।",
       "vo_g7_prompt": "चित्र देखकर सही शब्द चुनकर वाक्य पूरा कीजिए। शब्द को खाली जगह में डालिए।",
       "vo_g8_correct": "शाबाश! राजू के हाथ में बल्ला है।",
-      "vo_g8_hint2": "गुड्डा, लड्डू, बल्ला।",
+      "vo_g8_hint2": "बल्ला, डिब्बा, डंडा।",
       "vo_g8_hint3": "चित्र में राजू के हाथ में बल्ला है। बल्ला शब्द पर टैप कीजिए।",
       "vo_g9_correct": "शाबाश! आपने दोनों शब्द ढूँढ लिए।",
       "vo_g9_hint1": "फिर से पढ़िए। देखिए कौन-से शब्द में एक ही व्यंजन दो बार आया है।",
@@ -1066,6 +1069,7 @@
       "vo_name_brush": "ब्रश",
       "vo_name_chammach": "चम्मच",
       "vo_name_chappal": "चप्पल",
+      "vo_name_danda": "डंडा",
       "vo_name_dibba": "डिब्बा",
       "vo_name_dibbe": "डिब्बे",
       "vo_name_gatte": "गत्ते",
@@ -1107,12 +1111,12 @@
       "vo_rev_g6_ullu": "उल्लू में ल दो बार आया है। इसे ल वाली सीपी में डालिए।",
       "vo_rev_g9_pappu": "पप्पू में प दो बार आया है। पप्पू शब्द पर टैप कीजिए।",
       "vo_rev_g9_rasgulla": "रसगुल्ला में ल दो बार आया है। रसगुल्ला शब्द पर टैप कीजिए।",
-      "vo_sent_g7_mitti": "मैंने दूध में मिट्टी डाली।",
+      "vo_sent_g7_patta": "मैंने दूध में पत्ता डाली।",
       "vo_sent_g7_rassi": "मैंने दूध में रस्सी डाली।",
       "vo_sent_g7_shakkar": "मैंने दूध में शक्कर डाली।",
       "vo_sent_g8_balla": "राजू के हाथ में बल्ला है।",
-      "vo_sent_g8_gudda": "राजू के हाथ में गुड्डा है।",
-      "vo_sent_g8_laddoo": "राजू के हाथ में लड्डू है।",
+      "vo_sent_g8_danda": "राजू के हाथ में डंडा है।",
+      "vo_sent_g8_dibba": "राजू के हाथ में डिब्बा है।",
       "vo_t1_c1": "इस शब्द को देखिए, पता। इसमें त एक बार है।",
       "vo_t1_c2": "जब पता शब्द में एक आधा त और एक पूरा त आता है, तो शब्द बनता है, पत्ता।",
       "vo_t1_c3": "अब इस शब्द को देखिए, पका। इसमें क एक बार है।",
@@ -1144,6 +1148,7 @@
       "obj_brush": "assets/Images/obj_brush.png",
       "obj_chammach": "assets/Images/obj_chammach.png",
       "obj_chappal": "assets/Images/obj_chappal.png",
+      "obj_danda": "assets/Images/obj_danda.png",
       "obj_dibba": "assets/Images/obj_dibba.png",
       "obj_dibba_t2": "assets/Images/obj_dibba_t2.png",
       "obj_ganna": "assets/Images/obj_ganna.png",
@@ -1187,6 +1192,7 @@
       "scn_amma_gubbara": "assets/Images/scn_amma_gubbara.png",
       "scn_amma_laddoo": "assets/Images/scn_amma_laddoo.png",
       "scn_doodh_shakkar": "assets/Images/scn_doodh_shakkar.png",
+      "scn_doodh_shakkar_v2": "assets/Images/scn_doodh_shakkar_v2.png",
       "scn_munna_billi": "assets/Images/scn_munna_billi.png",
       "scn_munna_dibba": "assets/Images/scn_munna_dibba.png",
       "scn_pakshi_patte": "assets/Images/scn_pakshi_patte.png",
@@ -2763,19 +2769,19 @@
     ],
     "vo_g8_hint2": [
       [
-        261,
-        1302,
-        "गुड्डा"
-      ],
-      [
-        1332,
-        2373,
-        "लड्डू"
-      ],
-      [
-        2403,
-        3210,
+        101,
+        736,
         "बल्ला"
+      ],
+      [
+        766,
+        1431,
+        "डिब्बा"
+      ],
+      [
+        1461,
+        2331,
+        "डंडा"
       ]
     ],
     "vo_g8_hint3": [
@@ -3254,6 +3260,13 @@
         244,
         930,
         "चप्पल"
+      ]
+    ],
+    "vo_name_danda": [
+      [
+        101,
+        971,
+        "डंडा"
       ]
     ],
     "vo_name_dibba": [
@@ -4343,7 +4356,7 @@
         "कीजिए"
       ]
     ],
-    "vo_sent_g7_mitti": [
+    "vo_sent_g7_patta": [
       [
         101,
         446,
@@ -4362,7 +4375,7 @@
       [
         1006,
         1341,
-        "मिट्टी"
+        "पत्ता"
       ],
       [
         1371,
@@ -4456,7 +4469,7 @@
         "है"
       ]
     ],
-    "vo_sent_g8_gudda": [
+    "vo_sent_g8_danda": [
       [
         101,
         501,
@@ -4474,21 +4487,21 @@
       ],
       [
         1011,
-        1166,
+        1156,
         "में"
       ],
       [
-        1196,
-        1611,
-        "गुड्डा"
+        1186,
+        1571,
+        "डंडा"
       ],
       [
-        1641,
-        2511,
+        1601,
+        2471,
         "है"
       ]
     ],
-    "vo_sent_g8_laddoo": [
+    "vo_sent_g8_dibba": [
       [
         101,
         501,
@@ -4506,17 +4519,17 @@
       ],
       [
         1011,
-        1166,
+        1156,
         "में"
       ],
       [
-        1196,
-        1596,
-        "लड्डू"
+        1186,
+        1566,
+        "डिब्बा"
       ],
       [
-        1626,
-        2496,
+        1596,
+        2466,
         "है"
       ]
     ],

@@ -43,7 +43,7 @@ for w, i in [("पता", "pata"), ("पत्ता", "patta"), ("पका", 
              ("लट्टू", "lattu"), ("पिल्ला", "pilla"), ("मिट्टी", "mitti"), ("शक्कर", "shakkar"),
              ("रस्सी", "rassi"), ("गुड्डा", "gudda"), ("बल्ला", "balla"), ("पप्पू", "pappu"),
              ("रसगुल्ला", "rasgulla"), ("मुन्ना", "munna"), ("गत्ते", "gatte"), ("डिब्बे", "dibbe"),
-             ("डिब्बा", "dibba"), ("कुत्ता", "kutta"), ("सिक्का", "sikka")]:
+             ("डिब्बा", "dibba"), ("कुत्ता", "kutta"), ("सिक्का", "sikka"), ("डंडा", "danda")]:
     N[w] = name(w, "vo_name_" + i)
 
 # ------------------------------------------------------------------ top level
@@ -222,13 +222,14 @@ def sent(id_, pre, post, answer, scene, scene_emoji, opts, hint3, hint2_words, h
 
 
 # G7: «Hint 2: मिट्टी, शक्कर, रस्सी» — the three words, nothing after
-S.append(sent("G7", "मैंने दूध में ", " डाली।", "शक्कर", "scn_doodh_shakkar", "🥛",
-              [("मिट्टी", "obj_mitti", "🪴", "mitti"), ("शक्कर", "obj_shakkar", "🍬", "shakkar"), ("रस्सी", "obj_rassi", "🪢", "rassi")],
+S.append(sent("G7", "मैंने दूध में ", " डाली।", "शक्कर", "scn_doodh_shakkar_v2", "🥛",   # [s03-g7] user 2026-12-15: new picture, पत्ता for मिट्टी
+             
+              [("पत्ता", "obj_patta", "🍃", "patta"), ("शक्कर", "obj_shakkar", "🍬", "shakkar"), ("रस्सी", "obj_rassi", "🪢", "rassi")],
               "चित्र में दूध में शक्कर डाली जा रही है। शक्कर शब्द पर टैप कीजिए।", True))
 # G8: «Hint 2: the sentence with each option previewed, then: गुड्डा · लड्डू · बल्ला»
 S.append(sent("G8", "राजू के हाथ में ", " है।", "बल्ला", "scn_raju_balla", "🏏",
-              [("गुड्डा", "obj_gudda", "🧸", "gudda"), ("लड्डू", "obj_laddoo", "🟠", "laddoo"), ("बल्ला", "obj_balla", "🏏", "balla")],
-              "चित्र में राजू के हाथ में बल्ला है। बल्ला शब्द पर टैप कीजिए।", False, "गुड्डा, लड्डू, बल्ला।"))
+              [("बल्ला", "obj_balla", "🏏", "balla"), ("डिब्बा", "obj_dibba_t2", "📦", "dibba"), ("डंडा", "obj_danda", "🥢", "danda")],   # [s03-g8-opts] user 2026-12-15
+              "चित्र में राजू के हाथ में बल्ला है। बल्ला शब्द पर टैप कीजिए।", False, "बल्ला, डिब्बा, डंडा।"))
 S[-1]["audio"].update({"prompt": "vo_g7_prompt", "hint1": "vo_g7_hint1"})
 
 # ------------------------------------------------------------------ G9 · word hunt (deck slide 17)
@@ -293,6 +294,6 @@ CARD["phase_distribution"] = {p: sum(1 for s in S if s["phase"] == p) for p in (
 EMOJI = {"obj_billi": "🐈", "obj_dibba": "📦", "obj_makka": "🌽", "obj_pata": "📍", "obj_patta": "🍃", "obj_paka": "🥭",
          "obj_pakka": "🧱", "obj_chammach": "🥄", "obj_gullak": "🐷", "obj_gullak_g5": "🏺", "obj_rassi": "🪢", "obj_mitti": "🪴",
          "obj_battakh": "🦆", "obj_ullu": "🦉", "obj_bhutta": "🌽", "obj_batti": "💡", "obj_lattu": "🪀", "obj_pilla": "🐶",
-         "obj_shakkar": "🍬", "obj_gudda": "🧸", "obj_laddoo": "🟠", "obj_balla": "🏏", "scn_amma_laddoo": "🟠", "scn_amma_gubbara": "🎈",
+         "obj_shakkar": "🍬", "obj_gudda": "🧸", "obj_laddoo": "🟠", "obj_balla": "🏏", "obj_danda": "🥢", "scn_amma_laddoo": "🟠", "scn_amma_gubbara": "🎈", "scn_doodh_shakkar_v2": "🥛",
          "scn_pappu_mithai": "🍬", "scn_munna_dibba": "🐈", "scn_doodh_shakkar": "🥛", "scn_raju_balla": "🏏"}
 CARD["_emoji_fallback"] = EMOJI

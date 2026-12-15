@@ -340,3 +340,128 @@ body.hi03-vo.hi03-navnudge #navBtn.active.hi03-seen{ pointer-events:auto !import
 /* [s03-g6-ullu] user 2026-12-15 «उल्लू's matra is cut»: the word sat 3 px above the card's (clipping) bottom edge, so a deep
    ू / ु - lower still while its letter is lit - was cut. Room under every word on the sort cards. */
 #stage:not(.quest):not(.tut) .tr-card.ts-card .tr-cardlbl,#stage:not(.quest):not(.tut) .tr-card.ts-card.snapped .tr-cardlbl{ padding-bottom:16px !important; }
+/* [s03-overhang] a mask paints only inside its element's box, and the coloured copies' box was the word's advance: a ू / ु
+   curl overhanging the word (उल्लू) was cut. Padding on every side puts the overhang inside the box; the painter measures
+   the text itself, so the word does not move. */
+#stage .s03-conj-ov{ padding:.7em !important; box-sizing:content-box !important; }
+
+/* ==== [s03-g6-place] user 2026-12-15 «a placed card goes to one side, a little smaller and lighter, so the next drop does not
+   land on top of it»: the box lines its cards up from the LEFT (the first at the left, the next beside it), each placed
+   card at 74 % size and 85 % opacity - the rest of the box stays a clear target ==== */
+.stage:not(.quest):not(.tut) .tr-wrap.ts-wrap .tr-body{ justify-content:flex-start !important; align-items:center !important;
+  gap:14px !important; padding:0 18px !important; box-sizing:border-box; }
+#stage:not(.quest):not(.tut) .tr-wrap.ts-wrap .tr-body .tr-card.ts-card.snapped{ scale:.74 !important; opacity:.85; margin:0 -26px !important;
+  transition:scale .35s cubic-bezier(.3,1.3,.5,1), opacity .35s ease; }
+#stage:not(.quest):not(.tut) .tr-wrap.ts-wrap .tr-body .tr-card.ts-card.snapped:first-child{ margin-left:-10px !important; }
+/* [s03-g6-even] user 2026-12-15: with both cards placed, the same space left, between and right (space-evenly; the cards
+   scale about their own centres, so the visible gaps stay equal) */
+#stage:not(.quest):not(.tut) .tr-wrap.ts-wrap .tr-body:has(.ts-card.snapped + .ts-card.snapped){ justify-content:space-evenly !important; padding:0 !important; gap:0 !important; }
+#stage:not(.quest):not(.tut) .tr-wrap.ts-wrap .tr-body:has(.ts-card.snapped + .ts-card.snapped) .tr-card.ts-card.snapped{ margin:0 !important; }
+/* the layout box is the full card (206), the drawn card is 74 % of it: -26.8 px each side makes the box = the drawn card,
+   so space-evenly equalises the VISIBLE gaps */
+#stage:not(.quest):not(.tut) .tr-wrap.ts-wrap .tr-body:has(.ts-card.snapped + .ts-card.snapped) .tr-card.ts-card.snapped{ margin:0 -26.8px !important; }
+
+/* [s03-t12-size] user 2026-12-15 «T1 / T2 cards the size of T3's card»: 330 x 363 (T3's picture card), picture 220, word 72;
+   the pair ±225 from the centre (the same 120 px gap), each still gliding in left-to-right on its own side */
+.stage:not(.quest) .nm-card{ width:330px !important; height:363px !important; padding:14px 12px 12px !important; gap:6px !important; }
+.stage .nm-car .nm-card{ margin-left:-165px !important; }
+.stage:not(.quest) .nm-card .nm-pic{ height:220px !important; }
+.stage:not(.quest) .nm-card .nm-img{ height:220px !important; }
+.stage:not(.quest) .nm-card .nm-word{ font-size:72px !important; }
+.stage .nm-car .nm-card.nm-sl,
+.stage .nm-car .nm-card.nm-sl.nm-c-mid{ transform:translateX(-225px); }
+.stage .nm-car .nm-card.nm-sr,
+.stage .nm-car .nm-card.nm-sr.nm-c-mid{ transform:translateX(225px); }
+.stage .nm-car .nm-card.nm-sl.nm-seq-hidden{ transform:translateX(-285px); opacity:0; }
+.stage .nm-car .nm-card.nm-sr.nm-seq-hidden{ transform:translateX(165px); opacity:0; }
+.stage .nm-car .nm-card.nm-sl.nm-c-gone{ transform:translateX(-165px); opacity:0; }
+.stage .nm-car .nm-card.nm-sr.nm-c-gone{ transform:translateX(285px); opacity:0; }
+.stage .nm-car .nm-card{ top:60px !important; }   /* [s03-t12-down] user 2026-12-15: the T1 / T2 cards a little lower - centred between the box top and the → button */
+/* [s03-g45-trim] user 2026-12-15: G4 / G5 - the picture a little smaller (400), and the question word and the options at the
+   SAME, slightly smaller size (100 px; they were 128 / 96) */
+#stage .pc-stage{ grid-template-columns:400px 640px !important; }
+#stage .pc-stage .jb-pic{ width:400px !important; height:400px !important; }
+#stage .pc-stage .jb-word{ font-size:100px !important; padding:18px 30px 28px !important; }
+#stage .pc-stage .jb-gap{ min-width:150px !important; height:92px !important; }
+#stage .pc-stage .pc-tile{ font-size:100px !important; height:140px !important; }
+/* [s03-g45-oneword] user 2026-12-15: once answered, «चम्मच» is ONE word - no gaps between its parts. The card's flex gap and
+   flex items split the text into pieces; the completed word is plain inline text, so it shapes as one word (one headline) */
+#stage .pc-stage.jb-fused .jb-word{ display:block !important; gap:0 !important; text-align:center; white-space:nowrap; }
+#stage .pc-stage.jb-fused .jb-word > *{ display:inline !important; margin:0 !important; padding:0 !important; }
+/* [s03-g78-trim] user 2026-12-15: G7 / G8 like G4 / G5 - the picture a little smaller (400), and the sentence and the options at the
+   SAME size (50 px; they were 44 / 52) */
+#stage .sc-stage .sc-scene{ width:400px !important; height:400px !important; }
+#stage .sc-stage .sc-card :is(.sc-pre,.sc-post,.sc-fill){ font-size:50px !important; }
+#stage .sc-stage .sc-optlbl{ font-size:50px !important; }
+/* [s03-g10-eqh] user 2026-12-15: G10 - the picture box exactly as tall as the words card beside it (it stretches with the card) */
+.stage:not(.quest):not(.tut) .wh-stage.wh-has-scene:has(.wh-line + .wh-line){ align-items:stretch !important; }
+.stage:not(.quest):not(.tut) .wh-has-scene:has(.wh-line + .wh-line) .wh-scene{ display:flex !important; align-items:stretch; }
+#stage:not(.quest):not(.tut) .wh-has-scene:has(.wh-line + .wh-line) .wh-simg{ height:auto !important; min-height:0; align-self:stretch; object-fit:contain !important; }
+.stage:not(.quest):not(.tut) .wh-has-scene:has(.wh-line + .wh-line) .wh-right{ display:flex !important; align-items:stretch; }
+/* the image must not set the row's height (its own tall size did): zero height of its own, filled to the stretched box */
+#stage:not(.quest):not(.tut) .wh-has-scene:has(.wh-line + .wh-line) .wh-simg{ height:0 !important; min-height:100% !important; }
+/* (the stretch above followed the PAGE's height, 484, not the card's) - the row centres again; the picture's height is set to
+   the card's measured height (--s03-cardh, ref_layer.js) */
+.stage:not(.quest):not(.tut) .wh-stage.wh-has-scene:has(.wh-line + .wh-line){ align-items:center !important; }
+.stage:not(.quest):not(.tut) .wh-has-scene:has(.wh-line + .wh-line) .wh-right{ display:flex !important; flex-direction:column !important; align-items:stretch; }
+#stage:not(.quest):not(.tut) .wh-has-scene:has(.wh-line + .wh-line) .wh-simg{ height:var(--s03-cardh, 320px) !important; min-height:0 !important; }
+
+/* ==== [s03-g78-done] user 2026-12-15: G7 / G8 - once the right word is in, the options fade away and the completed sentence
+   grows a little and settles into the middle of its column (smooth; nothing can be tapped after) ==== */
+#stage .sc-stage .sc-opts{ transition:opacity .45s ease .25s, transform .45s ease .25s; }
+#stage .sc-stage .sc-card{ transition:transform .6s cubic-bezier(.3,1.25,.5,1) .45s, box-shadow .6s ease .45s; }
+#stage .sc-stage:has(.sc-card.sc-done) .sc-opts{ opacity:0; transform:translateY(18px) scale(.94); pointer-events:none; }
+#stage .sc-stage:has(.sc-card.sc-done) .sc-card{ transform:translateY(81px) scale(1.12);
+  box-shadow:0 14px 34px rgba(11,61,140,.18) !important; }
+@media (prefers-reduced-motion:reduce){ #stage .sc-stage .sc-opts, #stage .sc-stage .sc-card{ transition:none; } }
+
+/* ---- [s03-bg-sky] slides 4-13 (G1-G10, user 12-15): the pale watercolour sky behind every practice screen ---- */
+body.s03-bg-meadow, body.s03-bg-plain{ background:#C2EFFF url("assets/Images/bg_sky_watercolor.webp") center center / cover no-repeat !important; }
+
+/* ---- [s03-cover-truck] user 2026-12-15: the cover's inside - a truck tosses the 4 word cards, they bounce into a row
+   (build/cover_truck.js). The card panel, title, Play, Swifty and the speaker are untouched; the layer is clipped to
+   the card's rounded box so the truck comes in from / leaves past its edges. ---- */
+.start-gate .sg-card .s03-tcov{ position:absolute; inset:0; z-index:2; pointer-events:none; clip-path:inset(0 round 40px); }
+.s03-tcov .s03-tcard{ position:absolute; width:200px; height:220px; box-sizing:border-box; border-radius:28px; padding:11px; z-index:1; opacity:0;
+  background:linear-gradient(180deg,var(--l) 0%,var(--c) 100%); transform-origin:50% 100%;
+  box-shadow:inset 0 -7px 0 rgba(0,0,0,.14), inset 0 4px 0 rgba(255,255,255,.45), 0 8px 14px rgba(0,0,0,.14); }
+.s03-tcov .s03-twin{ width:100%; height:100%; box-sizing:border-box; border-radius:19px; background:#FFF8EC; display:flex; flex-direction:column;
+  align-items:center; justify-content:space-between; padding:10px 8px; box-shadow:inset 0 3px 6px rgba(0,0,0,.08); }
+.s03-tcov .s03-timg{ height:118px; max-width:150px; object-fit:contain; display:block; filter:drop-shadow(0 4px 3px rgba(0,0,0,.12)); }
+.s03-tcov .s03-temoji{ font-size:84px; line-height:118px; }
+.s03-tcov .s03-tpill{ width:100%; box-sizing:border-box; text-align:center; border-radius:999px; background:var(--p); border:3px solid var(--c);
+  font-family:var(--font-hi); font-weight:800; font-size:38px; line-height:1.25; color:#6B1A1A; padding:0 4px; white-space:nowrap; }
+.s03-tcov .s03-tshadow{ position:absolute; width:170px; height:22px; border-radius:50%; background:rgba(90,60,20,.22); filter:blur(3px); opacity:0; z-index:0; }
+.s03-tcov .s03-truck{ position:absolute; left:0; z-index:2; transform:translateX(1300px); }
+.s03-tcov .s03-tbob, .s03-tcov .s03-tbump{ position:absolute; inset:0; transform-origin:50% 100%; }
+.s03-tcov .s03-ttruck{ width:100%; height:100%; display:block; }
+.s03-tcov .s03-tdust{ position:absolute; width:22px; height:22px; border-radius:50%; background:rgba(255,255,255,.95); z-index:3; }
+.s03-tcov.s03-still .s03-tcard, .s03-tcov.s03-still .s03-tshadow{ opacity:1; }
+.s03-tcov.s03-still .s03-truck{ display:none; }
+
+/* [s03-cover-sandy] user 2026-12-15: the cover card's picture is the sandy watercolour landscape (sky, a grass edge, a sandy
+   road, grass) in place of the watercolour wall + wooden floor. Bottom-anchored on the 1229 x 646 card: grass edge y 482,
+   road y 500-551 - the truck drives on the road, the cards stand on the grass edge. Rim, radius, shadow unchanged. */
+.start-gate .sg-card{ background-image:url("assets/UI/cover-panel-sandy.webp") !important; background-position:center bottom !important; background-size:cover !important; }
+
+/* [s03-cover-bubble-title] user 2026-12-15: the cover title is the glossy 3D bubble lettering (an image, 1400 x 331, 4.23:1)
+   in place of the drawn 3D text. The title element and its words stay (read by screen readers), only made invisible;
+   the picture is centred in a 160 px band from y 28 of the card (about 677 px wide), clear of the cards below (y 258). */
+.start-gate .sg-card .sg-title.s03-t3d{ top:28px !important; height:160px !important;
+  background:url("assets/UI/cover-title-bubble.webp") center / contain no-repeat !important; }
+.start-gate .sg-card .sg-title.s03-t3d .t3w{ opacity:0 !important; }
+
+/* [s03-cover-fix] user 2026-12-15:
+   - the truck comes in and leaves INSIDE the panel: the layer is clipped inside the card's 8 px white rim (not at its outer
+     edge) and fades over the last 70 px at each side, so the truck appears out of / disappears into the picture;
+   - a tossed card flies in front of the truck (it pops out of the bed, not from behind/below it);
+   - the word pill is taller with more room above, so the matra of बिल्ली / गुब्बारा no longer touches its top line. */
+.start-gate .sg-card .s03-tcov{ clip-path:inset(8px round 32px) !important;
+  -webkit-mask-image:linear-gradient(90deg,transparent 8px,#000 78px,#000 calc(100% - 78px),transparent calc(100% - 8px));
+          mask-image:linear-gradient(90deg,transparent 8px,#000 78px,#000 calc(100% - 78px),transparent calc(100% - 8px)); }
+.s03-tcov .s03-tcard{ z-index:3; }
+.s03-tcov .s03-tpill{ font-size:36px; line-height:1.2; padding:7px 4px 1px; }
+
+/* [s03-band-white] user 2026-12-15: the question band's fill is white (was the pale blue --band-bg, which the phase
+   transition screen also uses - so the variable is left alone); its rim, radius, text and Swifty/speaker are unchanged */
+.prompt-band{ background:#FFFFFF !important; }

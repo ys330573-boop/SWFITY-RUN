@@ -1390,22 +1390,21 @@ function drawCoin(c){
   const r = 33*S*p, bob = Math.sin(G.t*4+c.spin)*6*S*p;
   const cy = y - 90*S*p + bob;
   ctx.save();
-  ctx.shadowColor="rgba(255,214,90,.95)"; ctx.shadowBlur=26*p;
+  /* silver on the pale road: a dark drop shadow, not a glow, so the coin reads */
+  ctx.shadowColor="rgba(40,30,60,.55)"; ctx.shadowBlur=10*p; ctx.shadowOffsetY=4*S*p;
+  /* the coin turns on its axis: its face is squeezed sideways as it spins */
+  const wob = Math.max(0.18, Math.abs(Math.cos(G.t*3 + c.spin)));
   const _cf = window.MR_coinFrame && MR_coinFrame();
   if(_cf){
-    const s2 = r*2*Math.max(0.35, Math.abs(Math.cos(c.spin*0.6)));
-    ctx.drawImage(_cf.img, _cf.r[0],_cf.r[1],_cf.r[2],_cf.r[3], x-s2/2, cy-r, s2, r*2);
-  } else if(IMG.coin){
-    const s2 = r*2*Math.max(0.3, Math.abs(Math.cos(c.spin)));
-    ctx.drawImage(IMG.coin, x-s2/2, cy-r, s2, r*2);
+    ctx.drawImage(_cf.img, _cf.r[0],_cf.r[1],_cf.r[2],_cf.r[3], x-r*wob, cy-r, r*2*wob, r*2);
     ctx.restore(); return;
   }
-  const wobble = Math.abs(Math.cos(c.spin));
-  ctx.fillStyle="#ffcb45";
-  ctx.beginPath(); ctx.ellipse(x,cy, r*Math.max(0.22,wobble), r, 0,0,7); ctx.fill();
+  /* fallback while the picture loads: a plain silver disc */
+  ctx.fillStyle="#c9d1dc";
+  ctx.beginPath(); ctx.ellipse(x,cy, r*wob, r, 0,0,7); ctx.fill();
   ctx.shadowBlur=0;
-  ctx.fillStyle="rgba(255,255,255,.55)";
-  ctx.beginPath(); ctx.ellipse(x-r*0.25*wobble, cy-r*0.3, r*0.18*wobble, r*0.3,0,0,7); ctx.fill();
+  ctx.fillStyle="rgba(255,255,255,.6)";
+  ctx.beginPath(); ctx.ellipse(x-r*0.25*wob, cy-r*0.3, r*0.18*wob, r*0.3,0,0,7); ctx.fill();
   ctx.restore();
 }
 
@@ -1872,7 +1871,8 @@ function roundRect(x,y,w,h,r){
     rail:     ["rail.webp", 1],
     hedge:    ["hedge.webp", 1],
     lantern:  ["lantern.webp", 1],
-    coinSpin: ["coin.webp", 1],
+    /* the pickup is the silver Rs 1 coin: one 256x256 face, turned in code */
+    coinSpin: ["coin_rupee.webp", 1],
     heart:    ["heart_full.webp", 1], heartOff: ["heart_empty.webp", 1],
     star:     ["star_full.webp", 1],  starOff:  ["star_empty.webp", 1],
   };
@@ -1986,7 +1986,6 @@ const IMG = {};
   i.onload = ()=>{ if(!IMG.char || f.endsWith(".png")) IMG.char = i; };
   i.src = mri("assets/MatraRunner/" + f);
 });
-(function(){ const i=new Image(); i.onload=()=>IMG.coin=i; i.src=mri("assets/MatraRunner/coin.svg"); })();
 
 /* ---- शेर का बच्चा (tiger cub, seen from behind) ---- */
 function drawTiger(){
@@ -2575,7 +2574,7 @@ function drawTigerImage(){
   /* --- coin: the spin sheet --- */
   window.MR_coinFrame = function(){
     if(!ART.has("coinSpin")) return null;
-    var f = Math.floor(G.t * 9) % ART.frames("coinSpin");
+    var f = Math.floor(G.t * 10) % ART.frames("coinSpin");
     return { img: ART.img("coinSpin"), r: ART.rect("coinSpin", f) };
   };
 

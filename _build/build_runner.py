@@ -296,7 +296,7 @@ def stamp(html):
     src = _read("runner_embed.js")
     art = sorted(set(re.findall(r'\[\s*\\?"([\w.-]+\.webp)\\?"\s*,\s*\d+\s*\]', src) +
                      re.findall(r'"--mr-ui-[\w-]+"\s*:\s*"([\w.-]+\.webp)"', src) + ["panel3.webp"]))
-    art = [f for f in art if os.path.isfile(os.path.join(mr, f))] + ["coin.svg"]
+    art = [f for f in art if os.path.isfile(os.path.join(mr, f))]
     if html.count("__MR_ART_LIST__") != 1 or len(art) < 20:
         raise SystemExit("runner warm-up list: placeholder %d, %d files" % (html.count("__MR_ART_LIST__"), len(art)))
     html = html.replace("__MR_ART_LIST__", ",".join(art))

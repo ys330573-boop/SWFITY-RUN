@@ -274,7 +274,7 @@
     try{
       /* [s03-deep] room on every side of the word: a deep ू / ु under a stacked conjunct (उल्लू, लड्डू), a tall ि / ै, a left
          overhang - whatever falls outside the mask box disappears (the ू of उल्लू lost its hook) */
-      const fpx = parseFloat(cs.fontSize) || 40, PADX = Math.ceil(fpx * 0.4), W = Math.ceil(full) + PADX * 2, H = Math.ceil(fpx * 2.6), base = Math.round(fpx * 1.5);
+      const fpx = parseFloat(cs.fontSize) || 40, PADX = Math.ceil(fpx * 0.4), W = Math.ceil(full) + PADX + Math.ceil(fpx * 1.2),   /* a ू / ु / ृ curl overhangs the word's right edge */ H = Math.ceil(fpx * 2.6), base = Math.round(fpx * 1.5);
       /* [s03-sharp] the masks at the screen's real pixel density (device pixels x the stage scale), drawn into a W x H
          (CSS px) mask box - a 1x mask stretched on a sharp screen made the orange / navy join soft and fringed */
       const _k = (t.getBoundingClientRect().width / (t.offsetWidth || 1)) || 1;
@@ -385,6 +385,8 @@
     let fs = 58; st.style.setProperty("--fs", fs + "px");
     const room = ()=> card.clientWidth - 32;
     let n = 0; while(lines.some(l => l.scrollWidth > room()) && fs > 28 && n++ < 40){ fs -= 1; st.style.setProperty("--fs", fs + "px"); }
+    /* [s03-g10-eqh] the picture box as tall as the words card beside it */
+    st.style.setProperty("--s03-cardh", card.offsetHeight + "px");
   }
   window.S03_FITWH = fitWH;
   const later = ()=> [0, 80, 400, 1200].forEach(ms => setTimeout(()=>{ try{ fitWH(); }catch(e){} }, ms));
@@ -397,3 +399,18 @@
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(later);
   window.addEventListener("resize", later);
 })();
+
+/* ==== [s03-g6-50] G6: a sort card drops into the box that holds at least half of its area (the finger may be outside it) ==== */
+window.S03_ZONE50 = function(tile){
+  if(!tile || !tile.classList || !tile.classList.contains("ts-card")) return null;
+  const t = tile.getBoundingClientRect(), area = t.width * t.height; if(!area) return null;
+  let best = null, bestA = 0;
+  document.querySelectorAll("#stage .dd-zone").forEach(z => {
+    if(z.classList.contains("filled")) return;
+    const r = z.getBoundingClientRect();
+    const w = Math.min(t.right, r.right) - Math.max(t.left, r.left), h = Math.min(t.bottom, r.bottom) - Math.max(t.top, r.top);
+    const a = (w > 0 && h > 0) ? w * h : 0;
+    if(a > bestA){ bestA = a; best = z; }
+  });
+  return bestA >= area * 0.5 ? best : null;
+};
