@@ -161,6 +161,38 @@ def apply(html, patch):
           "})();</script>\n</head>")
     patch('src="assets/Images/${imgKey}.${IMG_EXT}" alt="" `+',
           'src="${(window.S03_STAMP || (u=>u))("assets/Images/" + imgKey + "." + IMG_EXT)}" alt="" `+')
+    # [s03-vo-rec] user 2026-12-14: the recorded VO. The round transitions' headline waits for the line to start in the
+    # clip; the engine's numbers were the old kit clips' (guided waited 3.3 s). Measured from the files on every build.
+    try:
+        from gen_word_times import speech_span
+        root = os.path.dirname(HERE)
+        cue = {}
+        for ph, cid in (("tutorial", "vo_pt_tutorial"), ("guided", "vo_pt_guided"), ("practice", "vo_pt_practice"),
+                        ("independent", "vo_pt_independent")):
+            p = os.path.join(root, "assets", "Audio", cid + ".ogg")
+            try:
+                cue[ph] = speech_span(p)[0]
+            except Exception:
+                cue[ph] = None
+        old = {"tutorial": 49, "guided": 3337, "practice": 260, "independent": 1074}
+        cue = {k: (v if v is not None else old[k]) for k, v in cue.items()}
+        patch("const PHASE_GATE_CUE_MS = { tutorial:49, guided:3337, practice:260, independent:1074 };",
+              "const PHASE_GATE_CUE_MS = { tutorial:%d, guided:%d, practice:%d, independent:%d };   /* [s03-vo-rec] measured */"
+              % (cue["tutorial"], cue["guided"], cue["practice"], cue["independent"]))
+    except ImportError:
+        pass
+    # [s03-t1-intro] user 2026-12-15: on T1 each card's picture line (vo_t1_i1..4, recorded) plays as the card comes in,
+    # THEN the card's own line explains the word and its half letter (the letter lights at its pause, as before)
+    patch("""      const speak = (k, next)=>{
+        const src = clip(d.cards[k].audio);""",
+          """      const speak = (k, next)=>{
+        const _done = (speak._intro = speak._intro || {});   /* per visit: speak is made anew on every mount */
+        if(d.cards[k].intro && !_done[k]){   /* [s03-t1-intro] the picture's own line first */
+          _done[k] = true;
+          say(clip(d.cards[k].intro), ()=> later(250, ()=> speak(k, next)));
+          return;
+        }
+        const src = clip(d.cards[k].audio);""")
     # ?dev=1: the reference's «16:9» mask button; ⌂ reloads the cover clean (it used to show the cover OVER the page,
     # whose voice and timers carried on underneath it)
     patch('  land.onclick = ()=>{ const sg = $("startGate"); if(sg){ sg.classList.remove("hidden"); document.body.classList.add("is-start"); } };',

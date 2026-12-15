@@ -55,7 +55,8 @@ CARD = {
     "attribute": "H11",
     "skill_type": "CORE",
     "medium": "hi",
-    "title": {"hi": "अक्षर संगम", "en": "Double consonants (द्वित्व व्यंजन)"},
+    "title": {"hi": "एक जैसे जुड़े अक्षर",   # [s03-cover-title] user 2026-12-15
+              "en": "Double consonants (द्वित्व व्यंजन)"},
     "subtitle_hi": "",
     "theme": "toybox",
     "look": "moti",
@@ -65,7 +66,7 @@ CARD = {
     # SME (deck slide 3): «चित्र के साथ दिखाने हैं» — each pearl carries its picture
     "landing_hero": {"kind": "moti", "cells": [
         {"word": "पत्ता", "img": "obj_patta"}, {"word": "बिल्ली", "img": "obj_billi"},
-        {"word": "लड्डू", "img": "obj_laddoo"}, {"word": "चम्मच", "img": "obj_chammach"}]},
+        {"word": "गुब्बारा", "img": "obj_gubbara"}, {"word": "चम्मच", "img": "obj_chammach"}]},
     "phase_transition_audio": {"tutorial": "vo_pt_tutorial", "guided": "vo_pt_guided", "practice": "vo_pt_practice"},
     "phase_transition_title": {"tutorial": "चलिए, शुरू करें!", "guided": "चलिए, साथ में करें!",
                                "practice": "अब आपकी बारी!", "independent": "अब आपकी बारी!"},
@@ -84,13 +85,13 @@ S = []   # slides
 S.append({"id": "T1", "phase": "tutorial", "eis": "iconic", "type": "NAAM_MEET", "prompt_hi": "एक बार या दो बार?",
           "audio": {"prompt": vo("vo_t1_prompt", "आइए, सुनें कि एक ही व्यंजन दो बार आने से शब्द कैसे बदलता है।")},
           "data": {"cards": [   # [s03-hl-letter] user 2026-12-13: only the letter lights - त / त्त, क / क्क (not the matra)
-              {"cat": "एक त", "hide_cat": True, "word": "पता", "img": "obj_pata", "emoji": "📍", "hl": "त",
+              {"cat": "एक त", "hide_cat": True, "word": "पता", "img": "obj_pata", "intro": vo("vo_t1_i1", "पता। मुझे अपने घर का पता मालूम है।"), "emoji": "📍", "hl": "त",
                "audio": vo("vo_t1_c1", "इस शब्द को देखिए, पता। इसमें त एक बार है।")},
-              {"cat": "दो त", "hide_cat": True, "word": "पत्ता", "img": "obj_patta", "emoji": "🍃", "hl": "त्त",
+              {"cat": "दो त", "hide_cat": True, "word": "पत्ता", "img": "obj_patta", "intro": vo("vo_t1_i2", "पत्ता। पेड़ से एक पत्ता गिरा।"), "emoji": "🍃", "hl": "त्त",
                "audio": vo("vo_t1_c2", "जब पता शब्द में एक आधा त और एक पूरा त आता है, तो शब्द बनता है, पत्ता।")},
-              {"cat": "एक क", "hide_cat": True, "word": "पका", "img": "obj_paka", "emoji": "🥭", "hl": "क",
+              {"cat": "एक क", "hide_cat": True, "word": "पका", "img": "obj_paka", "intro": vo("vo_t1_i3", "पका। मैंने पका हुआ आम खाया।"), "emoji": "🥭", "hl": "क",
                "audio": vo("vo_t1_c3", "अब इस शब्द को देखिए, पका। इसमें क एक बार है।")},
-              {"cat": "दो क", "hide_cat": True, "word": "पक्का", "img": "obj_pakka", "emoji": "🧱", "hl": "क्क",
+              {"cat": "दो क", "hide_cat": True, "word": "पक्का", "img": "obj_pakka", "intro": vo("vo_t1_i4", "पक्का। मेरा घर पक्का है।"), "emoji": "🧱", "hl": "क्क",
                "audio": vo("vo_t1_c4", "जब पका शब्द में एक आधा क और एक पूरा क आता है, तो शब्द बनता है, पक्का।")}],
               }})   # the deck's T1 VO has no rule line
 

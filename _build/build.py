@@ -85,6 +85,27 @@ if 'rel="icon"' not in html:
     patch("<title>SwiftPAL", '<link rel="icon" href="data:,">\n<title>SwiftPAL')
 
 # ------------------------------------------------------------------ NAAM_MEET: the equation chip (T2: ल् + ल = ल्ल)
+# [s03-rowline] user 2026-12-15: G3's options बिल्ली / बिली / बल्ली did not sit on one line - each word is alone in its
+# card, so the engine ink-centred it on its own, and बिल्ली (its ्ल hangs below the line) went 11px lower. Option words
+# (.tr-word) now take the sentence-word rule: one shared baseline, centred on the body of a plain letter (क).
+patch("""  const _inRow = (!!_row && _row.querySelectorAll(".ink-glyph").length > 1) || span.classList.contains("wh-txt");""",
+      """  const _inRow = (!!_row && _row.querySelectorAll(".ink-glyph").length > 1) || span.classList.contains("wh-txt") || span.classList.contains("tr-word");""")
+patch("""  if(span.classList.contains("wh-txt")){
+    const _ref = _inkCtx.measureText("क");""",
+      """  if(span.classList.contains("wh-txt") || span.classList.contains("tr-word")){   /* [s03-rowline] */
+    const _ref = _inkCtx.measureText("क");""")
+
+# [s03-rowline] ...and the real cause: G3's cards pop in with scale(.3 -> 1), and the word was centred while its card
+# was still small - the engine divided by the page's --scale only, so a mid-pop card got a wrong shift for good.
+# Divide by the box's ACTUAL on-screen scale (its painted height over its layout height) instead.
+patch("""  const boxCenter = br.top + br.height/2;
+  const inkCenter = baseScreen + ((d - a)/2) * scale;   // screen px
+  const dy = (boxCenter - inkCenter) / scale;           // css px to move glyph down""",
+      """  const boxCenter = br.top + br.height/2;
+  const _rs = (box.offsetHeight > 4) ? (br.height / box.offsetHeight) : scale;   /* [s03-rowline] true scale, mid-animation too */
+  const inkCenter = baseScreen + ((d - a)/2) * _rs;     // screen px
+  const dy = (boxCenter - inkCenter) / _rs;             // css px to move glyph down""")
+
 patch("""          '<span class="nm-eq nm-eq-solo"><b class="ink-glyph">' + c.cat + "</b></span>" +""",
       """          /* [s03-eq] SME deck p.6: «एक बार आधा ल और एक बार पूरा ल» — the card can show the sum, ल् + ल = ल्ल */
           (c.parts ? '<span class="nm-eq nm-eq-parts"><span class="ink-glyph">' + c.parts[0] + '</span><i>+</i>' +

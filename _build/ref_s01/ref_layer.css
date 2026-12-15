@@ -335,3 +335,8 @@ body.hi03-vo.hi03-navnudge #navBtn.active.hi03-seen{ pointer-events:auto !import
 .stage:not(.quest):not(.tut) .wh-has-scene:has(.wh-line + .wh-line) .wh-w > .ink-box{ padding:4px 8px 8px !important; }
 .stage:not(.quest):not(.tut) .wh-has-scene:has(.wh-line + .wh-line) .wh-card{ padding-left:10px !important; padding-right:10px !important; }
 #stage:not(.quest):not(.tut) .wh-has-scene:has(.wh-line + .wh-line) .wh-simg{ width:320px !important; height:320px !important; }
+.sg-title.s03-t3d,.sg-title.s03-t3d.compact{ top:40px !important; }   /* [s03-cover-title] user 2026-12-15: the title a little lower (was 18) */
+.s03-t3d .t3f{ padding:.42em .06em .2em !important; margin:-.42em -.06em -.2em !important; }   /* [s03-cover-title] the cream gradient reaches the matras that rise above the text box (they were left only outlined - a flat "cut" look) */
+/* [s03-g6-ullu] user 2026-12-15 «उल्लू's matra is cut»: the word sat 3 px above the card's (clipping) bottom edge, so a deep
+   ू / ु - lower still while its letter is lit - was cut. Room under every word on the sort cards. */
+#stage:not(.quest):not(.tut) .tr-card.ts-card .tr-cardlbl,#stage:not(.quest):not(.tut) .tr-card.ts-card.snapped .tr-cardlbl{ padding-bottom:16px !important; }

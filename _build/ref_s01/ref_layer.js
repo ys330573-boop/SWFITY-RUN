@@ -272,32 +272,50 @@
        be told apart by straight cuts - by ink it can. An orange copy of the word shows through that ink only; the
        word itself stays navy. Falls back to the cut gradient above if anything is missing. */
     try{
-      const fpx = parseFloat(cs.fontSize) || 40, W = Math.ceil(full) + 12, H = Math.ceil(fpx * 1.8), base = Math.round(fpx * 1.25);
-      const draw = (s)=>{ const c2 = document.createElement("canvas"); c2.width = W; c2.height = H; const g = c2.getContext("2d", { willReadFrequently:true });
-        g.font = font; g.fillStyle = "#000"; g.textBaseline = "alphabetic"; g.fillText(s, 0, base); return { c: c2, d: g.getImageData(0, 0, W, H).data }; };
+      /* [s03-deep] room on every side of the word: a deep ू / ु under a stacked conjunct (उल्लू, लड्डू), a tall ि / ै, a left
+         overhang - whatever falls outside the mask box disappears (the ू of उल्लू lost its hook) */
+      const fpx = parseFloat(cs.fontSize) || 40, PADX = Math.ceil(fpx * 0.4), W = Math.ceil(full) + PADX * 2, H = Math.ceil(fpx * 2.6), base = Math.round(fpx * 1.5);
+      /* [s03-sharp] the masks at the screen's real pixel density (device pixels x the stage scale), drawn into a W x H
+         (CSS px) mask box - a 1x mask stretched on a sharp screen made the orange / navy join soft and fringed */
+      const _k = (t.getBoundingClientRect().width / (t.offsetWidth || 1)) || 1;
+      const R = Math.max(1, Math.min(4, Math.round((window.devicePixelRatio || 1) * _k * 2) / 2));
+      const WR = Math.ceil(W * R), HR = Math.ceil(H * R);
+      const draw = (s)=>{ const c2 = document.createElement("canvas"); c2.width = WR; c2.height = HR; const g = c2.getContext("2d", { willReadFrequently:true });
+        g.scale(R, R); g.font = font; g.fillStyle = "#000"; g.textBaseline = "alphabetic"; g.fillText(s, PADX, base); return { c: c2, d: g.getImageData(0, 0, WR, HR).data }; };
       const A = draw(word.slice(0, at)), B = draw(word.slice(0, at + conj.length));
-      const out = document.createElement("canvas"); out.width = W; out.height = H;
-      const og = out.getContext("2d"), img = og.createImageData(W, H);
+      const img = { data: new Uint8ClampedArray(WR * HR * 4) };
       const inA = (X, Y)=>{ for(let dy = -1; dy <= 1; dy++) for(let dx = -1; dx <= 1; dx++){ const x = X + dx, y = Y + dy;
-        if(x >= 0 && y >= 0 && x < W && y < H && A.d[(y * W + x) * 4 + 3] > 40) return true; } return false; };   // A grown by 1 px: no orange fringe
+        if(x >= 0 && y >= 0 && x < WR && y < HR && A.d[(y * WR + x) * 4 + 3] > 40) return true; } return false; };   // A grown by 1 device px: no orange fringe
       let n = 0;
-      for(let Y = 0; Y < H; Y++) for(let X = 0; X < W; X++){
-        const i = (Y * W + X) * 4, a = B.d[i + 3];
-        if(a > 0 && !inA(X, Y)){ img.data[i] = img.data[i + 1] = img.data[i + 2] = 255; img.data[i + 3] = a; n++; }
+      for(let Y = 0; Y < HR; Y++) for(let X = 0; X < WR; X++){
+        const i = (Y * WR + X) * 4, a = B.d[i + 3];
+        if(a > 0 && !inA(X, Y)){ img.data[i + 3] = a; n++; }
       }
       if(!n) throw 0;
-      /* [s03-t3-clean] user 2026-12-14 «a blue stroke line shows along the highlighted letter»: the navy word under the
-         orange copy peeked out along every edge. Now the word itself is transparent and TWO copies are laid on it:
-         navy through «everything but the letter», orange through «the letter» - the letter's area grown by 1 px in both,
-         so their edges meet with nothing showing between or under them. */
-      const D = new Uint8ClampedArray(W * H);
-      for(let Y = 0; Y < H; Y++) for(let X = 0; X < W; X++){
+      /* [s03-t3-clean] the word itself is transparent; a navy copy shows through «everything but the letter», an orange
+         copy through «the letter» (its area grown by 1 device px); the two masks add up to exactly 1 at every pixel */
+      const D = new Uint8ClampedArray(WR * HR);
+      for(let Y = 0; Y < HR; Y++) for(let X = 0; X < WR; X++){
         let m = 0; for(let dy = -1; dy <= 1; dy++) for(let dx = -1; dx <= 1; dx++){ const x = X + dx, y = Y + dy;
-          if(x >= 0 && y >= 0 && x < W && y < H){ const v = img.data[(y * W + x) * 4 + 3]; if(v > m) m = v; } }
-        D[Y * W + X] = m;
+          if(x >= 0 && y >= 0 && x < WR && y < HR){ const v = img.data[(y * WR + x) * 4 + 3]; if(v > m) m = v; } }
+        D[Y * WR + X] = m;
       }
-      const maskURL = (inv)=>{ const c3 = document.createElement("canvas"); c3.width = W; c3.height = H; const g3 = c3.getContext("2d"), d3 = g3.createImageData(W, H);
-        for(let j = 0; j < W * H; j++){ const v = inv ? 255 - D[j] : (D[j] ? 255 : 0); d3.data[j * 4] = d3.data[j * 4 + 1] = d3.data[j * 4 + 2] = 255; d3.data[j * 4 + 3] = v; }
+      /* [s03-matra-stem] a ू / ु hanging under the conjunct grows out of its last letter's stem: cut at the baseline it reads as
+         a stray hook (उल्लू). Above the columns where the matra hangs, the bottom 0.16 em of the stem goes to the matra's
+         colour, so it reads as a whole ू. */
+      try{
+        const F = draw(word), baseR = Math.round(base * R), lift = Math.round(fpx * 0.16 * R);
+        const cols = [];
+        for(let X = 0; X < WR; X++){
+          for(let Y = baseR + Math.round(2 * R); Y < HR; Y++){ const i = (Y * WR + X) * 4; if(F.d[i + 3] > 60 && B.d[i + 3] < 30){ cols.push(X); break; } }
+        }
+        if(cols.length){
+          const x0 = Math.min.apply(null, cols), x1 = Math.max.apply(null, cols);
+          for(let X = x0; X <= x1; X++) for(let Y = baseR - lift; Y <= baseR + Math.round(2 * R); Y++) if(Y >= 0 && Y < HR) D[Y * WR + X] = 0;
+        }
+      }catch(e){}
+      const maskURL = (inv)=>{ const c3 = document.createElement("canvas"); c3.width = WR; c3.height = HR; const g3 = c3.getContext("2d"), d3 = g3.createImageData(WR, HR);
+        for(let j = 0; j < WR * HR; j++){ const v = inv ? 255 - D[j] : D[j]; d3.data[j * 4] = d3.data[j * 4 + 1] = d3.data[j * 4 + 2] = 255; d3.data[j * 4 + 3] = v; }
         g3.putImageData(d3, 0, 0); return 'url("' + c3.toDataURL() + '")'; };
       const asc = cx.measureText(word).fontBoundingBoxAscent;
       const copy = (cls, url)=>{ let ov = t.querySelector("." + cls);
@@ -312,15 +330,25 @@
          the copy's baseline = its text's top + the font's ascent */
       const textRect = (el)=>{ const n = [...el.childNodes].find(x => x.nodeType === 3); if(!n) return null;
         const r = document.createRange(); r.selectNodeContents(n); return r.getBoundingClientRect(); };
-      const rw = textRect(t), sc = t.offsetWidth ? ((t.getBoundingClientRect().width / t.offsetWidth) || 1) : 1;
-      ovs.forEach(ov => {
-        const ro = textRect(ov); if(!rw || !ro) return;
-        ov.style.left = ((rw.left - ro.left) / sc).toFixed(2) + "px";
-        ov.style.top  = ((rw.top  - ro.top)  / sc).toFixed(2) + "px";
-        const ob = ov.getBoundingClientRect(), ro2 = textRect(ov);
-        if(ro2){ const p2 = ((ro2.left - ob.left) / sc).toFixed(2) + "px " + ((ro2.top - ob.top) / sc + asc - base).toFixed(2) + "px";
-                 ov.style.webkitMaskPosition = p2; ov.style.maskPosition = p2; }
-      });
+      /* [s03-settle] measured with x and y scales apart (a landing card is squashed, not just scaled), and measured
+         again once any landing / pop animation has settled - a mask placed mid-squash sat off the word */
+      const place = ()=>{
+        if(!t.isConnected) return;
+        const tb = t.getBoundingClientRect();
+        const sx = t.offsetWidth ? ((tb.width / t.offsetWidth) || 1) : 1, sy = t.offsetHeight ? ((tb.height / t.offsetHeight) || 1) : 1;
+        const rw = textRect(t);
+        ovs.forEach(ov => {
+          ov.style.left = "0px"; ov.style.top = "0px";
+          const ro = textRect(ov); if(!rw || !ro) return;
+          ov.style.left = ((rw.left - ro.left) / sx).toFixed(2) + "px";
+          ov.style.top  = ((rw.top  - ro.top)  / sy).toFixed(2) + "px";
+          const ob = ov.getBoundingClientRect(), ro2 = textRect(ov);
+          if(ro2){ const p2 = ((ro2.left - ob.left) / sx - PADX).toFixed(2) + "px " + ((ro2.top - ob.top) / sy + asc - base).toFixed(2) + "px";
+                   ov.style.webkitMaskPosition = p2; ov.style.maskPosition = p2; }
+        });
+      };
+      place();
+      [350, 900, 1600].forEach(ms => setTimeout(place, ms));
       return;
     }catch(e){}
     t.classList.add("s03-conj");
