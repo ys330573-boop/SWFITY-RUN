@@ -486,8 +486,8 @@ body.s03-bg-meadow, body.s03-bg-plain{ background:#C2EFFF url("assets/Images/bg_
    opacity .5s) is kept in the same list, so the cards still glide as before. No pulse, no size change. */
 #stage .nm-car .nm-card{ transition:transform .75s cubic-bezier(.3,.85,.3,1), opacity .5s ease,
   border-color .3s ease, background-color .3s ease, box-shadow .3s ease !important; }
-#stage:not(.quest) .nm-car .nm-card.s03-nm-lit{ border-color:#FF8A00 !important; background-color:#FFF1E0 !important;
-  box-shadow:0 0 0 5px rgba(255,138,0,.20) !important; }
+/* [s03-nm-pulseonly] user 2026-12-16 «हल्का सा पल्स हो, विदाउट हाईलाइट»: the orange rim / fill / halo is OFF - the spoken
+   card only pulses ([s03-nm-cardpulse2] below) */
 /* ...and the lit TEXT's own pulse (nmPulseW 1.14 / nmPulseL 1.28) is cut to a barely-there breath (2 %), as asked:
    «pulse ना के बराबर» */
 @keyframes s03NmBreath{ 0%,100%{ scale:1; } 50%{ scale:1.02; } }
@@ -534,3 +534,27 @@ body.s03-bg-meadow, body.s03-bg-plain{ background:#C2EFFF url("assets/Images/bg_
    picture with the new words -> assets/UI/cover-title-ek-saath.webp (speckles cleaned off, trimmed, 2165 x 504, 4.30:1, the
    same box as before). A new file name, so no browser keeps showing the old title from its cache. */
 .start-gate .sg-card .sg-title.s03-t3d svg.s03-tsvg{ display:none !important; }
+
+/* [s03-nm-cardpulse2] user 2026-12-16 «T1 / T2: जब वर्ड बोले, पूरा कार्ड थोड़ा पल्सेट हो - मीडियम, ना कम ना ज्यादा»: while the card
+   is lit (.s03-nm-lit) the whole card breathes 1 -> 1.05 -> 1 every .9 s. It uses the `scale` property, so the slide glide
+   (transform) is untouched; the card is not coloured ([s03-nm-pulseonly]). */
+@keyframes s03NmCardPulse{ 0%,100%{ scale:1; } 50%{ scale:1.05; } }
+#stage:not(.quest) .nm-car .nm-card.s03-nm-lit{ animation:s03NmCardPulse .9s ease-in-out infinite; }
+@media (prefers-reduced-motion:reduce){ #stage:not(.quest) .nm-car .nm-card.s03-nm-lit{ animation:none; } }
+
+/* [s03-g6-dragdemo] G6 Hint 3: the real card waits dimmed while its ghost (with the hand) is carried into the bin; no pointer on
+   the tray or the bins while it runs */
+#stage .ts-card.s03-demo-src{ opacity:.35 !important; transition:opacity .2s; }
+#stage .s03-demo-ghost{ box-shadow:0 14px 26px rgba(11,61,140,.25) !important; }
+#stage .s03-demo-hand{ filter:drop-shadow(0 6px 10px rgba(0,0,0,.25)); object-fit:contain; }
+#stage .s03-demo-lock .tr-tray, #stage .s03-demo-lock .tr-coach{ pointer-events:none !important; }
+
+/* [s03-t2-navhide] user 2026-12-16: T2 - no grey Next while the screen is still teaching; it comes up once, in colour, when
+   the last line has ended (ref_layer.js sets body.s03-t2) */
+body.s03-t2 .stage.tut:not(.quest) .nav-btn:not(.active){ visibility:hidden !important; opacity:0 !important; }
+
+/* [s03-g45-picfit] user 2026-12-16: G4 / G5 - the picture smaller, exactly as tall as the question card + the options together
+   (164 + 32 + 140 = 336 px), its top level with the question card's top and its bottom with the options' bottom. The question
+   word and the options keep the same text size (100 px). */
+#stage .pc-stage{ grid-template-columns:336px 640px !important; }
+#stage .pc-stage .jb-pic{ width:336px !important; height:336px !important; align-self:stretch !important; padding:18px !important; }

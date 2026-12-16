@@ -228,11 +228,51 @@
     })();
   }
 
+  /* ---- [s03-t3-sumpulse] user 2026-12-16 «T3: आख़िर में जब वो बोलती है अम्मा, बच्चे, गुब्बारा - तब इन्हें हल्का-हल्का पल्स करना, VO के
+     सीक्वेंस में». The summary clip names the three words at the end; each word's chip gives ONE soft pulse (scale 1 → 1.06 → 1)
+     exactly while its word is spoken. The moments are measured on the recording itself (its loudness envelope: अम्मा 5.58-6.00 s,
+     बच्चे 6.50-7.03 s, गुब्बारा 7.42-8.17 s), not the approximate word table. Scheduled on the clip's own clock; a new clip or a
+     page change cancels it. ---- */
+  const SUMPULSE = { vo_t3_summary: [[5580, 6000, "अम्मा"], [6500, 7030, "बच्चे"], [7420, 8170, "गुब्बारा"]] };
+  let SP = null;
+  function spStop(){ if(SP){ SP.dead = true; SP.timers.forEach(clearTimeout); SP = null; } }
+  function spStart(src){
+    const id = String(src || "").split("/").pop().split("?")[0].replace(/\.[a-z0-9]+$/i, "");
+    const list = SUMPULSE[id]; if(!list) return;                     /* other sounds (sfx, names) leave a running pulse alone */
+    spStop();
+    if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const chips = [...document.querySelectorAll("#stage .wh-w")];
+    const hits = list.map(([s0, e0, w]) => ({ s: s0, e: e0, c: chips.find(c => { const t = c.querySelector(".wh-txt"); return norm(t ? t.textContent : c.textContent).indexOf(norm(w)) === 0; }) }))   /* the ink painter repeats the word inside its chip */.filter(h => h.c && h.c.animate);
+    if(!hits.length) return;
+    const me = SP = { dead:false, timers:[] };
+    const gen = (typeof _audioGen !== "undefined") ? _audioGen : null;
+    let t0 = null;
+    (function wait(){
+      if(me.dead) return;
+      if(typeof _audioGen !== "undefined" && _audioGen !== gen){ spStop(); return; }
+      try{
+        if(typeof currentVoiceSource !== "undefined" && currentVoiceSource && currentVoiceSource.__swcAt != null) t0 = currentVoiceSource.__swcAt;
+        else if(typeof currentAudio !== "undefined" && currentAudio && !currentAudio.paused && currentAudio.currentTime > 0) t0 = performance.now() - currentAudio.currentTime * 1000;
+      }catch(e){}
+      if(t0 == null){ requestAnimationFrame(wait); return; }
+      const now = performance.now() - t0;
+      hits.forEach(h => {
+        if(h.e <= now) return;
+        const dur = Math.max(650, h.e - h.s + 120);
+        me.timers.push(setTimeout(()=>{
+          if(me.dead || !h.c.isConnected) return;
+          if(typeof _audioGen !== "undefined" && _audioGen !== gen) return;   /* the clip was replaced: no late pulse */
+          h.c.animate([{ scale:"1" }, { scale:"1.06", offset:.45 }, { scale:"1" }], { duration: dur, easing:"ease-in-out" });
+        }, Math.max(0, h.s - now)));
+      });
+    })();
+  }
+
   /* hook the engine's one voice entry point and its page mount */
   guard(function(){
     if(typeof window.play === "function" && !window.play.__s03ra){
       const _play = window.play;
-      window.play = function(src){ const r = _play.apply(this, arguments); guard(()=> raStart(src)); guard(()=> binStart(src)); return r; };
+      window.play = function(src){ const r = _play.apply(this, arguments); guard(()=> raStart(src)); guard(()=> binStart(src)); guard(()=> spStart(src)); return r; };
       window.play.__s03ra = true;
     }
     if(typeof window.stopAudio === "function" && !window.stopAudio.__s03ra){
@@ -243,7 +283,7 @@
     if(typeof window.mountSlide === "function" && !window.mountSlide.__s03ra){
       const _mount = window.mountSlide;
       window.mountSlide = function(idx){
-        guard(raStop); guard(binStop);
+        guard(raStop); guard(binStop); guard(spStop);
         const r = _mount.apply(this, arguments);
         guard(()=> pageFor(CARD.slides[idx]));
         guard(fitBand); setTimeout(()=> guard(fitBand), 60); setTimeout(()=> guard(fitBand), 600);
@@ -491,10 +531,22 @@ window.S03_ZONE50 = function(tile){
    size never changes. ==== */
 (function(){
   "use strict";
+  /* [s03-nm-pulse-word] user 2026-12-16 «T1 में जब पता आता है, तब भी कार्ड पल्स हो»: the word's own clip (vo_t1_i1 «पता। मुझे
+     अपने घर का पता मालूम है।», i2 पत्ता …) plays before the card's text is lit, so card N also pulses while vo_t1_iN plays */
+  let clipNow = "";
+  function hook(){
+    if(typeof window.play !== "function" || window.play.__s03word) return;
+    const op = window.play;
+    const w = function(id){ try{ clipNow = String(id && (id.src || id) || ""); }catch(e){ clipNow = ""; } return op.apply(this, arguments); };
+    w.__s03word = true; window.play = w;
+  }
+  hook(); setTimeout(hook, 0); setTimeout(hook, 1500);
   setInterval(()=>{
     try{
-      document.querySelectorAll("#stage .nm-card").forEach(c => {
-        const on = !!c.querySelector(".nm-hl");
+      hook();
+      const m = (typeof isPlaying !== "undefined" && isPlaying) ? /vo_t1_i(\d+)\./.exec(clipNow) : null;
+      document.querySelectorAll("#stage .nm-card").forEach((c, i) => {
+        const on = !!c.querySelector(".nm-hl") || !!(m && +m[1] === i + 1);
         if(c.classList.contains("s03-nm-lit") !== on) c.classList.toggle("s03-nm-lit", on);
       });
     }catch(e){}
@@ -695,3 +747,111 @@ window.S03_SC_DEMO = function(stage, answer, done){
     setTimeout(finish, 3200);                        /* never strand the screen */
   }catch(e){ finish(); }
 };
+
+/* ==== [s03-g6-dragdemo] user 2026-12-16 «हैंड नज की एनिमेशन ड्रैग एंड ड्रॉप की आए ... गोस्ट कार्ड और हैंड नज दोनों एक साथ जाएं, और उस बीच
+   कोई ड्रैग नहीं कर सकता». S03_SORT_DEMO(host, card, coach): the hand comes onto the held card and presses it; a ghost copy lifts
+   and, WITH the hand on it, travels along an arc into the right bin, settles there and fades with the hand. The real card waits
+   dimmed in the tray and is NOT placed - the child still drags it. While it runs (~2.9 s) every press on the stage is swallowed
+   and the tray takes no pointer. Played again only after it has ended. ==== */
+window.S03_SORT_DEMO = function(host, card, coach){
+  if(window.S03_SORT_DEMO.busy) return;
+  let ended = false, ghost = null, hand = null;
+  const block = e => { const t = e.target; if(t && t.closest && t.closest("#stage") && !t.closest(".audio-chip, .tut-audio, .nav-btn")){
+    e.stopImmediatePropagation(); if(e.cancelable) e.preventDefault(); } };
+  const EV = ["pointerdown", "mousedown", "touchstart", "click"];
+  const finish = ()=>{ if(ended) return; ended = true; window.S03_SORT_DEMO.busy = false;
+    EV.forEach(t => document.removeEventListener(t, block, true));
+    if(host) host.classList.remove("s03-demo-lock");
+    if(ghost) ghost.remove(); if(hand) hand.remove(); if(card) card.classList.remove("s03-demo-src"); };
+  try{
+    if(!host || !card || !coach || !host.isConnected) return;
+    if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const target = coach.querySelector(".tr-body") || coach;
+    window.S03_SORT_DEMO.busy = true;
+    EV.forEach(t => document.addEventListener(t, block, {capture:true, passive:false}));
+    host.classList.add("s03-demo-lock");
+    if(getComputedStyle(host).position === "static") host.style.position = "relative";
+    /* [s03-g6-demofix] user 2026-12-16 «हैंड नज ... बॉक्स में से दूसरे बॉक्स में जा रहा है - कार्ड से जाए»: Hint 3 fires right after
+       the wrong drop, while the card is still GLIDING BACK from the wrong bin to the tray - measuring it then started the ghost
+       and the hand inside the wrong bin. Now the demo waits until the card is at rest in its tray slot (4 still frames,
+       at most 1.2 s), and measures it there. */
+    let last = null, still = 0; const t0 = performance.now();
+    (function wait(){
+      if(ended) return;
+      const r = card.getBoundingClientRect();
+      if(last && Math.abs(r.left - last.left) < .5 && Math.abs(r.top - last.top) < .5) still++; else still = 0;
+      last = r;
+      if(still < 4 && performance.now() - t0 < 1200){ requestAnimationFrame(wait); return; }
+      try{ run(); }catch(e){ finish(); }
+    })();
+    setTimeout(finish, 1200 + 2900 + 800);                            /* never strand the screen */
+  }catch(e){ finish(); }
+  function run(){
+    const target = coach.querySelector(".tr-body") || coach;
+    const sr = host.getBoundingClientRect(), rr = card.getBoundingClientRect(), br = target.getBoundingClientRect();
+    const k = (sr.width / (host.offsetWidth || sr.width)) || 1;
+    const x0 = (rr.left - sr.left) / k, y0 = (rr.top - sr.top) / k, w = rr.width / k, h = rr.height / k;
+    const dx = (br.left + br.width / 2 - (rr.left + rr.width / 2)) / k, dy = (br.top + br.height / 2 - (rr.top + rr.height / 2)) / k;
+    ghost = card.cloneNode(true);
+    ghost.classList.remove("is-nudge", "is-reading", "is-frozen", "tr-idlecue", "tr-seq-hidden");
+    ghost.classList.add("s03-demo-ghost");
+    Object.assign(ghost.style, { position:"absolute", left:x0 + "px", top:y0 + "px", width:w + "px", height:h + "px", margin:"0",
+      zIndex:"70", pointerEvents:"none", transform:"none", transition:"none" });
+    host.appendChild(ghost);
+    hand = document.createElement("img");
+    hand.src = "assets/UI/nudge_hand_new.svg"; hand.alt = ""; hand.className = "s03-demo-hand";
+    const hx = x0 + w / 2 - 37, hy = y0 + h / 2 - 7;                  /* fingertip (39%, 6%) on the card's centre */
+    Object.assign(hand.style, { position:"absolute", left:hx + "px", top:hy + "px", width:"96px", height:"120px", zIndex:"71", pointerEvents:"none" });
+    host.appendChild(hand);
+    const T = (x, y, sc, r)=> "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) scale(" + sc + ")" + (r ? " rotate(" + r + "deg)" : "");
+    const lift = -Math.max(60, Math.abs(dy) * .25);                   /* the arc's rise */
+    /* one shared timeline: 0-.16 hand arrives · .16-.26 press · .26-.34 lift · .34-.74 carried together · .74-.84 drop · .84-1 fade */
+    const handKf = [
+      { transform:T(40, 50, 1), opacity:0, offset:0 },
+      { transform:T(0, 0, 1), opacity:1, offset:.16 },
+      { transform:T(0, 0, .88), opacity:1, offset:.24 },
+      { transform:T(0, -6, .92), opacity:1, offset:.34 },
+      { transform:T(dx * .5, dy * .5 + lift - 6, .92), opacity:1, offset:.54 },
+      { transform:T(dx, dy - 6, .92), opacity:1, offset:.74 },
+      { transform:T(dx, dy, .9), opacity:1, offset:.82 },
+      { transform:T(dx + 18, dy + 26, 1), opacity:0, offset:.94 },
+      { transform:T(dx + 18, dy + 26, 1), opacity:0, offset:1 }];
+    const ghostKf = [
+      { transform:T(0, 0, 1), opacity:0, offset:0 },
+      { transform:T(0, 0, 1), opacity:0, offset:.2 },
+      { transform:T(0, 0, .96), opacity:1, offset:.24 },
+      { transform:T(0, -6, 1.06, -3), opacity:1, offset:.34 },
+      { transform:T(dx * .5, dy * .5 + lift - 6, 1.06, -3), opacity:1, offset:.54 },
+      { transform:T(dx, dy - 6, .88, -2), opacity:1, offset:.74 },
+      { transform:T(dx, dy + 4, .8), opacity:1, offset:.82 },
+      { transform:T(dx, dy + 4, .82), opacity:.85, offset:.9 },
+      { transform:T(dx, dy + 4, .82), opacity:0, offset:1 }];
+    const D = 2900, opt = { duration:D, easing:"ease-in-out", fill:"forwards" };
+    const a1 = ghost.animate(ghostKf, opt), a2 = hand.animate(handKf, opt);
+    setTimeout(()=>{ if(!ended && card) card.classList.add("s03-demo-src"); }, D * .24);
+    Promise.all([a1.finished, a2.finished]).then(finish, finish);
+  }
+};
+
+/* ==== [s03-t2-navhide] user 2026-12-16 «T2 पर नेक्स्ट बटन तब आए जब T2 पूरी हो जाए - लास्ट VO खत्म होने पर, उससे पहले ग्लिच हो
+   रहा है»: on T2 the grey placeholder pill (shown under the teach screens before आगे is live) is hidden, so the button
+   appears once, in colour, after the last line - not grey -> gone -> colour. body.s03-t2 marks the page (ref_layer.css). ==== */
+(function(){
+  "use strict";
+  const mark = (i)=>{
+    try{
+      const s = (typeof CARD !== "undefined") ? CARD.slides[i] : null;
+      const on = !!(s && s.id === "T2");
+      if(document.body && document.body.classList.contains("s03-t2") !== on) document.body.classList.toggle("s03-t2", on);
+    }catch(e){}
+  };
+  /* set BEFORE the page mounts, so the grey pill never shows even for a frame; the interval is the safety net */
+  function hook(){
+    if(typeof window.mountSlide !== "function" || window.mountSlide.__s03t2) return;
+    const om = window.mountSlide;
+    const w = function(i){ mark(i); return om.apply(this, arguments); };
+    w.__s03t2 = true; window.mountSlide = w;
+  }
+  hook(); setTimeout(hook, 0); setTimeout(hook, 1500);
+  setInterval(()=>{ hook(); if(typeof state !== "undefined") mark(state.idx); }, 60);
+})();

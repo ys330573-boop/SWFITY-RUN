@@ -1393,7 +1393,8 @@ function drawCoin(c){
   /* silver on the pale road: a dark drop shadow, not a glow, so the coin reads */
   ctx.shadowColor="rgba(40,30,60,.55)"; ctx.shadowBlur=10*p; ctx.shadowOffsetY=4*S*p;
   /* the coin turns on its axis: its face is squeezed sideways as it spins */
-  const wob = Math.max(0.18, Math.abs(Math.cos(G.t*3 + c.spin)));
+  /* [s03-diamond] a multi-frame sheet turns by itself: no sideways squeeze then */
+  const wob = (window.MR_ART && MR_ART.frames("coinSpin") > 1) ? 1 : Math.max(0.18, Math.abs(Math.cos(G.t*3 + c.spin)));
   const _cf = window.MR_coinFrame && MR_coinFrame();
   if(_cf){
     ctx.drawImage(_cf.img, _cf.r[0],_cf.r[1],_cf.r[2],_cf.r[3], x-r*wob, cy-r, r*2*wob, r*2);
@@ -1871,8 +1872,9 @@ function roundRect(x,y,w,h,r){
     rail:     ["rail.webp", 1],
     hedge:    ["hedge.webp", 1],
     lantern:  ["lantern.webp", 1],
-    /* the pickup is the silver Rs 1 coin: one 256x256 face, turned in code */
-    coinSpin: ["coin_rupee.webp", 1],
+    /* [s03-diamond] user 2026-12-16: the pickup is the blue diamond, its own spin sheet (8 frames of 256x256) - not the
+       silver Rs 1 coin (coin_rupee.webp, kept on disk) */
+    coinSpin: ["diamond_spin.webp", 8],
     heart:    ["heart_full.webp", 1], heartOff: ["heart_empty.webp", 1],
     star:     ["star_full.webp", 1],  starOff:  ["star_empty.webp", 1],
   };

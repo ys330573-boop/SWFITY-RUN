@@ -141,8 +141,7 @@ def apply(html, patch):
       });
       setTimeout(()=>{ state.revealing = false;
         [...tray.children].forEach(t => t.classList.remove("tr-seq-hidden"));""",
-          """          say(clip(t.dataset.audio),
-              ()=> setTimeout(step, 160));
+          """          setTimeout(step, 420);   /* [s03-g6-quiet] user 2026-12-16: the cards pop in, NOT naming themselves */
         }
       });
       setTimeout(()=>{ state.revealing = false; tray.classList.remove("s03-tray-wait");

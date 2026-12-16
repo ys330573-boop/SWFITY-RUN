@@ -339,6 +339,19 @@ patch("""        hints.wrong("_", el);
         }
       };""")
 
+# ------------------------------------------------------------------ [s03-g6-quiet + s03-g6-dragdemo] user 2026-12-16
+# «जब ये ऑप्शंस आएंगे तो इनका VO नहीं आएगा» - after the prompt the cards pop in one by one with their sound, NOT naming
+# themselves (tapping a card still says its word). «हैंड नज ... ड्रैग एंड ड्रॉप की आए ... गोस्ट कार्ड और हैंड दोनों एक साथ
+# जाएं, और उस बीच कोई ड्रैग नहीं कर सकता» - Hint 3 shows S03_SORT_DEMO (ref_layer.js): a ghost of the held card with the
+# hand on it is carried into its right bin; the bin glows as before; every drag is held while it runs.
+# (the «not named» change itself sits in ref_port.py's [s03-g6-order] patch, which owns that code)
+patch("""          k.classList.add("is-nudge");
+          train.nudge(t.nudge, slide);""",
+      """          k.classList.add("is-nudge");
+          if(window.S03_SORT_DEMO && train.coaches[t.nudge]){ train.coaches[t.nudge].el.classList.add("is-nudge");
+            window.S03_SORT_DEMO(host, k, train.coaches[t.nudge].el); }      /* [s03-g6-dragdemo] */
+          else train.nudge(t.nudge, slide);""")
+
 # ------------------------------------------------------------------ G6 sort: highlight ONLY the double consonant (user 2026-12-14)
 # «जब वो बोले कि ... आधा ल ... तो वो हाइलाइट हो, पल्सेट ना हो» - on a right drop (its line names आधा ल / पूरा ल) and on
 # Hint 2, the card's ल्ल / त्त turns orange, the rest of the word stays navy; no w-glow, no pulse.
@@ -384,6 +397,35 @@ patch("""    if(!s || s.type === "CELEBRATION" || !IDLE_VO_PHASES.has(s.phase)){
       """    if(!s || s.type === "CELEBRATION" || s.type === "MINI_GAME" || !IDLE_VO_PHASES.has(s.phase)){ stopIdleVo(); return; }   /* [s03-mg-idle] */""")
 patch("""  if(!slide || slide.type === "CELEBRATION" || !IDLE_VO_PHASES.has(slide.phase)){ stopIdleVo(); return; }""",
       """  if(!slide || slide.type === "CELEBRATION" || slide.type === "MINI_GAME" || !IDLE_VO_PHASES.has(slide.phase)){ stopIdleVo(); return; }   /* [s03-mg-idle] */""")
+
+# [s03-g78-ok-after-hint3] user 2026-12-16 «G7 / G8: 3 hint के बाद सही करने पर भी वाक्य का VO आना चाहिए»: on the
+# sentence screens a win after Hint 3 also speaks the correct line (the full sentence), like a first-try win
+patch("""        hints.stop();
+        const unlock = ()=>{ setNavActive(true);
+          $("navBtn").onclick = ()=> completeSlide(hints.total() === 0); };
+        /* 3rd-attempt win celebrates but says nothing — the lesson-wide rule */
+        if(hints.revealed()) setTimeout(unlock, 900);
+        else say(A(slide, "correct"), unlock);
+      };
+
+      /* DRAG, NOT TAP.""",
+      """        hints.stop();
+        const unlock = ()=>{ setNavActive(true);
+          $("navBtn").onclick = ()=> completeSlide(hints.total() === 0); };
+        /* [s03-g78-ok-after-hint3] the correct line is spoken after Hint 3 too (user 2026-12-16) */
+        say(A(slide, "correct"), unlock);
+      };
+
+      /* DRAG, NOT TAP.""")
+
+# [s03-g910-idle] user 2026-12-16 «G9 / G10: इनएक्टिव में VO "एक साथ जुड़े व्यंजन वाले शब्दों पर टैप कीजिए" आए, वाक्य रिपीट
+# नहीं»: a slide with an audio.idle clip says THAT on the quiet reminder; the 🔊 chip (state.replayAudio) is unchanged
+patch("""    SwiftPAL.emit("idle_vo_replay", { slide_id: s.id, phase: s.phase });
+    if(state.replayAudio) state.replayAudio(); else autoPlayChain(s);""",
+      """    SwiftPAL.emit("idle_vo_replay", { slide_id: s.id, phase: s.phase });
+    const _idleClip = (s.audio && s.audio.idle && typeof audioFor === "function") ? audioFor(s, "idle") : null;   // [s03-g910-idle]
+    if(_idleClip) play(_idleClip, ()=>{});
+    else if(state.replayAudio) state.replayAudio(); else autoPlayChain(s);""")
 
 # ------------------------------------------------------------------ ?dev=1 / ?nav=1: the hand-off's dev tool
 # [r77] a jump cancels a phase transition in flight (its timers would mount the page IT was heading for on top)

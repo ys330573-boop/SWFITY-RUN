@@ -246,7 +246,7 @@
       "phase": "guided",
       "eis": "symbolic",
       "type": "TRAIN_TAP",
-      "prompt_hi": "एक जैसे जुड़े अक्षर वाले शब्द पर टैप कीजिए।",
+      "prompt_hi": "एक जैसे जुड़े व्यंजन वाले शब्द पर टैप कीजिए।",
       "audio": {
         "prompt": "vo_g1_prompt",
         "hint1": "vo_g1_hint1",
@@ -287,7 +287,7 @@
       "phase": "guided",
       "eis": "symbolic",
       "type": "TRAIN_TAP",
-      "prompt_hi": "एक जैसे जुड़े अक्षर वाले शब्द पर टैप कीजिए।",
+      "prompt_hi": "एक जैसे जुड़े व्यंजन वाले शब्द पर टैप कीजिए।",
       "audio": {
         "prompt": "vo_g1_prompt",
         "hint1": "vo_g1_hint1",
@@ -515,7 +515,7 @@
         "sentence_pre": "मैंने दूध में ",
         "sentence_post": " डाली।",
         "answer": "शक्कर",
-        "hint3_hand": false,
+        "hint3_hand": true,
         "scene_img": "scn_doodh_shakkar_v2",
         "scene_emoji": "🥛",
         "options": [
@@ -558,7 +558,7 @@
         "sentence_pre": "राजू के हाथ में ",
         "sentence_post": " है।",
         "answer": "बल्ला",
-        "hint3_hand": false,
+        "hint3_hand": true,
         "scene_img": "scn_raju_balla",
         "scene_emoji": "🏏",
         "options": [
@@ -590,9 +590,10 @@
       "phase": "guided",
       "eis": "enactive",
       "type": "WORD_HUNT",
-      "prompt_hi": "वाक्य में एक साथ जुड़े व्यंजन वाले शब्द पर टैप कीजिए।",
+      "prompt_hi": "एक साथ जुड़े व्यंजन वाले शब्दों पर टैप कीजिए।",
       "audio": {
         "prompt": "vo_g9_prompt",
+        "idle": "vo_g910_idle",
         "line": "vo_g9_line",
         "hint1": "vo_g9_hint1",
         "correct": "vo_g9_correct"
@@ -637,9 +638,10 @@
       "phase": "guided",
       "eis": "enactive",
       "type": "WORD_HUNT",
-      "prompt_hi": "कहानी में द्वित्व व्यंजन वाले शब्दों पर टैप कीजिए।",
+      "prompt_hi": "एक साथ जुड़े व्यंजन वाले शब्दों पर टैप कीजिए।",
       "audio": {
         "prompt": "vo_g10_prompt",
+        "idle": "vo_g910_idle",
         "line": "vo_g10_line",
         "hint1": "vo_g10_hint1",
         "hint2": "vo_g10_hint2",
@@ -883,9 +885,9 @@
       }
     },
     "track": {
-      "bits": "000000000000001111111111111110000000111111111111111111111000000000000000000000011111111111000000011100000011111111111111111111111100011111111111111110000000000000",
+      "bits": "0000000000000011111111111111110000111111111111111111111111111000000000000011111111110000111000000011111111111111111111111000011111000111111111000000000000000000",
       "step_ms": 25,
-      "ms": 4040
+      "ms": 4000
     }
   },
   "assets": {
@@ -923,6 +925,7 @@
       "vo_g7_prompt": "assets/Audio/vo_g7_prompt.ogg",
       "vo_g8_correct": "assets/Audio/vo_g8_correct.ogg",
       "vo_g8_hint3": "assets/Audio/vo_g8_hint3.ogg",
+      "vo_g910_idle": "assets/Audio/vo_g910_idle.ogg",
       "vo_g9_correct": "assets/Audio/vo_g9_correct.ogg",
       "vo_g9_hint1": "assets/Audio/vo_g9_hint1.ogg",
       "vo_g9_line": "assets/Audio/vo_g9_line.ogg",
@@ -1042,6 +1045,7 @@
       "vo_g7_prompt": "चित्र देखकर सही शब्द चुनकर वाक्य पूरा कीजिए। शब्द को खाली जगह में डालिए।",
       "vo_g8_correct": "शाबाश! राजू के हाथ में बल्ला है।",
       "vo_g8_hint3": "चित्र में राजू के हाथ में बल्ला है। बल्ला शब्द पर टैप कीजिए।",
+      "vo_g910_idle": "एक साथ जुड़े व्यंजन वाले शब्दों पर टैप कीजिए।",
       "vo_g9_correct": "शाबाश! आपने दोनों शब्द ढूँढ लिए।",
       "vo_g9_hint1": "फिर से पढ़िए। देखिए कौन-से शब्द में एक ही व्यंजन दो बार आया है।",
       "vo_g9_line": "पप्पू ने प्यार से रसगुल्ला खाया।",
@@ -2818,6 +2822,53 @@
       [
         4381,
         5000,
+        "कीजिए"
+      ]
+    ],
+    "vo_g910_idle": [
+      [
+        101,
+        291,
+        "एक"
+      ],
+      [
+        321,
+        666,
+        "साथ"
+      ],
+      [
+        696,
+        1006,
+        "जुड़े"
+      ],
+      [
+        1036,
+        1516,
+        "व्यंजन"
+      ],
+      [
+        1546,
+        1851,
+        "वाले"
+      ],
+      [
+        1881,
+        2321,
+        "शब्दों"
+      ],
+      [
+        2351,
+        2521,
+        "पर"
+      ],
+      [
+        2551,
+        2836,
+        "टैप"
+      ],
+      [
+        2866,
+        3736,
         "कीजिए"
       ]
     ],
