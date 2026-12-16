@@ -215,8 +215,12 @@ def sent(id_, pre, post, answer, scene, scene_emoji, opts, hint3, hint2_words, h
         a["hint2"] = vo("vo_%s_hint2" % k, hint2_text)
     d = {"sentence_pre": pre, "sentence_post": post, "answer": answer, "hint3_hand": False,
          "scene_img": scene, "scene_emoji": scene_emoji,
-         "options": [{"word": w, "img": im, "emoji": em, "audio": N[w],
-                      "sent": vo("vo_sent_%s_%s" % (k, r), "%s%s%s" % (pre, w, post))} for (w, im, em, r) in opts]}
+         "options": [{"word": w, "img": im, "emoji": em, "audio": N[w]} for (w, im, em, r) in opts]}
+    # [s03-g78-hint2-words] user 2026-12-16: a wrong answer never reads the whole sentence (G7 and G8) - Hint 2 reads
+    # the three option words only, so the per-option sentence clips (vo_sent_*) are needed only without hint2_words
+    if not hint2_words:
+        for o, (w, im, em, r) in zip(d["options"], opts):
+            o["sent"] = vo("vo_sent_%s_%s" % (k, r), "%s%s%s" % (pre, w, post))
     if hint2_words:
         d["hint2_words"] = True
     d["tap_to_fill"] = True   # [s03-g78-tap] user 2026-12-15: a TAP on the right card fills the blank; [s03-g78-taponly] no drag
@@ -231,7 +235,7 @@ S.append(sent("G7", "मैंने दूध में ", " डाली।", 
 # G8: «Hint 2: the sentence with each option previewed, then: गुड्डा · लड्डू · बल्ला»
 S.append(sent("G8", "राजू के हाथ में ", " है।", "बल्ला", "scn_raju_balla", "🏏",
               [("बल्ला", "obj_balla", "🏏", "balla"), ("डिब्बा", "obj_dibba_t2", "📦", "dibba"), ("डंडा", "obj_danda", "🥢", "danda")],   # [s03-g8-opts] user 2026-12-15
-              "चित्र में राजू के हाथ में बल्ला है। बल्ला शब्द पर टैप कीजिए।", False, "बल्ला, डिब्बा, डंडा।"))
+              "चित्र में राजू के हाथ में बल्ला है। बल्ला शब्द पर टैप कीजिए।", True))   # [s03-g78-hint2-words] like G7
 S[-1]["audio"].update({"prompt": "vo_g7_prompt", "hint1": "vo_g7_hint1"})
 # [s03-g78-demo] the hand-tap demo (data.demo "auto" / "on_wrong") is OFF: user 2026-12-15 «remove the hand nudge animation
 # hint, no need». The code stays in ref_layer.js / build.py and does nothing without the flag.

@@ -553,7 +553,7 @@ window.S03_ZONE50 = function(tile){
   const RULES = {
     /* G7 G8: «चित्र देखकर …» the picture, «वाक्य पूरा कीजिए» the sentence */
     SENTENCE_COMPLETE: [
-      { from:["चित्र"], to:["देखकर", "देखिए"], within:3, sel:".sc-scene" },
+      /* [s03-g78-cue-sentonly] user 2026-12-16: only the sentence box lights on G7/G8, not the picture */
       { from:["वाक्य"], to:["कीजिए"], within:3, sel:".sc-card" }],
     /* G3 (the picture round only - G1/G2 have no picture): «दिए गए चित्र के लिए» / «चित्र ध्यान से देखिए» the picture,
        «सही शब्द पर टैप कीजिए» / «शब्दों को पढ़िए» the three word cards */
