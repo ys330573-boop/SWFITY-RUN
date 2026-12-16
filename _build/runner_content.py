@@ -23,8 +23,8 @@ PIC_EMOJI = {"makka": "🌽", "matar": "🫛", "sikka": "🪙", "chhatri": "☂�
              "gubbara": "🎈", "gudiya": "🪆", "patta": "🍃", "patang": "🪁", "kutta": "🐕", "kurta": "👕"}
 
 # the goal board (MG1) and the goal line spoken with it: [highlighted part, the rest]
-GOAL_BOARD = ["एक जैसे जुड़े अक्षर", " वाले शब्द पकड़िए।"]
-GOAL = "".join(GOAL_BOARD)
+GOAL_BOARD = ["एक जैसे जुड़े व्यंजन", " वाले शब्द पकड़िए।"]   # [s03-mg-vyanjan] user 2026-12-16: the board says व्यंजन, not अक्षर
+GOAL = "एक जैसे जुड़े अक्षर वाले शब्द पकड़िए।"   # the spoken goal line, as recorded (its clip is unchanged)
 # the game's own lines (same ids as the hand-off, so its code is untouched); the आप register throughout
 LINES = {
     "goal_u": GOAL,            # level 1

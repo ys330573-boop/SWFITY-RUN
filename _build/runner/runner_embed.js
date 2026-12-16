@@ -1397,6 +1397,14 @@ function drawCoin(c){
   const wob = (window.MR_ART && MR_ART.frames("coinSpin") > 1) ? 1 : Math.max(0.18, Math.abs(Math.cos(G.t*3 + c.spin)));
   const _cf = window.MR_coinFrame && MR_coinFrame();
   if(_cf){
+    /* [s03-diamond-glow] user 2026-12-16: a soft, light glow round the diamond (not much): a pale-cyan halo that breathes
+       gently behind it, then the diamond with a faint light rim instead of the dark drop shadow */
+    const gr = r * (1.55 + 0.08 * Math.sin(G.t * 3 + c.spin));
+    const hal = ctx.createRadialGradient(x, cy, r * 0.2, x, cy, gr);
+    hal.addColorStop(0, "rgba(190,240,255,.55)"); hal.addColorStop(.45, "rgba(120,215,255,.28)"); hal.addColorStop(1, "rgba(120,215,255,0)");
+    ctx.shadowColor = "rgba(0,0,0,0)"; ctx.fillStyle = hal;
+    ctx.beginPath(); ctx.arc(x, cy, gr, 0, 7); ctx.fill();
+    ctx.shadowColor = "rgba(150,230,255,.85)"; ctx.shadowBlur = 14 * S * p; ctx.shadowOffsetY = 0;
     ctx.drawImage(_cf.img, _cf.r[0],_cf.r[1],_cf.r[2],_cf.r[3], x-r*wob, cy-r, r*2*wob, r*2);
     ctx.restore(); return;
   }
