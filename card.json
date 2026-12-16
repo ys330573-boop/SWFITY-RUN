@@ -7,7 +7,7 @@
   "skill_type": "CORE",
   "medium": "hi",
   "title": {
-    "hi": "एक जैसे जुड़े अक्षर",
+    "hi": "एक साथ जुड़े व्यंजन",
     "en": "Double consonants (द्वित्व व्यंजन)"
   },
   "subtitle_hi": "",
@@ -462,12 +462,12 @@
         "cards": [
           {
             "bin": "tta",
-            "word": "बत्तख",
-            "img": "obj_battakh",
-            "emoji": "🦆",
-            "audio": "vo_name_battakh",
-            "reveal": "vo_rev_g6_battakh",
-            "correct": "vo_ok_g6_battakh"
+            "word": "छत्ता",
+            "img": "obj_chhatta",
+            "emoji": "🐝",
+            "audio": "vo_name_chhatta",
+            "reveal": "vo_rev_g6_chhatta",
+            "correct": "vo_ok_g6_chhatta"
           },
           {
             "bin": "lla",
@@ -542,8 +542,7 @@
           }
         ],
         "hint2_words": true,
-        "tap_to_fill": true,
-        "demo": "auto"
+        "tap_to_fill": true
       }
     },
     {
@@ -589,8 +588,7 @@
             "sent": "vo_sent_g8_danda"
           }
         ],
-        "tap_to_fill": true,
-        "demo": "on_wrong"
+        "tap_to_fill": true
       }
     },
     {
@@ -766,6 +764,7 @@
     "obj_rassi": "🪢",
     "obj_mitti": "🪴",
     "obj_battakh": "🦆",
+    "obj_chhatta": "🐝",
     "obj_ullu": "🦉",
     "obj_bhutta": "🌽",
     "obj_batti": "💡",
@@ -949,6 +948,7 @@
       "vo_name_brush": "assets/Audio/vo_name_brush.ogg",
       "vo_name_chammach": "assets/Audio/vo_name_chammach.ogg",
       "vo_name_chappal": "assets/Audio/vo_name_chappal.ogg",
+      "vo_name_chhatta": "assets/Audio/vo_name_chhatta.ogg",
       "vo_name_danda": "assets/Audio/vo_name_danda.ogg",
       "vo_name_dibba": "assets/Audio/vo_name_dibba.ogg",
       "vo_name_dibbe": "assets/Audio/vo_name_dibbe.ogg",
@@ -976,8 +976,8 @@
       "vo_name_sikka": "assets/Audio/vo_name_sikka.ogg",
       "vo_name_truck": "assets/Audio/vo_name_truck.ogg",
       "vo_name_ullu": "assets/Audio/vo_name_ullu.ogg",
-      "vo_ok_g6_battakh": "assets/Audio/vo_ok_g6_battakh.ogg",
       "vo_ok_g6_batti": "assets/Audio/vo_ok_g6_batti.ogg",
+      "vo_ok_g6_chhatta": "assets/Audio/vo_ok_g6_chhatta.ogg",
       "vo_ok_g6_pilla": "assets/Audio/vo_ok_g6_pilla.ogg",
       "vo_ok_g6_ullu": "assets/Audio/vo_ok_g6_ullu.ogg",
       "vo_pt_guided": "assets/Audio/vo_pt_guided.ogg",
@@ -988,8 +988,8 @@
       "vo_rev_g10_dibbe": "assets/Audio/vo_rev_g10_dibbe.ogg",
       "vo_rev_g10_gatte": "assets/Audio/vo_rev_g10_gatte.ogg",
       "vo_rev_g10_munna": "assets/Audio/vo_rev_g10_munna.ogg",
-      "vo_rev_g6_battakh": "assets/Audio/vo_rev_g6_battakh.ogg",
       "vo_rev_g6_batti": "assets/Audio/vo_rev_g6_batti.ogg",
+      "vo_rev_g6_chhatta": "assets/Audio/vo_rev_g6_chhatta.ogg",
       "vo_rev_g6_pilla": "assets/Audio/vo_rev_g6_pilla.ogg",
       "vo_rev_g6_ullu": "assets/Audio/vo_rev_g6_ullu.ogg",
       "vo_rev_g9_pappu": "assets/Audio/vo_rev_g9_pappu.ogg",
@@ -1074,6 +1074,7 @@
       "vo_name_brush": "ब्रश",
       "vo_name_chammach": "चम्मच",
       "vo_name_chappal": "चप्पल",
+      "vo_name_chhatta": "छत्ता",
       "vo_name_danda": "डंडा",
       "vo_name_dibba": "डिब्बा",
       "vo_name_dibbe": "डिब्बे",
@@ -1101,8 +1102,8 @@
       "vo_name_sikka": "सिक्का",
       "vo_name_truck": "ट्रक",
       "vo_name_ullu": "उल्लू",
-      "vo_ok_g6_battakh": "शाबाश! बत्तख शब्द में एक आधा त और एक पूरा त है।",
       "vo_ok_g6_batti": "शाबाश! बत्ती शब्द में एक आधा त और एक पूरा त है।",
+      "vo_ok_g6_chhatta": "शाबाश! छत्ता शब्द में एक आधा त और एक पूरा त है।",
       "vo_ok_g6_pilla": "शाबाश! पिल्ला शब्द में एक आधा ल और एक पूरा ल है।",
       "vo_ok_g6_ullu": "शाबाश! उल्लू शब्द में एक आधा ल और एक पूरा ल है।",
       "vo_pt_tutorial": "चलिए, शुरू करें!",
@@ -1110,8 +1111,8 @@
       "vo_rev_g10_dibbe": "डिब्बे में ब दो बार आया है। डिब्बे शब्द पर टैप कीजिए।",
       "vo_rev_g10_gatte": "गत्ते में त दो बार आया है। गत्ते शब्द पर टैप कीजिए।",
       "vo_rev_g10_munna": "मुन्ना में न दो बार आया है। मुन्ना शब्द पर टैप कीजिए।",
-      "vo_rev_g6_battakh": "बत्तख में त दो बार आया है। इसे त वाली सीपी में डालिए।",
       "vo_rev_g6_batti": "बत्ती में त दो बार आया है। इसे त वाली सीपी में डालिए।",
+      "vo_rev_g6_chhatta": "छत्ता में त दो बार आया है। इसे त वाली सीपी में डालिए।",
       "vo_rev_g6_pilla": "पिल्ला में ल दो बार आया है। इसे ल वाली सीपी में डालिए।",
       "vo_rev_g6_ullu": "उल्लू में ल दो बार आया है। इसे ल वाली सीपी में डालिए।",
       "vo_rev_g9_pappu": "पप्पू में प दो बार आया है। पप्पू शब्द पर टैप कीजिए।",
@@ -1153,6 +1154,7 @@
       "obj_brush": "assets/Images/obj_brush.png",
       "obj_chammach": "assets/Images/obj_chammach.png",
       "obj_chappal": "assets/Images/obj_chappal.png",
+      "obj_chhatta": "assets/Images/obj_chhatta.png",
       "obj_danda": "assets/Images/obj_danda.png",
       "obj_dibba": "assets/Images/obj_dibba.png",
       "obj_dibba_t2": "assets/Images/obj_dibba_t2.png",
@@ -3267,6 +3269,13 @@
         "चप्पल"
       ]
     ],
+    "vo_name_chhatta": [
+      [
+        101,
+        971,
+        "छत्ता"
+      ]
+    ],
     "vo_name_danda": [
       [
         101,
@@ -3456,68 +3465,6 @@
         "उल्लू"
       ]
     ],
-    "vo_ok_g6_battakh": [
-      [
-        260,
-        1957,
-        "शाबाश"
-      ],
-      [
-        1987,
-        2502,
-        "बत्तख"
-      ],
-      [
-        2532,
-        2933,
-        "शब्द"
-      ],
-      [
-        2963,
-        3223,
-        "में"
-      ],
-      [
-        3253,
-        3519,
-        "एक"
-      ],
-      [
-        3549,
-        3951,
-        "आधा"
-      ],
-      [
-        3981,
-        4152,
-        "त"
-      ],
-      [
-        4182,
-        4483,
-        "और"
-      ],
-      [
-        4513,
-        4797,
-        "एक"
-      ],
-      [
-        4827,
-        5199,
-        "पूरा"
-      ],
-      [
-        5229,
-        5382,
-        "त"
-      ],
-      [
-        5412,
-        5750,
-        "है"
-      ]
-    ],
     "vo_ok_g6_batti": [
       [
         249,
@@ -3577,6 +3524,68 @@
       [
         5443,
         5780,
+        "है"
+      ]
+    ],
+    "vo_ok_g6_chhatta": [
+      [
+        101,
+        1531,
+        "शाबाश"
+      ],
+      [
+        1561,
+        1951,
+        "छत्ता"
+      ],
+      [
+        1981,
+        2321,
+        "शब्द"
+      ],
+      [
+        2351,
+        2561,
+        "में"
+      ],
+      [
+        2591,
+        2816,
+        "एक"
+      ],
+      [
+        2846,
+        3181,
+        "आधा"
+      ],
+      [
+        3211,
+        3346,
+        "त"
+      ],
+      [
+        3376,
+        3631,
+        "और"
+      ],
+      [
+        3661,
+        3891,
+        "एक"
+      ],
+      [
+        3921,
+        4231,
+        "पूरा"
+      ],
+      [
+        4261,
+        4386,
+        "त"
+      ],
+      [
+        4416,
+        5286,
         "है"
       ]
     ],
@@ -3969,73 +3978,6 @@
         "कीजिए"
       ]
     ],
-    "vo_rev_g6_battakh": [
-      [
-        286,
-        881,
-        "बत्तख"
-      ],
-      [
-        911,
-        1129,
-        "में"
-      ],
-      [
-        1159,
-        1327,
-        "त"
-      ],
-      [
-        1357,
-        1640,
-        "दो"
-      ],
-      [
-        1670,
-        2105,
-        "बार"
-      ],
-      [
-        2135,
-        2526,
-        "आया"
-      ],
-      [
-        2556,
-        3980,
-        "है"
-      ],
-      [
-        4010,
-        4324,
-        "इसे"
-      ],
-      [
-        4354,
-        4535,
-        "त"
-      ],
-      [
-        4565,
-        4975,
-        "वाली"
-      ],
-      [
-        5005,
-        5479,
-        "सीपी"
-      ],
-      [
-        5509,
-        5715,
-        "में"
-      ],
-      [
-        5745,
-        6450,
-        "डालिए"
-      ]
-    ],
     "vo_rev_g6_batti": [
       [
         258,
@@ -4100,6 +4042,73 @@
       [
         5137,
         5790,
+        "डालिए"
+      ]
+    ],
+    "vo_rev_g6_chhatta": [
+      [
+        101,
+        491,
+        "छत्ता"
+      ],
+      [
+        521,
+        701,
+        "में"
+      ],
+      [
+        731,
+        856,
+        "त"
+      ],
+      [
+        886,
+        1101,
+        "दो"
+      ],
+      [
+        1131,
+        1466,
+        "बार"
+      ],
+      [
+        1496,
+        1796,
+        "आया"
+      ],
+      [
+        1826,
+        2936,
+        "है"
+      ],
+      [
+        2966,
+        3206,
+        "इसे"
+      ],
+      [
+        3236,
+        3371,
+        "त"
+      ],
+      [
+        3401,
+        3716,
+        "वाली"
+      ],
+      [
+        3746,
+        4111,
+        "सीपी"
+      ],
+      [
+        4141,
+        4296,
+        "में"
+      ],
+      [
+        4326,
+        5196,
         "डालिए"
       ]
     ],
@@ -5314,93 +5323,93 @@
     ],
     "vo_t2_c4": [
       [
-        101,
-        511,
+        131,
+        571,
         "कुत्ता"
       ],
       [
-        541,
-        881,
+        601,
+        966,
         "शब्द"
       ],
       [
-        911,
-        1126,
+        996,
+        1227,
         "में"
       ],
       [
-        1156,
-        1351,
+        1257,
+        1467,
         "एक"
       ],
       [
-        1381,
-        1701,
+        1497,
+        1841,
         "बार"
       ],
       [
-        1731,
-        2066,
+        1871,
+        2231,
         "आधा"
       ],
       [
-        2096,
-        2231,
+        2261,
+        2407,
         "त"
       ],
       [
-        2261,
-        2516,
+        2437,
+        2711,
         "और"
       ],
       [
-        2546,
-        2791,
+        2741,
+        3005,
         "एक"
       ],
       [
-        2821,
-        3066,
+        3035,
+        3298,
         "बार"
       ],
       [
-        3096,
-        3411,
+        3328,
+        3667,
         "पूरा"
       ],
       [
-        3441,
-        3581,
+        3697,
+        3848,
         "त"
       ],
       [
-        3611,
-        3936,
+        3878,
+        4227,
         "आता"
       ],
       [
-        3966,
-        5076,
+        4257,
+        5444,
         "है"
       ],
       [
-        5106,
-        5326,
+        5474,
+        5711,
         "फिर"
       ],
       [
-        5356,
-        5511,
+        5741,
+        5909,
         "से"
       ],
       [
-        5541,
-        6161,
+        5939,
+        6603,
         "सुनिए"
       ],
       [
-        6191,
-        7061,
+        6633,
+        7360,
         "कुत्ता"
       ]
     ],

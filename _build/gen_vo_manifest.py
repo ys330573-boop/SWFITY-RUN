@@ -47,7 +47,9 @@ def dur(path):
         return None
 
 
-def main():
+def collect_rows():
+    """[(order, audio id, Hindi text, plays on, duration)] - every clip the lesson plays, in the order a child hears it.
+    Runner clips have the id «runner/<name>». (Also used by gen_vo_manifest_new.py.)"""
     card = json.load(open(os.path.join(ROOT, "card.json"), encoding="utf-8"))
     text = dict(card["assets"].get("audio_text", {}))
     text.update(GATE_TEXT)
@@ -101,6 +103,11 @@ def main():
     unused = sorted(i for i in ids if i not in plays)   # in the card's asset list, but no page plays them: not recorded
     if unused:
         print("not listed (no page plays them):", " ".join(unused))
+    return rows
+
+
+def main():
+    rows = collect_rows()
 
     # ------------------------------------------------------------------ the workbook (the S01 manifest's look)
     wb = Workbook(); ws = wb.active; ws.title = "Recording list"

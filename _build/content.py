@@ -43,7 +43,8 @@ for w, i in [("पता", "pata"), ("पत्ता", "patta"), ("पका", 
              ("लट्टू", "lattu"), ("पिल्ला", "pilla"), ("मिट्टी", "mitti"), ("शक्कर", "shakkar"),
              ("रस्सी", "rassi"), ("गुड्डा", "gudda"), ("बल्ला", "balla"), ("पप्पू", "pappu"),
              ("रसगुल्ला", "rasgulla"), ("मुन्ना", "munna"), ("गत्ते", "gatte"), ("डिब्बे", "dibbe"),
-             ("डिब्बा", "dibba"), ("कुत्ता", "kutta"), ("सिक्का", "sikka"), ("डंडा", "danda")]:
+             ("डिब्बा", "dibba"), ("कुत्ता", "kutta"), ("सिक्का", "sikka"), ("डंडा", "danda"),
+             ("छत्ता", "chhatta")]:
     N[w] = name(w, "vo_name_" + i)
 
 # ------------------------------------------------------------------ top level
@@ -55,7 +56,7 @@ CARD = {
     "attribute": "H11",
     "skill_type": "CORE",
     "medium": "hi",
-    "title": {"hi": "एक जैसे जुड़े अक्षर",   # [s03-cover-title] user 2026-12-15
+    "title": {"hi": "एक साथ जुड़े व्यंजन",   # [s03-cover-title] user 2026-12-15; [s03-cover-title-v2] 2026-12-16 the client's new words
               "en": "Double consonants (द्वित्व व्यंजन)"},
     "subtitle_hi": "",
     "theme": "toybox",
@@ -186,10 +187,11 @@ S.append(pick("G5", "गुल्लक", "गु", "क", "ल्ल", "obj_gul
 S[-1]["audio"].update({"prompt": "vo_g4_prompt", "hint1": "vo_g4_hint1", "hint3": "vo_g4_hint3"})
 
 # ------------------------------------------------------------------ G6 · sort त्त / ल्ल / ट्ट (deck slide 14)
-SORT = [("बत्तख", "tta", "obj_battakh", "🦆", "त"), ("उल्लू", "lla", "obj_ullu", "🦉", "ल"),
+# [s03-g6-chhatta] user 2026-12-16: बत्तख -> छत्ता (the user's beehive picture, obj_chhatta)
+SORT = [("छत्ता", "tta", "obj_chhatta", "🐝", "त"), ("उल्लू", "lla", "obj_ullu", "🦉", "ल"),
         ("बत्ती", "tta", "obj_batti", "💡", "त"), ("पिल्ला", "lla", "obj_pilla", "🐶", "ल")]
 # [s03-g6-two] user 2026-12-14: the ट्ट box and its words (भुट्टा, लट्टू) are removed - two boxes, four words
-ROM = {"बत्तख": "battakh", "उल्लू": "ullu", "भुट्टा": "bhutta", "बत्ती": "batti", "लट्टू": "lattu", "पिल्ला": "pilla"}
+ROM = {"छत्ता": "chhatta", "बत्तख": "battakh", "उल्लू": "ullu", "भुट्टा": "bhutta", "बत्ती": "batti", "लट्टू": "lattu", "पिल्ला": "pilla"}
 S.append({"id": "G6", "phase": "guided", "eis": "enactive", "type": "TRAIN_SORT", "prompt_hi": "हर शब्द को सही डिब्बे में डालिए।",   # [s03-g6-text] user 2026-12-15 (was «सीपी»)
           "audio": {"prompt": vo("vo_g6_prompt", "हर शब्द को उसकी सीपी में डालिए: त्त या ल्ल।"),
                     "hint1": vo("vo_g6_hint1", "फिर से पढ़िए। हर शब्द को सही सीपी में डालिए।"),
@@ -217,7 +219,7 @@ def sent(id_, pre, post, answer, scene, scene_emoji, opts, hint3, hint2_words, h
                       "sent": vo("vo_sent_%s_%s" % (k, r), "%s%s%s" % (pre, w, post))} for (w, im, em, r) in opts]}
     if hint2_words:
         d["hint2_words"] = True
-    d["tap_to_fill"] = True   # [s03-g78-tap] user 2026-12-15: a TAP on the right card fills the blank (a drag still works too)
+    d["tap_to_fill"] = True   # [s03-g78-tap] user 2026-12-15: a TAP on the right card fills the blank; [s03-g78-taponly] no drag
     return {"id": id_, "phase": "guided", "eis": "symbolic", "type": "SENTENCE_COMPLETE",
             "prompt_hi": "सही शब्द चुनकर वाक्य पूरा कीजिए।", "audio": a, "data": d}
 
@@ -231,9 +233,8 @@ S.append(sent("G8", "राजू के हाथ में ", " है।", "�
               [("बल्ला", "obj_balla", "🏏", "balla"), ("डिब्बा", "obj_dibba_t2", "📦", "dibba"), ("डंडा", "obj_danda", "🥢", "danda")],   # [s03-g8-opts] user 2026-12-15
               "चित्र में राजू के हाथ में बल्ला है। बल्ला शब्द पर टैप कीजिए।", False, "बल्ला, डिब्बा, डंडा।"))
 S[-1]["audio"].update({"prompt": "vo_g7_prompt", "hint1": "vo_g7_hint1"})
-# [s03-g78-demo] user 2026-12-15: the drag-and-drop animation - G7 shows it by itself, G8 only after a wrong answer
-S[-2]["data"]["demo"] = "auto"
-S[-1]["data"]["demo"] = "on_wrong"
+# [s03-g78-demo] the hand-tap demo (data.demo "auto" / "on_wrong") is OFF: user 2026-12-15 «remove the hand nudge animation
+# hint, no need». The code stays in ref_layer.js / build.py and does nothing without the flag.
 
 # ------------------------------------------------------------------ G9 · word hunt (deck slide 17)
 S.append({"id": "G9", "phase": "guided", "eis": "enactive", "type": "WORD_HUNT",
@@ -296,7 +297,7 @@ CARD["phase_distribution"] = {p: sum(1 for s in S if s["phase"] == p) for p in (
 # pictures used anywhere (the emoji is the fallback if a picture fails to load)
 EMOJI = {"obj_billi": "🐈", "obj_dibba": "📦", "obj_makka": "🌽", "obj_pata": "📍", "obj_patta": "🍃", "obj_paka": "🥭",
          "obj_pakka": "🧱", "obj_chammach": "🥄", "obj_gullak": "🐷", "obj_gullak_g5": "🏺", "obj_rassi": "🪢", "obj_mitti": "🪴",
-         "obj_battakh": "🦆", "obj_ullu": "🦉", "obj_bhutta": "🌽", "obj_batti": "💡", "obj_lattu": "🪀", "obj_pilla": "🐶",
+         "obj_battakh": "🦆", "obj_chhatta": "🐝", "obj_ullu": "🦉", "obj_bhutta": "🌽", "obj_batti": "💡", "obj_lattu": "🪀", "obj_pilla": "🐶",
          "obj_shakkar": "🍬", "obj_gudda": "🧸", "obj_laddoo": "🟠", "obj_balla": "🏏", "obj_danda": "🥢", "scn_amma_laddoo": "🟠", "scn_amma_gubbara": "🎈", "scn_doodh_shakkar_v2": "🥛",
          "scn_pappu_mithai": "🍬", "scn_munna_dibba": "🐈", "scn_doodh_shakkar": "🥛", "scn_raju_balla": "🏏"}
 CARD["_emoji_fallback"] = EMOJI

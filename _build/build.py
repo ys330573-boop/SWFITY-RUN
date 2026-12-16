@@ -182,8 +182,9 @@ patch("""  /* ================================================================ t
     const words = txt.split(/\\s+/), n = words.length;
     t.innerHTML = words.map((w, i) => {
       const r = n > 1 ? (-5 + 10 * i / (n - 1)) : 0;
-      return '<span class="t3w" data-t="' + w + '" style="transform:rotate(' + r + 'deg)"><span class="t3f">' + w + "</span></span>";
+      return '<span class="t3w t3c' + i + '" data-t="' + w + '" style="transform:rotate(' + r + 'deg)"><span class="t3f" data-t="' + w + '">' + w + "</span></span>";
     }).join(" ");
+    if(window.S03_TITLE_SVG) window.S03_TITLE_SVG(t, words);   /* [s03-cover-svg-title] the drawn candy title (cover_truck.js) */
   };
   window.S03_TAGS = function(el, hero){
     const W = 1114, Y0 = 128, SAG = 180;            /* the rope: y(x) = Y0 + SAG * t(1-t), t = x / W */
@@ -304,10 +305,18 @@ patch("""        if(el.dataset.word === d.answer){ settle(el); return; }""",
           if(tapped && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)){
             state.locked = true; flyIn(el, ()=> settle(el)); return; }   /* [s03-g78-tap] */
           settle(el); return; }""")
-patch("""}, { onTap: ()=>{ hints.touch(); if(isPlaying) return; attempt(el); } });""",
-      """}, { onTap: ()=>{ hints.touch(); if(isPlaying) return; attempt(el, true); } });""")
+# [s03-g78-taponly] user 2026-12-15 «G7 and G8: tap trigger, remove the drag and drop» - the cards can no longer be dragged;
+# a tap answers (the right card flies into the blank, a wrong one shakes and starts the hint ladder).
+patch("""          makeDraggable(el, (zone)=>{
+            if(!zone.classList.contains("sc-blank")) return;
+            attempt(el);
+          }, { onTap: ()=>{ hints.touch(); if(isPlaying) return; attempt(el); } });
+          return;""",
+      """          el.classList.add("s03-taponly");
+          el.addEventListener("click", ()=>{ hints.touch(); if(isPlaying || state.locked || state.revealing) return; attempt(el, true); });   /* [s03-g78-taponly] */
+          return;""")
 
-# ------------------------------------------------------------------ [s03-g78-demo] user 2026-12-15: the drag-and-drop shown once,
+# ------------------------------------------------------------------ [s03-g78-demo] user 2026-12-15: the answer shown once (a tap, since [s03-g78-taponly]),
 # as an animation (S03_SC_DEMO in ref_layer.js). data.demo "auto" (G7): after the options have popped in, before the child's turn.
 # data.demo "on_wrong" (G8): after the FIRST wrong answer, once its hint voice is over.
 patch("""      const scShowAll = ()=>{ if(scDone) return; scDone = true; scOpts.forEach(x => x.classList.remove("q-hid")); state.revealing = false; hints.arm(); };""",
@@ -367,6 +376,14 @@ patch("  const to = (_bgmOn && !isMuted) ? (isPlaying ? BGM_DUCK : BGM_VOL) : 0;
 patch("  if(to === 0) setTimeout(()=>{ if(_bgm && !_bgmOn) try{ _bgm.pause(); }catch(e){} }, 320);",
       "  if(to === 0) setTimeout(()=>{ if(_bgm && (!_bgmOn || _onGame)) try{ _bgm.pause(); }catch(e){} }, 320);")
 html, n_art = build_runner.stamp(html)
+# [s03-mg-idle] user 2026-12-16 «मिनी गेम में गाइड (उँगली … सरकाइए) के बाद "एक जैसे जुड़े अक्षर वाले शब्द पकड़िए" वाले VO ओवरलैप
+# कर रहे हैं». Measured: the lesson's idle reminder replayed «अब एक खेल! …» 14 s after its own line - its quiet clock does
+# not hear the runner, which speaks through its own audio - so it landed on the tutorial lines and the runner's goal.
+# The runner guides the child itself (tutorial, goal, per-gate words): no lesson idle replay on the game's page.
+patch("""    if(!s || s.type === "CELEBRATION" || !IDLE_VO_PHASES.has(s.phase)){ stopIdleVo(); return; }""",
+      """    if(!s || s.type === "CELEBRATION" || s.type === "MINI_GAME" || !IDLE_VO_PHASES.has(s.phase)){ stopIdleVo(); return; }   /* [s03-mg-idle] */""")
+patch("""  if(!slide || slide.type === "CELEBRATION" || !IDLE_VO_PHASES.has(slide.phase)){ stopIdleVo(); return; }""",
+      """  if(!slide || slide.type === "CELEBRATION" || slide.type === "MINI_GAME" || !IDLE_VO_PHASES.has(slide.phase)){ stopIdleVo(); return; }   /* [s03-mg-idle] */""")
 
 # ------------------------------------------------------------------ ?dev=1 / ?nav=1: the hand-off's dev tool
 # [r77] a jump cancels a phase transition in flight (its timers would mount the page IT was heading for on top)

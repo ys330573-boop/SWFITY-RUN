@@ -633,7 +633,7 @@ window.S03_ZONE50 = function(tile){
   });
 })();
 
-/* ==== [s03-g78-demo] user 2026-12-15 «सही शब्द को खाली जगह में डालने का ड्रैग-एंड-ड्रॉप एक बार एनिमेशन में दिखाना है: पहले वाले
+/* ==== [s03-g78-demo] user 2026-12-15 (since [s03-g78-taponly]: a TAP, not a drag) «सही शब्द को खाली जगह में डालने का ड्रैग-एंड-ड्रॉप एक बार एनिमेशन में दिखाना है: पहले वाले
    (G7) में अपने-आप, दूसरे वाले (G8) में तब जब बच्चा गलत करे». S03_SC_DEMO(stage, done): a ghost copy of the right card, with the
    hand on it, is pressed, lifted, carried along an arc to the blank, dropped there and fades; the real card waits dimmed in its
    place and comes back. Nothing is answered - the child still has to do it. Input is held while it runs (~2.6 s). ==== */
@@ -667,19 +667,30 @@ window.S03_SC_DEMO = function(stage, answer, done){
     const hx = x0 + w / 2 - 37, hy = y0 + h / 2 - 7;
     Object.assign(hand.style, { position:"absolute", left:hx + "px", top:hy + "px", width:"96px", height:"120px", zIndex:"71", pointerEvents:"none" });
     stage.appendChild(hand);
-    real.classList.add("s03-demo-src");
-    const path = (s)=> [
-      { transform:"translate(0px,0px) scale(" + s + ")", opacity:0, offset:0 },
-      { transform:"translate(0px,0px) scale(" + s + ")", opacity:1, offset:.12 },
-      { transform:"translate(0px,0px) scale(" + (s * .92) + ")", opacity:1, offset:.24 },               /* press */
-      { transform:"translate(0px,-14px) scale(" + (s * 1.04) + ")", opacity:1, offset:.32 },            /* lift */
-      { transform:"translate(" + (dx * .5).toFixed(1) + "px," + (dy * .5 - 70).toFixed(1) + "px) scale(" + s + ")", opacity:1, offset:.56 },
-      { transform:"translate(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px) scale(" + s + ")", opacity:1, offset:.76 },   /* drop */
-      { transform:"translate(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px) scale(" + (s * .96) + ")", opacity:1, offset:.88 },
-      { transform:"translate(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px) scale(" + (s * .96) + ")", opacity:0, offset:1 }];
+    /* [s03-g78-taponly] the demo shows a TAP now: the hand comes to the card and taps it; the card then flies along an arc
+       into the blank (as a real tap does), and fades there */
+    const T = (x, y, sc)=> "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) scale(" + sc + ")";
+    const handKf = [
+      { transform:T(30, 40, 1), opacity:0, offset:0 },
+      { transform:T(0, 0, 1), opacity:1, offset:.16 },
+      { transform:T(0, 0, .86), opacity:1, offset:.26 },               /* tap */
+      { transform:T(0, 0, 1), opacity:1, offset:.34 },
+      { transform:T(0, 0, 1), opacity:1, offset:.52 },
+      { transform:T(0, 10, 1), opacity:0, offset:.66 },
+      { transform:T(0, 10, 1), opacity:0, offset:1 }];
+    const ghostKf = [
+      { transform:T(0, 0, 1), opacity:0, offset:0 },
+      { transform:T(0, 0, 1), opacity:0, offset:.25 },
+      { transform:T(0, 0, .94), opacity:1, offset:.28 },
+      { transform:T(0, 0, 1), opacity:1, offset:.34 },
+      { transform:T(dx * .5, dy * .5 - 60, .9), opacity:1, offset:.54 },
+      { transform:T(dx, dy, .75), opacity:1, offset:.72 },                 /* lands in the blank */
+      { transform:T(dx, dy, .75), opacity:1, offset:.88 },
+      { transform:T(dx, dy, .75), opacity:0, offset:1 }];
     const opt = { duration:2600, easing:"ease-in-out", fill:"forwards" };
-    const a1 = ghost.animate(path(1), opt);
-    const a2 = hand.animate(path(1), opt);
+    const a1 = ghost.animate(ghostKf, opt);
+    const a2 = hand.animate(handKf, opt);
+    setTimeout(()=>{ if(real) real.classList.add("s03-demo-src"); }, 2600 * .3);
     Promise.all([a1.finished, a2.finished]).then(finish, finish);
     setTimeout(finish, 3200);                        /* never strand the screen */
   }catch(e){ finish(); }

@@ -148,3 +148,61 @@
     else { const mo = new MutationObserver(() => { if(document.body.classList.contains("loaded")){ mo.disconnect(); go(); } });
            mo.observe(document.body, { attributes: true, attributeFilter: ["class"] }); }
   };
+
+  /* [s03-cover-svg-title] user 2026-12-16: design 1 «कैंडी ग्लॉसी» + a little more gap between the words. Drawn as SVG text
+     (stroke-linejoin round, so the thick rims stay round). Layers, back to front: soft shadow · white rim (one for the whole
+     title) · navy plate with its own depth (one) · per word: the 3D depth (edge → mid → deep, sampled from the reference),
+     the solid face, a light bevel top-left, a soft shade bottom-right. Waits for Baloo 2 800 before measuring. */
+  window.S03_TITLE_SVG = function(host, words){
+    const NS = "http://www.w3.org/2000/svg";
+    const COL = [
+      {f:"#FE4FA2", hi:"#FFB8DD", e:"#FD0C78", m:"#D60559", d:"#8A0234"},
+      {f:"#FEF102", hi:"#FFFBA8", e:"#FFB601", m:"#E07A00", d:"#9A3A00"},
+      {f:"#86F901", hi:"#D8FF8A", e:"#06AE00", m:"#008000", d:"#004A02"},
+      {f:"#FE9A00", hi:"#FFD9A0", e:"#FF6503", m:"#E23A02", d:"#9A1000"}];
+    const NAVY = "#0D2571", NAVYD = "#081A55";
+    const o = {fs:110, pad:30, gap:22, thick:2, navy:8, navyDepth:10, white:6, whiteDepth:3, ext:10, bev:[2.5,4], bevBlur:0, bevOp:.7, shadeOp:.35};
+    const mix = (a, b, t) => { const p = x => [1,3,5].map(i => parseInt(x.substr(i,2),16)), A = p(a), B = p(b);
+      return "#" + A.map((v,i) => Math.round(v + (B[i]-v)*t).toString(16).padStart(2,"0")).join(""); };
+    const el = (n, a, parent) => { const e = document.createElementNS(NS, n); for(const k in a) e.setAttribute(k, a[k]); if(parent) parent.appendChild(e); return e; };
+    const draw = () => {
+      const old = host.querySelector("svg.s03-tsvg"); if(old) old.remove();
+      const svg = el("svg", {class:"s03-tsvg", "aria-hidden":"true", "text-rendering":"geometricPrecision", "shape-rendering":"geometricPrecision"}); host.appendChild(svg);
+      const defs = el("defs", {}, svg), fs = o.fs, uid = "s03t";
+      const S = {"stroke-linejoin":"round", "stroke-linecap":"round"};
+      const txt = (w, x, y, extra) => { const t = el("text", Object.assign({x, y, "font-family":"'Baloo 2', 'Noto Sans Devanagari', sans-serif", "font-weight":800, "font-size":fs}, extra || {})); t.textContent = w; return t; };
+      const widths = words.map(w => { const t = txt(w, 0, 0); svg.appendChild(t); const b = t.getBBox(); svg.removeChild(t); return b.width; });
+      let x = o.pad; const pos = [];
+      words.forEach((w, i) => { pos.push(Math.round(x)); x += widths[i] + o.gap; });
+      /* [s03-title-sharp] whole-pixel geometry and centring (no translateX(-50%) with a fractional width): the old
+         -423.73 px offset put every edge on a half pixel, and the stage's 1.44x scale then smeared it */
+      const W = Math.round(x - o.gap + o.pad), H = Math.round(fs * 1.75), base = Math.round(fs * 1.12);
+      svg.style.marginLeft = (-Math.round(W / 2)) + "px";
+      svg.setAttribute("width", W); svg.setAttribute("height", H); svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+      const layer = () => el("g", {}, svg);
+      /* [s03-title-sharp] NO svg filters anywhere: a filtered layer can be rasterised at 1x and then scaled by the stage
+         (1.44x on a 1920 screen) - that was the blur. The drop shadow is a plain see-through copy, the bevel is crisp. */
+      let L = layer(); L.setAttribute("opacity", ".18");
+      words.forEach((w, i) => L.appendChild(txt(w, pos[i], base + o.navyDepth + o.ext + 4, Object.assign({fill:"#0A2A6A", stroke:"#0A2A6A", "stroke-width":2*(o.thick+o.navy+o.white)}, S))));
+      L = layer();
+      words.forEach((w, i) => { for(let d = 0; d <= o.navyDepth + o.ext + o.whiteDepth; d += 1) L.appendChild(txt(w, pos[i], base + d, Object.assign({fill:"#FFFFFF", stroke:"#FFFFFF", "stroke-width":2*(o.thick+o.navy+o.white)}, S))); });
+      L = layer();
+      words.forEach((w, i) => { for(let d = 0; d <= o.navyDepth + o.ext; d += 1){ const c = d > o.ext ? NAVYD : NAVY; L.appendChild(txt(w, pos[i], base + d, Object.assign({fill:c, stroke:c, "stroke-width":2*(o.thick+o.navy)}, S))); } });
+      words.forEach((w, i) => {
+        const c = COL[i % COL.length], g = el("g", {}, svg), id = uid + i;
+        for(let d = o.ext; d >= 1; d -= 1){ const t = d / o.ext, col = t < .35 ? mix(c.e, c.m, t/.35) : mix(c.m, c.d, (t-.35)/.65);
+          g.appendChild(txt(w, pos[i], base + d, Object.assign({fill:col, stroke:col, "stroke-width":2*o.thick}, S))); }
+        g.appendChild(txt(w, pos[i], base, Object.assign({fill:c.f, stroke:c.f, "stroke-width":2*o.thick}, S)));
+        const m = el("mask", {id:"m"+id, maskUnits:"userSpaceOnUse", x:0, y:0, width:W, height:H}, defs);
+        m.appendChild(txt(w, pos[i], base, Object.assign({fill:"#fff", stroke:"#fff", "stroke-width":2*o.thick}, S)));
+        m.appendChild(txt(w, pos[i] + o.bev[0], base + o.bev[1], Object.assign({fill:"#000", stroke:"#000", "stroke-width":2*o.thick}, S)));
+        el("rect", {x:0, y:0, width:W, height:H, fill:c.hi, opacity:o.bevOp}, el("g", {mask:"url(#m"+id+")"}, g));
+        const m2 = el("mask", {id:"n"+id, maskUnits:"userSpaceOnUse", x:0, y:0, width:W, height:H}, defs);
+        m2.appendChild(txt(w, pos[i], base, Object.assign({fill:"#fff", stroke:"#fff", "stroke-width":2*o.thick}, S)));
+        m2.appendChild(txt(w, pos[i] - 2, base - 3, Object.assign({fill:"#000", stroke:"#000", "stroke-width":2*o.thick}, S)));
+        el("rect", {x:0, y:0, width:W, height:H, fill:c.e, opacity:o.shadeOp}, el("g", {mask:"url(#n"+id+")"}, g));
+      });
+    };
+    try{ draw(); }catch(e){}
+    if(document.fonts && document.fonts.load) document.fonts.load("800 40px 'Baloo 2'", "एक").then(() => { try{ draw(); }catch(e){} }, () => {});
+  };

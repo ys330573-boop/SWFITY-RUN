@@ -513,3 +513,24 @@ body.s03-bg-meadow, body.s03-bg-plain{ background:#C2EFFF url("assets/Images/bg_
 #stage .sc-stage .s03-demo-ghost{ box-shadow:0 12px 24px rgba(11,61,140,.22) !important; }
 #stage .sc-stage .s03-demo-hand{ filter:drop-shadow(0 6px 10px rgba(0,0,0,.25)); object-fit:contain; }
 @media (prefers-reduced-motion:reduce){ #stage .sc-stage :is(.sc-scene,.sc-card).s03-sc-cue{ transform:none; } }
+/* [s03-g78-taponly] G7 / G8: the option cards are tapped, not dragged */
+#stage .sc-stage .sc-opt.s03-taponly{ cursor:pointer; touch-action:manipulation; user-select:none; -webkit-user-select:none; }
+
+/* [s03-cover-svg-title] user 2026-12-16 picked design 1 of 3 («कैंडी ग्लॉसी», _cover_variants/title_v1.png) with a little
+   more gap between the words. The title is an SVG drawn by window.S03_TITLE_SVG (cover_truck.js): one white rim and one
+   navy plate behind all four words, solid face colours sampled from the reference, a darker 3D depth under each word,
+   a light bevel top-left. The word spans stay in the DOM for screen readers, invisible; the picture title is off. */
+.start-gate .sg-card .sg-title.s03-t3d{ background:none !important; top:20px !important; height:170px !important; }
+.start-gate .sg-card .sg-title.s03-t3d .t3w{ opacity:0 !important; }
+.start-gate .sg-card .sg-title.s03-t3d svg.s03-tsvg{ position:absolute; left:50%; top:0; transform:none; overflow:visible; pointer-events:none; }   /* [s03-title-sharp] centred by a whole-pixel margin-left set in JS */
+
+/* [s03-cover-gpt-title] user 2026-12-16: the cover title is the user's own picture (ChatGPT, transparent PNG, green · pink ·
+   yellow · purple bubble letters - the colours of the four cover cards) -> assets/UI/cover-title-gpt.webp, trimmed to the
+   letters + white rim, 2161 x 505 (4.28:1), kept large so it stays sharp at the 1.44x stage scale. It replaces the drawn
+   SVG title (hidden, not deleted). Band: y 18-218 of the card -> about 856 px wide, clear of the cards below (y 258). */
+.start-gate .sg-card .sg-title.s03-t3d{ top:18px !important; height:200px !important;
+  background:url("assets/UI/cover-title-ek-saath.webp") center / contain no-repeat !important; }
+/* [s03-cover-title-v2] user 2026-12-16: the client changed the cover's words to «एक साथ जुड़े व्यंजन» - the same bubble-letter
+   picture with the new words -> assets/UI/cover-title-ek-saath.webp (speckles cleaned off, trimmed, 2165 x 504, 4.30:1, the
+   same box as before). A new file name, so no browser keeps showing the old title from its cache. */
+.start-gate .sg-card .sg-title.s03-t3d svg.s03-tsvg{ display:none !important; }
