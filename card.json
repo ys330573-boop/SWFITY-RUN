@@ -593,7 +593,7 @@
       "prompt_hi": "एक साथ जुड़े व्यंजन वाले शब्दों पर टैप कीजिए।",
       "audio": {
         "prompt": "vo_g9_prompt",
-        "idle": "vo_g910_idle",
+        "idle": "vo_g9_prompt",
         "line": "vo_g9_line",
         "hint1": "vo_g9_hint1",
         "correct": "vo_g9_correct"
@@ -627,7 +627,7 @@
             "w": "खाया।"
           }
         ],
-        "hint2_hl": true,
+        "hint2_hl": false,
         "hint3_hand": true,
         "scene_img": "scn_pappu_mithai",
         "scene_emoji": "🍬"
@@ -641,7 +641,7 @@
       "prompt_hi": "एक साथ जुड़े व्यंजन वाले शब्दों पर टैप कीजिए।",
       "audio": {
         "prompt": "vo_g10_prompt",
-        "idle": "vo_g910_idle",
+        "idle": "vo_g10_prompt",
         "line": "vo_g10_line",
         "hint1": "vo_g10_hint1",
         "hint2": "vo_g10_hint2",
@@ -925,7 +925,6 @@
       "vo_g7_prompt": "assets/Audio/vo_g7_prompt.ogg",
       "vo_g8_correct": "assets/Audio/vo_g8_correct.ogg",
       "vo_g8_hint3": "assets/Audio/vo_g8_hint3.ogg",
-      "vo_g910_idle": "assets/Audio/vo_g910_idle.ogg",
       "vo_g9_correct": "assets/Audio/vo_g9_correct.ogg",
       "vo_g9_hint1": "assets/Audio/vo_g9_hint1.ogg",
       "vo_g9_line": "assets/Audio/vo_g9_line.ogg",
@@ -1045,7 +1044,6 @@
       "vo_g7_prompt": "चित्र देखकर सही शब्द चुनकर वाक्य पूरा कीजिए। शब्द को खाली जगह में डालिए।",
       "vo_g8_correct": "शाबाश! राजू के हाथ में बल्ला है।",
       "vo_g8_hint3": "चित्र में राजू के हाथ में बल्ला है। बल्ला शब्द पर टैप कीजिए।",
-      "vo_g910_idle": "एक साथ जुड़े व्यंजन वाले शब्दों पर टैप कीजिए।",
       "vo_g9_correct": "शाबाश! आपने दोनों शब्द ढूँढ लिए।",
       "vo_g9_hint1": "फिर से पढ़िए। देखिए कौन-से शब्द में एक ही व्यंजन दो बार आया है।",
       "vo_g9_line": "पप्पू ने प्यार से रसगुल्ला खाया।",
@@ -2822,53 +2820,6 @@
       [
         4381,
         5000,
-        "कीजिए"
-      ]
-    ],
-    "vo_g910_idle": [
-      [
-        101,
-        291,
-        "एक"
-      ],
-      [
-        321,
-        666,
-        "साथ"
-      ],
-      [
-        696,
-        1006,
-        "जुड़े"
-      ],
-      [
-        1036,
-        1516,
-        "व्यंजन"
-      ],
-      [
-        1546,
-        1851,
-        "वाले"
-      ],
-      [
-        1881,
-        2321,
-        "शब्दों"
-      ],
-      [
-        2351,
-        2521,
-        "पर"
-      ],
-      [
-        2551,
-        2836,
-        "टैप"
-      ],
-      [
-        2866,
-        3736,
         "कीजिए"
       ]
     ],

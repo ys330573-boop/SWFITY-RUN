@@ -539,8 +539,8 @@ body.s03-bg-meadow, body.s03-bg-plain{ background:#C2EFFF url("assets/Images/bg_
    is lit (.s03-nm-lit) the whole card breathes 1 -> 1.05 -> 1 every .9 s. It uses the `scale` property, so the slide glide
    (transform) is untouched; the card is not coloured ([s03-nm-pulseonly]). */
 @keyframes s03NmCardPulse{ 0%,100%{ scale:1; } 50%{ scale:1.05; } }
-#stage:not(.quest) .nm-car .nm-card.s03-nm-lit{ animation:s03NmCardPulse .9s ease-in-out infinite; }
-@media (prefers-reduced-motion:reduce){ #stage:not(.quest) .nm-car .nm-card.s03-nm-lit{ animation:none; } }
+/* [s03-nm-smooth] user 2026-12-16 «पल्स अटक जाता है - स्लोली अपनी जगह पे फिक्स हो»: the CSS animation snapped back to 1 the moment
+   the class came off; the pulse is now drawn by ref_layer.js ([s03-nm-smooth]), which eases in and settles back slowly */
 
 /* [s03-g6-dragdemo] G6 Hint 3: the real card waits dimmed while its ghost (with the hand) is carried into the bin; no pointer on
    the tray or the bins while it runs */
@@ -558,3 +558,11 @@ body.s03-t2 .stage.tut:not(.quest) .nav-btn:not(.active){ visibility:hidden !imp
    word and the options keep the same text size (100 px). */
 #stage .pc-stage{ grid-template-columns:336px 640px !important; }
 #stage .pc-stage .jb-pic{ width:336px !important; height:336px !important; align-self:stretch !important; padding:18px !important; }
+
+/* ==== [s03-g10-greenonly] user 2026-12-16 «सही हो तो ग्रीन हो जाए»: a found word stays green while its name is said (no read-along orange) ==== */
+#stage:not(.quest):not(.tut) .wh-w.wh-hit .hl-say, #stage .stage:not(.quest):not(.tut) .wh-w.wh-hit .hl-say{ color:#007A23 !important; -webkit-text-fill-color:#007A23 !important; scale:1 !important; }
+.stage:not(.quest):not(.tut) .wh-w.wh-hit:has(.hl-say) > .ink-box{ border-color:#00B132 !important; background:#EFFBF2 !important; box-shadow:0 3px 0 #A8E3B9 !important; }
+
+/* [s03-band-pad] user 2026-12-16 «टेक्स्ट बॉक्स मेरी रेपो (Bindu-aur-Chandrabindu) जैसा, और कुछ नहीं»: the heading band's left inner
+   space 150 -> 131 px as in that repo, so the heading starts 23 px further left. Nothing else changes. */
+:root{ --band-pad-l:131px; }

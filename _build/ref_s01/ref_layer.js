@@ -525,32 +525,88 @@ window.S03_ZONE50 = function(tile){
   return bestA >= area * 0.5 ? best : null;
 };
 
-/* ==== [s03-nm-cardlit] user 2026-12-15 «T1 / T2: not the pulse - the card is HIGHLIGHTED (orange) while its text is lit, and
-   no pulse, or next to none». (Replaces [s03-nm-cardpulse].) While any text inside a teach card carries .nm-hl the card gets
-   .s03-nm-lit - an orange rim and a light orange fill that fade in and out (ref_layer.css [s03-nm-cardlit]); the card's
-   size never changes. ==== */
+/* ==== [s03-nm-cardlit] T1 / T2: the card whose word is being SPOKEN pulses (ref_layer.css [s03-nm-cardpulse2], no colour).
+   [s03-nm-wordonly] user 2026-12-16 «पूरा सेंटेंस चले तब तक नहीं - जब वो वर्ड बोले पता, तब तक हाईलाइट हो, फिर पक्का बोले तो उस
+   टाइम»: a card is lit only while ITS OWN word sounds in ITS OWN clip (the card's intro vo_t1_iN or its line c.audio), on the
+   clip's clock (CARD.word_times - the same timings as the read-along); each light lasts as long as the word, at least 0.9 s from its start (one full pulse). ==== */
 (function(){
   "use strict";
-  /* [s03-nm-pulse-word] user 2026-12-16 «T1 में जब पता आता है, तब भी कार्ड पल्स हो»: the word's own clip (vo_t1_i1 «पता। मुझे
-     अपने घर का पता मालूम है।», i2 पत्ता …) plays before the card's text is lit, so card N also pulses while vo_t1_iN plays */
-  let clipNow = "";
+  const WT = (typeof CARD !== "undefined" && CARD.word_times) || {};
+  const norm = (x)=> String(x || "").replace(/[।॥,.!?\s"'“”‘’]/g, "");
+  let clipId = "";
+  const until = new Map();                     // card element -> time (ms, performance.now) its light ends
   function hook(){
     if(typeof window.play !== "function" || window.play.__s03word) return;
     const op = window.play;
-    const w = function(id){ try{ clipNow = String(id && (id.src || id) || ""); }catch(e){ clipNow = ""; } return op.apply(this, arguments); };
+    const w = function(src){
+      try{ clipId = String(src || "").split("/").pop().split("?")[0].replace(/\.[a-z0-9]+$/i, ""); }catch(e){ clipId = ""; }
+      return op.apply(this, arguments);
+    };
     w.__s03word = true; window.play = w;
+  }
+  function clock(){
+    try{
+      if(typeof currentVoiceSource !== "undefined" && currentVoiceSource && currentVoiceSource.__swcAt != null)
+        return performance.now() - currentVoiceSource.__swcAt;
+      if(typeof currentAudio !== "undefined" && currentAudio && !currentAudio.paused && currentAudio.currentTime > 0)
+        return currentAudio.currentTime * 1000;
+    }catch(e){}
+    return null;
   }
   hook(); setTimeout(hook, 0); setTimeout(hook, 1500);
   setInterval(()=>{
     try{
       hook();
-      const m = (typeof isPlaying !== "undefined" && isPlaying) ? /vo_t1_i(\d+)\./.exec(clipNow) : null;
-      document.querySelectorAll("#stage .nm-card").forEach((c, i) => {
-        const on = !!c.querySelector(".nm-hl") || !!(m && +m[1] === i + 1);
-        if(c.classList.contains("s03-nm-lit") !== on) c.classList.toggle("s03-nm-lit", on);
+      const sl = (typeof CARD !== "undefined" && typeof state !== "undefined") ? CARD.slides[state.idx] : null;
+      const cards = (sl && sl.data && sl.data.cards) || [];
+      const els = document.querySelectorAll("#stage .nm-card");
+      const playing = (typeof isPlaying !== "undefined" && isPlaying);
+      const t = playing ? clock() : null, now = performance.now();
+      els.forEach((el, i) => {
+        const c = cards[i];
+        let speak = false;
+        if(c && t != null && (clipId === c.intro || clipId === c.audio)){
+          const want = norm(c.word);
+          speak = (WT[clipId] || []).some(([s0, e0, w]) => norm(w) === want && t >= s0 - 60 && t <= e0 + 120);
+        }
+        /* a light starts with the word and ends with it; a short word still gets one full pulse (0.9 s from its start) */
+        if(speak && !el.classList.contains("s03-nm-lit")) until.set(el, now + 900);
+        const on = speak || (until.get(el) || 0) > now;
+        if(el.classList.contains("s03-nm-lit") !== on) el.classList.toggle("s03-nm-lit", on);
       });
     }catch(e){}
-  }, 60);
+  }, 50);
+})();
+
+/* ==== [s03-nm-smooth] user 2026-12-16 «पल्स स्मूथ नहीं, एकदम अटक जाता है - स्लोली स्लोली अपनी जगह पे फिक्स हो»: the T1 / T2 card
+   pulse is drawn here, every frame, on the card's own `scale` (its slide glide uses `transform`, so it is untouched).
+   scale = 1 + 5 % x strength x (1 - cos(phase)) / 2: the wave starts AT rest (no jump), strength eases up in ~0.25 s while
+   .s03-nm-lit is on and back down in ~0.5 s after, and the wave keeps rolling while it fades, so the card glides back to
+   its place instead of snapping. One beat = 0.9 s. Reduced motion: no pulse. ==== */
+(function(){
+  "use strict";
+  const AMP = 0.05, BEAT = 900, UP = 250, DOWN = 500;
+  const st = new WeakMap();                // card -> { amp, ph }
+  const calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let last = performance.now();
+  function frame(now){
+    const dt = Math.min(64, now - last); last = now;
+    try{
+      document.querySelectorAll("#stage .nm-car .nm-card").forEach(el => {
+        let s = st.get(el); if(!s){ s = { amp:0, ph:0 }; st.set(el, s); }
+        const lit = !calm && el.classList.contains("s03-nm-lit") && !el.closest(".quest");
+        if(lit && s.amp < 0.001) s.ph = 0;                       // a fresh light starts its wave at rest
+        s.amp = lit ? Math.min(1, s.amp + dt / UP) : Math.max(0, s.amp - dt / DOWN);
+        if(s.amp > 0){ s.ph += dt / BEAT * Math.PI * 2; }
+        const k = s.amp * s.amp * (3 - 2 * s.amp);               // smoothstep: soft start and soft landing
+        const v = s.amp > 0 ? 1 + AMP * k * (1 - Math.cos(s.ph)) / 2 : 1;
+        const txt = v === 1 ? "" : v.toFixed(4);
+        if(el.style.scale !== txt) el.style.scale = txt;
+      });
+    }catch(e){}
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
 })();
 
 /* ==== [s03-vo-lock-all] user 2026-12-15 «जब भी VO चलता है (idle repeat भी), ड्रैग/टैप वाले कार्ड जैसे हैं वैसे ही रहें, बस ड्रैग
@@ -621,8 +677,8 @@ window.S03_ZONE50 = function(tile){
       { from:["शब्द"], to:["कीजिए"], within:2, sel:".jb-word" }],
     /* G9 G10: «वाक्य पढ़िए» / «कहानी पढ़िए» / «फिर से पढ़िए» the sentence (story) box. T3's «इस वाक्य में …» matches nothing. */
     WORD_HUNT: [
-      { from:["वाक्य", "कहानी"], to:["पढ़िए"], within:1, sel:".wh-card", need:".wh-scene" },
-      { from:["फिर"], to:["पढ़िए"], within:2, sel:".wh-card", need:".wh-scene" }]
+      { from:["वाक्य", "कहानी"], to:["पढ़िए"], within:1, sel:".wh-card", need:".wh-scene" }
+      /* [s03-g10-wrongwiggle] user 2026-12-16: a wrong tap only wiggles - no orange card on «फिर से पढ़िए» */]
   };
   let CUE = null;
   function clear(){ document.querySelectorAll("#stage .s03-sc-cue").forEach(e => e.classList.remove("s03-sc-cue")); }
