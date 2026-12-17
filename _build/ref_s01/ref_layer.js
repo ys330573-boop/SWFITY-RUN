@@ -233,16 +233,22 @@
      exactly while its word is spoken. The moments are measured on the recording itself (its loudness envelope: अम्मा 5.58-6.00 s,
      बच्चे 6.50-7.03 s, गुब्बारा 7.42-8.17 s), not the approximate word table. Scheduled on the clip's own clock; a new clip or a
      page change cancels it. ---- */
-  const SUMPULSE = { vo_t3_summary: [[5580, 6000, "अम्मा"], [6500, 7030, "बच्चे"], [7420, 8170, "गुब्बारा"]] };
+  const SUMPULSE = { vo_t3_summary: [[5580, 6000, "अम्मा"], [6500, 7030, "बच्चे"], [7420, 8170, "गुब्बारा"]],
+    /* [s03-g6-boxpulse] user 2026-12-17 «VO के साथ एक-एक box pulsate होगा»: the user's recording «जिन शब्दों में त दो बार है, उन्हें इस
+       डिब्बे में डालिए। जिन शब्दों में ल दो बार है, …» - the त्त box beats from «त दो बार» to «डालिए» (1.34-3.94 s), then the ल्ल box
+       (5.28-7.82 s); timings from the recording (word-aligned). box:true = a .tr-coach found by its label. */
+    vo_g6_prompt: [[1340, 3940, "त्त", true], [5280, 7820, "ल्ल", true]] };
   let SP = null;
-  function spStop(){ if(SP){ SP.dead = true; SP.timers.forEach(clearTimeout); SP = null; } }
+  function spStop(){ if(SP){ SP.dead = true; SP.timers.forEach(t => { if(t && t.a){ try{ t.a.cancel(); }catch(e){} } else clearTimeout(t); }); SP = null; } }
   function spStart(src){
     const id = String(src || "").split("/").pop().split("?")[0].replace(/\.[a-z0-9]+$/i, "");
     const list = SUMPULSE[id]; if(!list) return;                     /* other sounds (sfx, names) leave a running pulse alone */
     spStop();
     if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const chips = [...document.querySelectorAll("#stage .wh-w")];
-    const hits = list.map(([s0, e0, w]) => ({ s: s0, e: e0, c: chips.find(c => { const t = c.querySelector(".wh-txt"); return norm(t ? t.textContent : c.textContent).indexOf(norm(w)) === 0; }) }))   /* the ink painter repeats the word inside its chip */.filter(h => h.c && h.c.animate);
+    const boxes = [...document.querySelectorAll("#stage .tr-coach")];
+    const boxOf = w => boxes.find(b => { const l = b.querySelector(".tr-car, .tr-label, .tr-lbl") || b; return norm(l.textContent).indexOf(norm(w)) >= 0; });
+    const hits = list.map(([s0, e0, w, box]) => box ? ({ s: s0, e: e0, box: true, c: boxOf(w) }) : ({ s: s0, e: e0, c: chips.find(c => { const t = c.querySelector(".wh-txt"); return norm(t ? t.textContent : c.textContent).indexOf(norm(w)) === 0; }) }))   /* the ink painter repeats the word inside its chip */.filter(h => h.c && h.c.animate);
     if(!hits.length) return;
     const me = SP = { dead:false, timers:[] };
     const gen = (typeof _audioGen !== "undefined") ? _audioGen : null;
@@ -262,6 +268,9 @@
         me.timers.push(setTimeout(()=>{
           if(me.dead || !h.c.isConnected) return;
           if(typeof _audioGen !== "undefined" && _audioGen !== gen) return;   /* the clip was replaced: no late pulse */
+          if(h.box){ const n = Math.max(1, Math.round((h.e - h.s) / 850));            /* a soft beat every ~.85 s through the phrase */
+            const a = h.c.animate([{ scale:"1" }, { scale:"1.045", offset:.5 }, { scale:"1" }], { duration: (h.e - h.s) / n, iterations: n, easing:"ease-in-out" });
+            me.timers.push({ a }); return; }
           h.c.animate([{ scale:"1" }, { scale:"1.06", offset:.45 }, { scale:"1" }], { duration: dur, easing:"ease-in-out" });
         }, Math.max(0, h.s - now)));
       });
@@ -809,8 +818,8 @@ window.S03_SC_DEMO = function(stage, answer, done){
    and, WITH the hand on it, travels along an arc into the right bin, settles there and fades with the hand. The real card waits
    dimmed in the tray and is NOT placed - the child still drags it. While it runs (~2.9 s) every press on the stage is swallowed
    and the tray takes no pointer. Played again only after it has ended. ==== */
-window.S03_SORT_DEMO = function(host, card, coach){
-  if(window.S03_SORT_DEMO.busy) return;
+window.S03_SORT_DEMO = function(host, card, coach, onDone){   /* [s03-g6-introdemo] onDone: called once, when it has ended (or could not run) */
+  if(window.S03_SORT_DEMO.busy){ if(onDone) setTimeout(onDone, 0); return; }
   let ended = false, ghost = null, hand = null;
   const block = e => { const t = e.target; if(t && t.closest && t.closest("#stage") && !t.closest(".audio-chip, .tut-audio, .nav-btn")){
     e.stopImmediatePropagation(); if(e.cancelable) e.preventDefault(); } };
@@ -818,11 +827,11 @@ window.S03_SORT_DEMO = function(host, card, coach){
   const finish = ()=>{ if(ended) return; ended = true; window.S03_SORT_DEMO.busy = false;
     EV.forEach(t => document.removeEventListener(t, block, true));
     if(host) host.classList.remove("s03-demo-lock");
-    if(ghost) ghost.remove(); if(hand) hand.remove(); if(card) card.classList.remove("s03-demo-src"); };
+    if(ghost) ghost.remove(); if(hand) hand.remove(); if(card) card.classList.remove("s03-demo-src");
+    if(onDone){ const f = onDone; onDone = null; try{ f(); }catch(e){} } };
   try{
-    if(!host || !card || !coach || !host.isConnected) return;
-    if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const target = coach.querySelector(".tr-body") || coach;
+    if(!host || !card || !coach || !host.isConnected){ finish(); return; }
+    if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches){ finish(); return; }
     window.S03_SORT_DEMO.busy = true;
     EV.forEach(t => document.addEventListener(t, block, {capture:true, passive:false}));
     host.classList.add("s03-demo-lock");
@@ -911,3 +920,40 @@ window.S03_SORT_DEMO = function(host, card, coach){
   hook(); setTimeout(hook, 0); setTimeout(hook, 1500);
   setInterval(()=>{ hook(); if(typeof state !== "undefined") mark(state.idx); }, 60);
 })();
+
+/* ==== [s03-t2-tapagain] user 2026-12-17 «जब बिल्ली और मक्का समझा देगी तब लास्ट में ये VO डालना है हैंड नज के साथ, बच्चा फिर से टैप
+   करके वर्ड सुनेगा». T2's walk pauses after its first pair: «हर एक शब्द पर टैप कीजिए और फिर से सुनिए» plays with the hand on the
+   first card; each tap on a card says its word (the card pulses); the hand moves on to the card not yet heard. When both have
+   been heard the walk continues (डिब्बा, कुत्ता). No tap for 12 s: the line again (this also keeps the engine's 25 s
+   stall-net, which counts silent time, from skipping ahead). Taps while a voice plays are held by [s03-vo-lock-all]. ==== */
+window.S03_T2_TAPAGAIN = function(o){
+  const mine = state.idx, seq = state.mountSeq;
+  const alive = ()=> state.idx === mine && state.mountSeq === seq && !ended;
+  let ended = false, last = Date.now(), busy = false;
+  const left = o.els.slice();
+  const hand = ()=>{ try{ if(left.length && typeof handOnAnswer === "function") handOnAnswer(left[0], o.slide); }catch(e){} };
+  const end = ()=>{ if(ended) return; ended = true; clearInterval(iv);
+    o.els.forEach((el, i) => { el.removeEventListener("click", taps[i]); el.classList.remove("s03-tapagain"); });
+    try{ stopNudge(); }catch(e){} };
+  const taps = o.els.map((el, i) => function(){
+    if(!alive() || busy || (typeof isPlaying !== "undefined" && isPlaying)) return;
+    busy = true; last = Date.now();
+    const k = left.indexOf(el); if(k >= 0) left.splice(k, 1);
+    try{ stopNudge(); }catch(e){}
+    try{ el.animate([{ scale:"1" }, { scale:"1.05", offset:.4 }, { scale:"1" }], { duration:700, easing:"ease-in-out" }); }catch(e){}
+    o.say(o.names[i], ()=>{
+      busy = false; last = Date.now();
+      if(!alive()) return;
+      if(left.length){ hand(); return; }
+      end(); setTimeout(()=>{ if(state.idx === mine && state.mountSeq === seq) o.next(); }, 500);
+    });
+  });
+  o.els.forEach((el, i) => { el.classList.add("s03-tapagain"); el.addEventListener("click", taps[i]); });
+  const iv = setInterval(()=>{
+    if(!alive()){ end(); return; }
+    if(!busy && !(typeof isPlaying !== "undefined" && isPlaying) && Date.now() - last > 12000){
+      last = Date.now(); o.say(o.vo, ()=>{ last = Date.now(); }); hand(); }
+  }, 500);
+  hand();
+  o.say(o.vo, ()=>{ last = Date.now(); if(alive()) hand(); });
+};

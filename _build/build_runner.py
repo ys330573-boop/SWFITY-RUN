@@ -48,6 +48,7 @@ def runner_js(rc):
         "const DV_RE = /([\\u0915-\\u0939\\u0958-\\u095F])\\u094D\\1[\\u093E-\\u094C\\u0902\\u0901]?/;\n"
         "/* the goal board's line: [the highlighted words, the rest] */\n"
         "const DV_BOARD = " + json.dumps(rc.GOAL_BOARD, ensure_ascii=False) + ";\n"
+        "const DV_BOARD2 = " + json.dumps(getattr(rc, "GOAL_BOARD_L2", rc.GOAL_BOARD), ensure_ascii=False) + ";   /* [s03-mg-l2board] level 2 */\n"
         "/* [s03-l2pics] user 2026-12-14: on the SECOND table (level 2) the cards show the words' PICTURES; after a\n"
         "   wrong portal the text comes - on that pair once chosen, and on the same pair when it comes back. */\n"
         "const S03_L2PIC = {};\n"
@@ -109,7 +110,7 @@ def runner_js(rc):
                   '  chip.innerHTML = "<em>"+(isU?"उ":"ऊ")+"</em><span>"+(isU?U:UU)+"</span>";',
               '  chip.className = "matra dv " + (isU?"u":"uu");\n'
               '  /* [s03] a wooden board with the goal line, not the round medallion */\n'
-              '  chip.innerHTML = "<i class=\\"dv-leaf\\">🌿</i><em><b>" + DV_BOARD[0] + "</b>" + DV_BOARD[1] + "</em><i class=\\"dv-flower\\">🌼</i>";',
+              '  chip.innerHTML = "<i class=\\"dv-leaf\\">🌿</i><em><b>" + (isU ? DV_BOARD : DV_BOARD2)[0] + "</b>" + (isU ? DV_BOARD : DV_BOARD2)[1] + "</em><i class=\\"dv-flower\\">🌼</i>";',
               what="medallion")
     # 6b · the board comes down only while the goal line is spoken, then goes back up
     js = _sub(js, '''function chipIn(target){

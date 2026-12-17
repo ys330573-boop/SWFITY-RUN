@@ -1242,6 +1242,7 @@ function update(dt){
     c.z -= v; c.spin += dt*5;
     if(!c.got && c.z<=0.02 && c.lane===G.lane){
       c.got=true; G.score+=25; sfxCoin(); hud();
+      G.glowAt = G.t;   /* [s03-swifty-glow] user 2026-12-17: Swifty glows when she picks up a diamond */
       burst(laneX(c.lane,1), groundY()-110*S, "#ffcb45", 14);
     }
   }
@@ -1387,7 +1388,8 @@ function drawCoin(c){
   /* [r112] Yasir: "make the coins a little bigger so they are noticeable" - 15 -> 25, higher, a
      brighter glow, and the painted coin turns on its axis */
   /* [r117] Yasir: "make the coins a little bigger" - 25 -> 33 */
-  const r = 33*S*p, bob = Math.sin(G.t*4+c.spin)*6*S*p;
+  /* [s03-diamond-big] user 2026-12-17 «diamond increase the size and more glow» - 33 -> 44 for the diamond sheet */
+  const r = (window.MR_coinFrame && MR_coinFrame() ? 44 : 33)*S*p, bob = Math.sin(G.t*4+c.spin)*6*S*p;
   const cy = y - 90*S*p + bob;
   ctx.save();
   /* silver on the pale road: a dark drop shadow, not a glow, so the coin reads */
@@ -1399,12 +1401,14 @@ function drawCoin(c){
   if(_cf){
     /* [s03-diamond-glow] user 2026-12-16: a soft, light glow round the diamond (not much): a pale-cyan halo that breathes
        gently behind it, then the diamond with a faint light rim instead of the dark drop shadow */
-    const gr = r * (1.55 + 0.08 * Math.sin(G.t * 3 + c.spin));
+    /* [s03-diamond-big] user 2026-12-17: more glow - a wider, brighter halo (1.55 -> 2.1 r, about 1.6x as strong) and a
+       stronger light rim (blur 14 -> 26) */
+    const gr = r * (2.1 + 0.12 * Math.sin(G.t * 3 + c.spin));
     const hal = ctx.createRadialGradient(x, cy, r * 0.2, x, cy, gr);
-    hal.addColorStop(0, "rgba(190,240,255,.55)"); hal.addColorStop(.45, "rgba(120,215,255,.28)"); hal.addColorStop(1, "rgba(120,215,255,0)");
+    hal.addColorStop(0, "rgba(210,248,255,.85)"); hal.addColorStop(.4, "rgba(120,220,255,.45)"); hal.addColorStop(1, "rgba(120,215,255,0)");
     ctx.shadowColor = "rgba(0,0,0,0)"; ctx.fillStyle = hal;
     ctx.beginPath(); ctx.arc(x, cy, gr, 0, 7); ctx.fill();
-    ctx.shadowColor = "rgba(150,230,255,.85)"; ctx.shadowBlur = 14 * S * p; ctx.shadowOffsetY = 0;
+    ctx.shadowColor = "rgba(160,235,255,1)"; ctx.shadowBlur = 26 * S * p; ctx.shadowOffsetY = 0;
     ctx.drawImage(_cf.img, _cf.r[0],_cf.r[1],_cf.r[2],_cf.r[3], x-r*wob, cy-r, r*2*wob, r*2);
     ctx.restore(); return;
   }
@@ -2565,6 +2569,20 @@ function drawTigerImage(){
     ctx.save();
     ctx.fillStyle = "rgba(0,0,0," + (0.34 * shw).toFixed(3) + ")";
     ctx.beginPath(); ctx.ellipse(x, y + 4 * S, Math.max(w, 70 * S) * 0.40 * shw, 13 * S * shw, 0, 0, 7); ctx.fill();
+    /* [s03-swifty-glow] user 2026-12-17 «when Swifty collects the diamond, Swifty glow»: for 0.8 s after a pickup a cyan
+       light swells behind her and rims her outline, then fades out smoothly (strength eases in fast, out slowly) */
+    var ga = (G.glowAt != null && G.mode === "play" && G.t >= G.glowAt) ? (G.t - G.glowAt) : 99;
+    var gk = ga < 0.12 ? ga / 0.12 : Math.max(0, 1 - (ga - 0.12) / 0.68);
+    gk = gk * gk * (3 - 2 * gk);
+    if(gk > 0.001){
+      var gcx = x, gcy = y - h * 0.5 - bob - lift, grr = Math.max(w, h) * 0.75;
+      var gg = ctx.createRadialGradient(gcx, gcy, grr * 0.15, gcx, gcy, grr);
+      gg.addColorStop(0, "rgba(200,246,255," + (0.70 * gk).toFixed(3) + ")");
+      gg.addColorStop(0.5, "rgba(110,215,255," + (0.35 * gk).toFixed(3) + ")");
+      gg.addColorStop(1, "rgba(110,215,255,0)");
+      ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(gcx, gcy, grr, 0, 7); ctx.fill();
+      ctx.shadowColor = "rgba(150,235,255," + (0.95 * gk).toFixed(3) + ")"; ctx.shadowBlur = 30 * S * gk;
+    }
     ctx.drawImage(im, r[0], r[1], r[2], r[3], x - w / 2, y - h - bob - lift, w, h);
     ctx.restore();
     return true;
@@ -3048,6 +3066,8 @@ window.MR_DEBUG.render = function(){ render(); };
    compares different pictures: the trees, the gates and the hedge are all somewhere else by
    the next sample, and the per-layer differences come out noisy enough to go negative. */
 window.MR_DEBUG.freeze = function(on){ G.frozen = !!on; };
+/* [s03-swifty-glow] test hook: light Swifty as if she had just picked up a diamond */
+window.MR_DEBUG.glowNow = function(){ G.glowAt = G.t; };
 
 if(document.fonts && document.fonts.load){
   Promise.all([

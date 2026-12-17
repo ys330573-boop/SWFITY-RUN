@@ -352,6 +352,38 @@ patch("""          k.classList.add("is-nudge");
             window.S03_SORT_DEMO(host, k, train.coaches[t.nudge].el); }      /* [s03-g6-dragdemo] */
           else train.nudge(t.nudge, slide);""")
 
+# ------------------------------------------------------------------ [s03-g6-introdemo] user 2026-12-17
+# «1st card with hand nudge ghost animation se box me dalte hue dikhna hai» - once the cards are in, the FIRST card is shown
+# going into its box (S03_SORT_DEMO: ghost + hand, every press held), then the tray unlocks and the hints arm.
+patch("""          if(i >= tiles.length){ state.revealing = false; hints.arm(); return; }
+          const t = tiles[i++]; t.classList.remove("tr-seq-hidden");""",
+      """          if(i >= tiles.length){
+            const _go = ()=>{ if(!state.revealing) return; state.revealing = false; hints.arm(); };
+            const _c0 = tiles[0], _bi = _c0 ? binIdx(_c0.dataset.bin) : -1;
+            if(slide.id === "G6" && window.S03_SORT_DEMO && train.coaches[_bi]){            /* [s03-g6-introdemo] */
+              setTimeout(()=> window.S03_SORT_DEMO(host, _c0, train.coaches[_bi].el, _go), 350); return; }
+            _go(); return; }
+          const t = tiles[i++]; t.classList.remove("tr-seq-hidden");""")
+patch("""        hints.arm(); }, 16000);""", """        hints.arm(); }, slide.id === "G6" ? 26000 : 16000);   /* [s03-g6-introdemo] the longer intro (8 s voice + cards + demo) */""")
+
+# ------------------------------------------------------------------ [s03-t2-tapagain] user 2026-12-17
+# «जब बिल्ली और मक्का समझा देगी तब लास्ट में ये VO डालना है हैंड नज के साथ, बच्चा फिर से टैप करके वर्ड सुनेगा» - after T2's first
+# pair the walk waits: the line plays with the hand on a card, the child taps each card and hears its word, then the walk goes on
+# (S03_T2_TAPAGAIN in ref_layer.js).
+patch("""              if(p >= lastPair){ later(200, done); return; }
+              cards[a].classList.add("nm-c-gone"); cards[b].classList.add("nm-c-gone"); // both leave left""",
+      """              const _on = ()=>{ if(p >= lastPair){ later(200, done); return; }
+                cards[a].classList.add("nm-c-gone"); cards[b].classList.add("nm-c-gone"); later(MOVE, ()=> pair(p + 1)); };
+              /* [s03-t2-tapagain] after EACH pair (बिल्ली-मक्का, डिब्बा-कुत्ता): the line + hand, the child taps both to hear them */
+              if(A(slide, "tapagain") && window.S03_T2_TAPAGAIN && d.cards[a].name_audio && d.cards[b].name_audio){
+                window.S03_T2_TAPAGAIN({ slide: slide, say: say, vo: clip(A(slide, "tapagain")), els: [cards[a], cards[b]],
+                  names: [clip(d.cards[a].name_audio), clip(d.cards[b].name_audio)],
+                  next: ()=>{ if(state.idx === mine) _on(); } });
+                return;
+              }
+              if(p >= lastPair){ later(200, done); return; }
+              cards[a].classList.add("nm-c-gone"); cards[b].classList.add("nm-c-gone"); // both leave left""")
+
 # ------------------------------------------------------------------ G6 sort: highlight ONLY the double consonant (user 2026-12-14)
 # «जब वो बोले कि ... आधा ल ... तो वो हाइलाइट हो, पल्सेट ना हो» - on a right drop (its line names आधा ल / पूरा ल) and on
 # Hint 2, the card's ल्ल / त्त turns orange, the rest of the word stays navy; no w-glow, no pulse.

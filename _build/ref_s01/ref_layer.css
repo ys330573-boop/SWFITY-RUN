@@ -551,7 +551,8 @@ body.s03-bg-meadow, body.s03-bg-plain{ background:#C2EFFF url("assets/Images/bg_
 
 /* [s03-t2-navhide] user 2026-12-16: T2 - no grey Next while the screen is still teaching; it comes up once, in colour, when
    the last line has ended (ref_layer.js sets body.s03-t2) */
-body.s03-t2 .stage.tut:not(.quest) .nav-btn:not(.active){ visibility:hidden !important; opacity:0 !important; }
+/* [s03-t2-navlike-t1] user 2026-12-17 «T2 का नेक्स्ट बटन T1 जैसा: पहले डिसेबल (grey), सब पूरा होने पर एबल» - the rule that hid
+   T2's grey button (body.s03-t2 ... .nav-btn:not(.active) visibility:hidden) is removed; T2 now shows it grey like T1. */
 
 /* [s03-g45-picfit] user 2026-12-16: G4 / G5 - the picture smaller, exactly as tall as the question card + the options together
    (164 + 32 + 140 = 336 px), its top level with the question card's top and its bottom with the options' bottom. The question
@@ -566,3 +567,25 @@ body.s03-t2 .stage.tut:not(.quest) .nav-btn:not(.active){ visibility:hidden !imp
 /* [s03-band-pad] user 2026-12-16 «टेक्स्ट बॉक्स मेरी रेपो (Bindu-aur-Chandrabindu) जैसा, और कुछ नहीं»: the heading band's left inner
    space 150 -> 131 px as in that repo, so the heading starts 23 px further left. Nothing else changes. */
 :root{ --band-pad-l:131px; }
+
+/* ==== [s03-drag-top] user 2026-12-17 «card always upper layer»: the slide host is a stacking context (its slide-in transform) under
+   the prompt band (z 1), so a card dragged up went BEHIND the header. While any card is held, the whole host rises above it. ==== */
+#stage .slide-host:has(.dragging){ position:relative; z-index:30; }
+
+/* [s03-t2-tapagain] T2's first pair waits for taps: the cards take the pointer */
+#stage .nm-card.s03-tapagain{ cursor:pointer; pointer-events:auto; }
+#stage .nm-card.nm-seq-hidden, #stage .nm-card.nm-c-gone{ pointer-events:none; }   /* the cards not yet in (or gone) never catch a tap */
+
+/* [s03-t3-vcenter] user 2026-12-17 «T3: पैनल के अंदर टेक्स्ट और लाइन थोड़ा नीचे, सेंटर में»: the sentence row (with its arrows and
+   letter pills) sits in the vertical middle of the panel, equal space above and below.
+   Top-anchored (not justify:center): the arrows are added DURING the demo, and a centred row would jump up as they came in.
+   The top padding puts the finished row (words + arrows + pills, 188 px) in the middle of the 300 px panel. */
+#stage .stage.tut .wh-card, #stage.tut .wh-card, .stage.tut:not(.quest) .wh-card{ padding-top:49px !important; padding-bottom:20px !important; }
+
+/* [s03-g3-landscape] user 2026-12-17 «G3: बिल्ली वाला कार्ड लैंडस्केप, अंदर का रंग लाइट पर्पल, बिल्ली और कार्ड थोड़ा बड़े; ऑप्शन जितने हैं उतने ही» */
+#stage .stage:not(.quest) .tt-simg, .stage:not(.quest) .tt-stim .tt-simg{ width:400px !important; height:250px !important; padding:12px 20px !important;
+  background:#F1EAFD !important; border-color:#DCCDF7 !important; }
+
+/* [s03-g10-line2] user 2026-12-17 «G10: दूसरी लाइन थोड़ा नीचे» - more room between the two story lines, so the first line's letter
+   pills (न्न, ल्ल) no longer crowd the second line's boxes */
+.stage:not(.quest):not(.tut) .wh-card{ row-gap:54px !important; }

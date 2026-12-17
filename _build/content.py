@@ -44,7 +44,7 @@ for w, i in [("पता", "pata"), ("पत्ता", "patta"), ("पका", 
              ("रस्सी", "rassi"), ("गुड्डा", "gudda"), ("बल्ला", "balla"), ("पप्पू", "pappu"),
              ("रसगुल्ला", "rasgulla"), ("मुन्ना", "munna"), ("गत्ते", "gatte"), ("डिब्बे", "dibbe"),
              ("डिब्बा", "dibba"), ("कुत्ता", "kutta"), ("सिक्का", "sikka"), ("डंडा", "danda"),
-             ("छत्ता", "chhatta")]:
+             ("छत्ता", "chhatta"), ("पंखा", "pankha")]:
     N[w] = name(w, "vo_name_" + i)
 
 # ------------------------------------------------------------------ top level
@@ -98,17 +98,19 @@ S.append({"id": "T1", "phase": "tutorial", "eis": "iconic", "type": "NAAM_MEET",
 
 # ------------------------------------------------------------------ T2 · द्वित्व व्यंजन (deck slide 6): two voiced cards
 S.append({"id": "T2", "phase": "tutorial", "eis": "iconic", "type": "NAAM_MEET", "prompt_hi": "द्वित्व व्यंजन",
-          "audio": {"prompt": vo("vo_t2_prompt", "आइए, देखें कि किसी शब्द में एक ही व्यंजन दो बार कैसे आता है।")},
+          "audio": {"prompt": vo("vo_t2_prompt", "आइए, देखें कि किसी शब्द में एक ही व्यंजन दो बार कैसे आता है।"),
+                    # [s03-t2-tapagain] user recordings 2026-12-17 (batch 42: c2-c4 and the four word clips): after बिल्ली and मक्का, with the hand; the child taps each card to hear it again
+                    "tapagain": vo("vo_t2_tapagain", "हर एक शब्द पर टैप कीजिए और फिर से सुनिए।")},
           "data": {"cards": [
-              {"cat": "ल्ल", "hide_cat": True, "word": "बिल्ली", "img": "obj_billi", "emoji": "🐈", "hl": "ल्ल",   # [s03-no-eq] user 2026-12-13: no «ल् + ल = ल्ल» chip
-               "audio": vo("vo_t2_c1", "बिल्ली शब्द में एक बार आधा ल और एक बार पूरा ल आता है। फिर से सुनिए, बिल्ली।")},
-              {"cat": "क्क", "hide_cat": True, "word": "मक्का", "img": "obj_makka", "emoji": "🌽", "hl": "क्क",
-               "audio": vo("vo_t2_c2", "मक्का शब्द में एक बार आधा क और एक बार पूरा क आता है। फिर से सुनिए, मक्का।")},
+              {"cat": "ल्ल", "hide_cat": True, "word": "बिल्ली", "name_audio": vo("vo_t2_w_billi", "बिल्ली"), "img": "obj_billi", "emoji": "🐈", "hl": "ल्ल",   # [s03-no-eq] user 2026-12-13: no «ल् + ल = ल्ल» chip
+               "audio": vo("vo_t2_c1", "बिल्ली शब्द में एक बार आधा ल और एक बार पूरा ल आता है।")},   # [s03-t2-c1trim] user 2026-12-17: «फिर से सुनिए, बिल्ली» cut off the recording
+              {"cat": "क्क", "hide_cat": True, "word": "मक्का", "name_audio": vo("vo_t2_w_makka", "मक्का"), "img": "obj_makka", "emoji": "🌽", "hl": "क्क",
+               "audio": vo("vo_t2_c2", "मक्का शब्द में एक बार आधा क और एक बार पूरा क आता है।")},
               # [s03-t2-4] user 2026-12-14: after the corn, two more cards - डिब्बा and कुत्ता (4 in all; आगे only after the last)
-              {"cat": "ब्ब", "hide_cat": True, "word": "डिब्बा", "img": "obj_dibba_t2", "emoji": "📦", "hl": "ब्ब",
-               "audio": vo("vo_t2_c3", "डिब्बा शब्द में एक बार आधा ब और एक बार पूरा ब आता है। फिर से सुनिए, डिब्बा।")},
-              {"cat": "त्त", "hide_cat": True, "word": "कुत्ता", "img": "obj_kutta_t2", "emoji": "🐕", "hl": "त्त",
-               "audio": vo("vo_t2_c4", "कुत्ता शब्द में एक बार आधा त और एक बार पूरा त आता है। फिर से सुनिए, कुत्ता।")}],
+              {"cat": "ब्ब", "hide_cat": True, "word": "डिब्बा", "name_audio": vo("vo_t2_w_dibba", "डिब्बा"), "img": "obj_dibba_t2", "emoji": "📦", "hl": "ब्ब",
+               "audio": vo("vo_t2_c3", "डिब्बा शब्द में एक बार आधा ब और एक बार पूरा ब आता है।")},
+              {"cat": "त्त", "hide_cat": True, "word": "कुत्ता", "name_audio": vo("vo_t2_w_kutta", "कुत्ता"), "img": "obj_kutta_t2", "emoji": "🐕", "hl": "त्त",
+               "audio": vo("vo_t2_c4", "कुत्ता शब्द में एक बार आधा त और एक बार पूरा त आता है।")}],
               }})   # the deck's T2 VO has no rule line
 
 # ------------------------------------------------------------------ T3 · word hunt demo (deck slide 7)
@@ -145,11 +147,11 @@ def tap_words(id_, words, target, letter):
 # [s03-g12-pics] user 2026-12-14: a picture above each word on G1 / G2. ट्रक: the user's truck picture
 # ("Colorful Cartoon Dump Truck.png", cleaned and trimmed) - obj_truck; the earlier train art is kept as obj_train
 TAP_PICS = {"कमल": {"img": "obj_kamal", "emoji": "🪷"}, "चप्पल": {"img": "obj_chappal", "emoji": "🩴"},
-            "ब्रश": {"img": "obj_brush", "emoji": "🪥"}, "ट्रक": {"img": "obj_truck", "emoji": "🚚"},
+            "ब्रश": {"img": "obj_brush", "emoji": "🪥"}, "पंखा": {"img": "obj_pankha", "emoji": "🪭"}, "ट्रक": {"img": "obj_truck", "emoji": "🚚"},
             "पतंग": {"img": "obj_patang", "emoji": "🪁"}, "गुब्बारा": {"img": "obj_gubbara", "emoji": "🎈"}}
 
 
-S.append(tap_words("G1", ["कमल", "चप्पल", "ब्रश"], "चप्पल", "प"))
+S.append(tap_words("G1", ["कमल", "चप्पल", "पंखा"], "चप्पल", "प"))   # [s03-g1-pankha] user 2026-12-17: पंखा (their picture + recording) for ब्रश
 S.append(tap_words("G2", ["ट्रक", "पतंग", "गुब्बारा"], "गुब्बारा", "ब"))
 S[-1]["audio"]["prompt"] = "vo_g1_prompt"; S[-1]["audio"]["hint1"] = "vo_g1_hint1"   # the same two lines
 
@@ -193,7 +195,7 @@ SORT = [("छत्ता", "tta", "obj_chhatta", "🐝", "त"), ("उल्ल
 # [s03-g6-two] user 2026-12-14: the ट्ट box and its words (भुट्टा, लट्टू) are removed - two boxes, four words
 ROM = {"छत्ता": "chhatta", "बत्तख": "battakh", "उल्लू": "ullu", "भुट्टा": "bhutta", "बत्ती": "batti", "लट्टू": "lattu", "पिल्ला": "pilla"}
 S.append({"id": "G6", "phase": "guided", "eis": "enactive", "type": "TRAIN_SORT", "prompt_hi": "हर शब्द को सही डिब्बे में डालिए।",   # [s03-g6-text] user 2026-12-15 (was «सीपी»)
-          "audio": {"prompt": vo("vo_g6_prompt", "हर शब्द को उसकी सीपी में डालिए: त्त या ल्ल।"),
+          "audio": {"prompt": vo("vo_g6_prompt", "जिन शब्दों में त दो बार है, उन्हें इस डिब्बे में डालिए। जिन शब्दों में ल दो बार है, उन्हें इस डिब्बे में डालिए।"),   # [s03-g6-vo2] user recording 2026-12-17
                     "hint1": vo("vo_g6_hint1", "फिर से पढ़िए। हर शब्द को सही सीपी में डालिए।"),
                     "hint2": vo("vo_g6_hint2", "ध्यान से देखिए, कौन-सा व्यंजन दो बार आया है?")},
           "data": {"kind": "word", "shuffle": False, "hint3_hand": True,
@@ -231,11 +233,13 @@ def sent(id_, pre, post, answer, scene, scene_emoji, opts, hint3, hint2_words, h
 # G7: «Hint 2: मिट्टी, शक्कर, रस्सी» — the three words, nothing after
 S.append(sent("G7", "मैंने दूध में ", " डाली।", "शक्कर", "scn_doodh_shakkar_v2", "🥛",   # [s03-g7] user 2026-12-15: new picture, पत्ता for मिट्टी
               [("पत्ता", "obj_patta", "🍃", "patta"), ("शक्कर", "obj_shakkar", "🍬", "shakkar"), ("रस्सी", "obj_rassi", "🪢", "rassi")],
-              "चित्र में दूध में शक्कर डाली जा रही है। शक्कर शब्द पर टैप कीजिए।", True))
+              "चित्र में दूध में शक्कर डाली जा रही है। शक्कर शब्द पर टैप कीजिए।", True,
+              "सोचिए, इनमें से किसे दूध में मिलाया जा सकता है।"))   # [s03-g7-hint2vo] user recording 2026-12-17: after the three words
 # G8: «Hint 2: the sentence with each option previewed, then: गुड्डा · लड्डू · बल्ला»
 S.append(sent("G8", "राजू के हाथ में ", " है।", "बल्ला", "scn_raju_balla", "🏏",
               [("बल्ला", "obj_balla", "🏏", "balla"), ("डिब्बा", "obj_dibba_t2", "📦", "dibba"), ("डंडा", "obj_danda", "🥢", "danda")],   # [s03-g8-opts] user 2026-12-15
-              "चित्र में राजू के हाथ में बल्ला है। बल्ला शब्द पर टैप कीजिए।", True))   # [s03-g78-hint2-words] like G7
+              "चित्र में राजू के हाथ में बल्ला है। बल्ला शब्द पर टैप कीजिए।", True,
+              "देखिए, राजू के हाथ में क्या है।"))   # [s03-g8-hint2vo] user recording 2026-12-17: after the three words   # [s03-g78-hint2-words] like G7
 S[-1]["audio"].update({"prompt": "vo_g7_prompt", "hint1": "vo_g7_hint1"})
 # [s03-g78-demo] the hand-tap demo (data.demo "auto" / "on_wrong") is OFF: user 2026-12-15 «remove the hand nudge animation
 # hint, no need». The code stays in ref_layer.js / build.py and does nothing without the flag.
