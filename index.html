@@ -4772,6 +4772,12 @@ body.s03-bg-meadow, body.s03-bg-plain{ background:#C2EFFF url("assets/Images/bg_
    pills (न्न, ल्ल) no longer crowd the second line's boxes */
 .stage:not(.quest):not(.tut) .wh-card{ row-gap:54px !important; }
 
+/* [s03-title-replay-grey] user 2026-12-22 «Speaker दबाने पर Play grey» (like Visheshan-grade-3): while the title speaker
+   replays the greeting, the Play button stays in place but greyed out - no pulse, no taps - and comes back in colour
+   (with its pop + pulse) when the line ends. Only once it has been shown (lt-play-shown), so the first VO still hides it. */
+#startGate .sg-btn--play.lt-play-shown.sg-waiting{ opacity:.45 !important; filter:grayscale(.85) !important;
+  animation:none !important; pointer-events:none !important; transition:opacity .2s, filter .2s; }
+
 </style>
 </head>
 <body class="is-start">
