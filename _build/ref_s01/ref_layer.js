@@ -602,6 +602,7 @@ window.S03_ZONE50 = function(tile){
     const dt = Math.min(64, now - last); last = now;
     try{
       document.querySelectorAll("#stage .nm-car .nm-card").forEach(el => {
+        if(el.classList.contains("s03-ip")) return;              /* [s03-idle-pulse] owns this card's scale while it pulses */
         let s = st.get(el); if(!s){ s = { amp:0, ph:0 }; st.set(el, s); }
         const lit = !calm && el.classList.contains("s03-nm-lit") && !el.closest(".quest");
         if(lit && s.amp < 0.001) s.ph = 0;                       // a fresh light starts its wave at rest
@@ -957,3 +958,186 @@ window.S03_T2_TAPAGAIN = function(o){
   hand();
   o.say(o.vo, ()=>{ last = Date.now(); if(alive()) hand(); });
 };
+
+/* ==== [s03-halffull] user 2026-12-22 «T1 और T2 में जब वो बोले कि आधा क, तो वहाँ आधा क हाईलाइट हो, फिर बोले क तो पूरा»: while a
+   card's own line plays, its word's conjunct lights in two steps (ref_layer.css [s03-halffull]). The times are the clips'
+   own (ms from the clip's start, faster_whisper word starts on the recordings, 2026-12-22):
+     half  from «आधा …»                 the half letter (ल् of ल्ल)
+     full  from «पूरा …»                the full letter (ल); T1's takes never say «पूरा» («…आधा त और जुड़ जाता है, तो शब्द बनता
+                                        है, पत्ता») so there the half stays until the word itself is said and the whole
+                                        conjunct lights as before (whole)
+   When the clip ends (or is cut off) the word goes back to how it was. ==== */
+(function(){
+  "use strict";
+  const STEPS = {
+    vo_t1_c2: { half:1760, whole:4680 },  vo_t1_c4: { half:1920, whole:5020 },
+    vo_t2_c1: { half:2380, full:3840 },   vo_t2_c2: { half:2280, full:4120 },
+    vo_t2_c3: { half:2280, full:3920 },   vo_t2_c4: { half:2060, full:3900 }
+  };
+  let clipId = "";
+  function hook(){
+    if(typeof window.play !== "function" || window.play.__s03hf) return;
+    const op = window.play;
+    const w = function(src){
+      try{ clipId = String(src || "").split("/").pop().split("?")[0].replace(/\.[a-z0-9]+$/i, ""); }catch(e){ clipId = ""; }
+      return op.apply(this, arguments);
+    };
+    w.__s03hf = true; window.play = w;
+  }
+  function clock(){
+    try{
+      if(typeof currentVoiceSource !== "undefined" && currentVoiceSource && currentVoiceSource.__swcAt != null)
+        return performance.now() - currentVoiceSource.__swcAt;
+      if(typeof currentAudio !== "undefined" && currentAudio && !currentAudio.paused && currentAudio.currentTime > 0)
+        return currentAudio.currentTime * 1000;
+    }catch(e){}
+    return null;
+  }
+  function set(w, cls){
+    const h = cls === "s03-half", f = cls === "s03-full";
+    if(w.classList.contains("s03-half") !== h) w.classList.toggle("s03-half", h);
+    if(w.classList.contains("s03-full") !== f) w.classList.toggle("s03-full", f);
+  }
+  hook(); setTimeout(hook, 0); setTimeout(hook, 1500);
+  setInterval(()=>{
+    try{
+      hook();
+      const sl = (typeof CARD !== "undefined" && typeof state !== "undefined") ? CARD.slides[state.idx] : null;
+      const cards = (sl && sl.type === "NAAM_MEET" && sl.data && sl.data.cards) || [];
+      const playing = (typeof isPlaying !== "undefined" && isPlaying);
+      const t = playing ? clock() : null;
+      document.querySelectorAll("#stage .nm-card").forEach((el, i) => {
+        const w = el.querySelector(".nm-word.nm-cf"); if(!w) return;
+        const c = cards[i], s = STEPS[clipId];
+        let cls = "";
+        if(c && s && t != null && c.audio === clipId){
+          if(s.full != null && t >= s.full) cls = "s03-full";
+          else if(t >= s.half && (s.whole == null || t < s.whole)) cls = "s03-half";
+        }
+        set(w, cls);
+      });
+    }catch(e){}
+  }, 40);
+})();
+
+
+/* ==== [s03-idle-pulse] user 2026-12-22 «जब भी इनएक्टिविटी हो - यूज़र 5-6 सेकंड में कुछ न करे - तो जितने भी क्लिक होने वाले ऑप्शन हैं
+   (सही हों या गलत) वो सब एक साथ हल्के से पल्स होते रहें, कोई ओवरलैप न करे; पूरे गेम में». After 6 s with no press, no key and no
+   voice, every option the child can tap or drag right now (its pointer is live: cursor pointer / grab, pointer-events on) beats
+   gently, ALL ON ONE WAVE (one shared phase, so they rise and fall together). 4 % at most, so neighbours never touch.
+   It eases in, keeps beating until the child acts, and eases back to rest the moment a press, a key or a voice comes
+   (no snap). Never while a voice plays, a hint / reveal / demo runs, or the input is locked. Not the replay chip, Next,
+   or Swifty - only the answer options. Reduced motion: nothing. ==== */
+(function(){
+  "use strict";
+  const IDLE = 6000, AMP = 0.04, BEAT = 1300, UP = 450, DOWN = 300;
+  const SEL = "#stage .tr-coach.is-tappable, #stage .jb-tile, #stage .tr-card.ts-card, #stage .sc-opt, #stage .wh-w, #stage .nm-card.s03-tapagain, #stage .tt-opt, #stage .pc-tile";
+  const calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let lastAct = performance.now(), amp = 0, ph = 0, last = performance.now(), list = [], listAt = 0;
+  const on = new Set();
+  const act = ()=>{ lastAct = performance.now(); };
+  ["pointerdown", "keydown", "touchstart", "wheel"].forEach(ev => document.addEventListener(ev, act, true));
+  function busy(){
+    try{
+      if(typeof isPlaying !== "undefined" && isPlaying) return true;
+      const b = document.body;
+      if(b.classList.contains("hi03-vo") || b.classList.contains("vo-lock")) return true;
+      if(typeof state !== "undefined" && state && (state.revealing || state.demoRunning || state.locked)) return true;
+      if(document.querySelector("#stage .hint-locked, #stage .dragging, #stage.quest")) return true;
+      const g = document.getElementById("startGate");
+      if(g && g.getClientRects().length && getComputedStyle(g).visibility !== "hidden") return true;   // the title screen is up
+    }catch(e){}
+    return false;
+  }
+  function live(el){
+    if(!el.isConnected || !el.offsetParent) return false;
+    const cs = getComputedStyle(el);
+    if(cs.pointerEvents === "none" || cs.visibility === "hidden" || +cs.opacity < 0.2) return false;
+    return cs.cursor === "pointer" || cs.cursor === "grab";
+  }
+  function release(el){ el.classList.remove("s03-ip"); el.style.scale = ""; }
+  function frame(now){
+    const dt = Math.min(64, now - last); last = now;
+    try{
+      if(busy()) lastAct = now;                                   // a voice / hint / lock: the 6 s start again after it
+      if(now - listAt > 250){ listAt = now; list = calm ? [] : [...document.querySelectorAll(SEL)].filter(live); }
+      const want = !calm && list.length > 0 && (now - lastAct) >= IDLE;
+      if(want && amp < 0.001) ph = 0;                              // a fresh pulse starts its wave at rest
+      amp = want ? Math.min(1, amp + dt / UP) : Math.max(0, amp - dt / DOWN);
+      if(amp > 0) ph += dt / BEAT * Math.PI * 2;
+      const k = amp * amp * (3 - 2 * amp);
+      const v = 1 + AMP * k * (1 - Math.cos(ph)) / 2;
+      const txt = amp > 0 ? v.toFixed(4) : "";
+      const keep = new Set(amp > 0 ? list : []);
+      on.forEach(el => { if(!keep.has(el)){ release(el); on.delete(el); } });
+      keep.forEach(el => {
+        if(!on.has(el)){ on.add(el); el.classList.add("s03-ip"); }
+        if(el.style.scale !== txt) el.style.scale = txt;
+      });
+    }catch(e){}
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  window.S03_IDLEPULSE = { now: ()=>{ lastAct = performance.now() - IDLE; }, state: ()=>({ amp, n: on.size, idle: performance.now() - lastAct }) };
+})();
+
+/* ==== [s03-hand-when-live] user 2026-12-22 «हैंड नज तब आए जब कोई भी आइटम क्लिकेबल हो - VO खत्म होते ही, जब वो क्लिकेबल हो रहा है तभी
+   हैंड नज वहां पे आए; पूरे गेम में». Every engine hand (#nudgeHand: hint 3, T2's tap-again, the Next nudge, the travel hand) is
+   placed as before but stays INVISIBLE until the thing it points at can really be pressed: no voice playing, no demo running,
+   no hint lock, its pointer live. Then it fades in where it was put. If a voice starts again it hides, and comes back when
+   that voice ends. आगे counts as pressable whenever it is active and live (its idle line keeps it pressable while it speaks).
+   The G6 drag demo (ghost card + hand) also waits for the voice to end before it starts. ==== */
+(function(){
+  "use strict";
+  let tgt = null;
+  function wrap(name, pick){
+    const f = window[name]; if(typeof f !== "function" || f.__s03hw) return;
+    const w = function(){ try{ tgt = pick(arguments); }catch(e){} const r = f.apply(this, arguments); check(); return r; };   /* hidden in the same frame */
+    w.__s03hw = true; window[name] = w;
+  }
+  function hook(){
+    wrap("pointNudgeAt", a => a[0]);
+    wrap("travelNudge", a => a[0]);
+    wrap("nudgeNavBtn", () => document.getElementById("navBtn"));
+    const sd = window.S03_SORT_DEMO;
+    if(typeof sd === "function" && !sd.__s03hw){
+      const w = function(host, card, coach, onDone){
+        const self = this, args = arguments, t0 = performance.now();
+        /* the hint's voice is started just AFTER this call: look again a beat later, then wait for it to end */
+        function go(){
+          const playing = (typeof isPlaying !== "undefined" && isPlaying);
+          if(playing && performance.now() - t0 < 20000){ setTimeout(go, 120); return; }
+          if(!host || !host.isConnected){ if(onDone) onDone(); return; }
+          sd.apply(self, args);
+        }
+        setTimeout(go, 250);
+      };
+      w.__s03hw = true; window.S03_SORT_DEMO = w;
+    }
+  }
+  hook(); setTimeout(hook, 0); setTimeout(hook, 1500);
+  function live(el){
+    if(!el || !el.isConnected) return false;
+    const nav = el.id === "navBtn" ? el : (el.closest && el.closest("#navBtn"));
+    if(nav) return nav.classList.contains("active") && !nav.disabled && getComputedStyle(nav).pointerEvents !== "none";
+    if(typeof isPlaying !== "undefined" && isPlaying) return false;
+    if(window.S03_SORT_DEMO && window.S03_SORT_DEMO.busy) return false;
+    /* (not state.demoRunning: T2's walk keeps it on while it waits for the taps) */
+    if(el.closest && el.closest(".hint-locked, .s03-demo-lock")) return false;
+    return getComputedStyle(el).pointerEvents !== "none";
+  }
+  function check(){
+    try{
+      const nh = document.getElementById("nudgeHand"); if(!nh) return;
+      const wait = nh.classList.contains("show") && !live(tgt);
+      if(nh.classList.contains("s03-hand-wait") !== wait) nh.classList.toggle("s03-hand-wait", wait);
+    }catch(e){}
+  }
+  setInterval(()=>{ hook(); check(); }, 40);
+  /* the moment the hand is switched on, decide - so it never flashes for a frame over a voice */
+  (function obs(){
+    const nh = document.getElementById("nudgeHand");
+    if(!nh || typeof MutationObserver !== "function"){ setTimeout(obs, 300); return; }
+    new MutationObserver(check).observe(nh, { attributes:true, attributeFilter:["class"] });
+  })();
+})();

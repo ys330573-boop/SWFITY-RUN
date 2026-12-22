@@ -866,7 +866,7 @@ function chipOut(){
      log, thorns - low: jump over (swipe up)
      beam        - a log across two posts: slide under (swipe down)
      block       - a carved stone block: go round it (swipe left / right)
-   Running into one costs a heart, as a wrong word does; three and she falls and the level restarts. */
+   Running into one makes her stumble and slow down; it costs no heart ([s03-mg-nohit]) - only a wrong word does. */
 const OB_AT = 0.32;
 const OB_KINDS = [
   { k:"log",    art:"obLog",    act:"jump",  w:0.92 },
@@ -892,13 +892,14 @@ function resolveObstacle(o){
     return;
   }
   /* ran into it: it is knocked aside, and goes on past her like everything else on the bridge */
+  /* [s03-mg-nohit] user 2026-12-22 «लाइफ केवल तब जाए जब ऑप्शन इनकरेक्ट करूँ»: a bump no longer costs a heart - she
+     still stumbles, slows, the screen shakes and «अरे! ध्यान से।» plays; only a wrong word takes a heart */
   o.kickT = 0.0001;
-  G.hearts--; G.hitT = 0.65; G.jumpT = 0; G.slideT = 0; speedDown();
+  G.hitT = 0.65; G.jumpT = 0; G.slideT = 0; speedDown();
   G.shake = 0.35; G.flashCol = "rgba(150,130,110,.18)"; G.flash = 0.3;
   dust(laneX(G.lane, 1), groundY() - 60*S, 22);
   sfxBonk(); VOICE.say("hit");
   hud();
-  if(G.hearts <= 0) gameOver();
 }
 
 /* [r112] THE TUTORIAL. Three steps, each an obstacle in her lane: it comes up, the run stops just

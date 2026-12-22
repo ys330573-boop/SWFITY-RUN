@@ -21,8 +21,15 @@
                      catch(e){ return "bg_valley.mp4"; } })();
     window.__mrWarm = [];
     const start = ()=>{
+      /* [s03-preload] user 2026-12-23: and the rest the game asks for as it opens - Swiftee (character.svg), the level-2
+         word pictures (rn_*, at the lesson's stamped address), every voice line, the right / wrong sounds */
+      const st = window.S03_STAMP || (u => u);
       const q = imgs.map(f => ({ img:true, url: D + f + "?v=" + ART_V }))
-        .concat([{ url: D + vid + "?v=" + ART_V }, { url: D + "bgm_game.ogg?v=" + AUD_V }]);
+        .concat([{ img:true, url: D + "character.svg?v=" + ART_V }])
+        .concat("__MR_RN_LIST__".split(",").filter(Boolean).map(f => ({ img:true, url: st("assets/Images/" + f) })))
+        .concat([{ url: D + vid + "?v=" + ART_V }, { url: D + "bgm_game.ogg?v=" + AUD_V }])
+        .concat("__MR_VOICE_LIST__".split(",").filter(Boolean).map(f => ({ url: D + "voice/" + f + "?v=" + AUD_V })))
+        .concat(["sfx_fb_correct.ogg", "sfx_fb_incorrect.ogg"].map(f => ({ url: "assets/Audio/" + f + "?v=" + AUD_V })));
       let i = 0;
       (function next(){ if(i >= q.length) return;
         const it = q[i++];

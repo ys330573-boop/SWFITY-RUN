@@ -246,10 +246,10 @@ S[-1]["audio"].update({"prompt": "vo_g7_prompt", "hint1": "vo_g7_hint1"})
 
 # ------------------------------------------------------------------ G9 · word hunt (deck slide 17)
 S.append({"id": "G9", "phase": "guided", "eis": "enactive", "type": "WORD_HUNT",
-          "prompt_hi": "एक साथ जुड़े व्यंजन वाले शब्दों पर टैप कीजिए।",
-          "audio": {"prompt": vo("vo_g9_prompt", "वाक्य पढ़िए। हर एक साथ जुड़े व्यंजन वाले शब्द पर टैप कीजिए।"),
+          "prompt_hi": "एक जैसे जुड़े व्यंजन वाले शब्दों पर टैप कीजिए।",   # [s03-g910-newvo] user 2026-12-22: new instruction + recording (G9 and G10)
+          "audio": {"prompt": vo("vo_g9_prompt", "एक जैसे जुड़े व्यंजन वाले शब्दों पर टैप कीजिए।"),
                     # [s03-g910-idle] user 2026-12-16: the idle reminder says only this line, not the sentence again
-                    "idle": vo("vo_g9_prompt", "वाक्य पढ़िए। हर एक साथ जुड़े व्यंजन वाले शब्द पर टैप कीजिए।"),   # [s03-g910-idle2] user 2026-12-16: the idle repeat is the opening prompt
+                    "idle": vo("vo_g9_prompt", "एक जैसे जुड़े व्यंजन वाले शब्दों पर टैप कीजिए।"),   # [s03-g910-idle2] user 2026-12-16: the idle repeat is the opening prompt
                     "line": vo("vo_g9_line", "पप्पू ने प्यार से रसगुल्ला खाया।"),
                     "hint1": vo("vo_g9_hint1", "फिर से पढ़िए। देखिए कौन-से शब्द में एक ही व्यंजन दो बार आया है।"),
                     "correct": vo("vo_g9_correct", "शाबाश! आपने दोनों शब्द ढूँढ लिए।")},
@@ -265,10 +265,10 @@ S.append({"id": "G9", "phase": "guided", "eis": "enactive", "type": "WORD_HUNT",
 
 # ------------------------------------------------------------------ G10 · story hunt (deck slide 18)
 S.append({"id": "G10", "phase": "guided", "eis": "enactive", "type": "WORD_HUNT",
-          "prompt_hi": "एक साथ जुड़े व्यंजन वाले शब्दों पर टैप कीजिए।",
-          "audio": {"prompt": vo("vo_g10_prompt", "कहानी पढ़िए। हर द्वित्व व्यंजन वाले शब्द पर टैप कीजिए।"),
+          "prompt_hi": "एक जैसे जुड़े व्यंजन वाले शब्दों पर टैप कीजिए।",   # [s03-g910-newvo] user 2026-12-22: new instruction + recording (G9 and G10)
+          "audio": {"prompt": vo("vo_g10_prompt", "एक जैसे जुड़े व्यंजन वाले शब्दों पर टैप कीजिए।"),
                     # [s03-g910-idle] user 2026-12-16: the idle reminder says only this line, not the sentence again
-                    "idle": vo("vo_g10_prompt", "कहानी पढ़िए। हर द्वित्व व्यंजन वाले शब्द पर टैप कीजिए।"),   # [s03-g910-idle2] user 2026-12-16: the idle repeat is the opening prompt
+                    "idle": vo("vo_g10_prompt", "एक जैसे जुड़े व्यंजन वाले शब्दों पर टैप कीजिए।"),   # [s03-g910-idle2] user 2026-12-16: the idle repeat is the opening prompt
                     "line": vo("vo_g10_line", "मुन्ना के पास एक प्यारी बिल्ली है। वह गत्ते के डिब्बे में खेलती है।"),
                     "hint1": vo("vo_g10_hint1", "फिर से पढ़िए। द्वित्व व्यंजन वाले शब्द ढूँढिए।"),
                     "hint2": vo("vo_g10_hint2", "द्वित्व व्यंजन में एक ही व्यंजन एक साथ दो बार आता है।"),

@@ -259,6 +259,12 @@ body.hi03-vo.hi03-navnudge #navBtn.active.hi03-seen{ pointer-events:auto !import
 .stage:not(.quest):not(.tut) .tr-wrap.ts-wrap .tr-body{ width:520px !important; height:260px !important; }
 .stage:not(.quest):not(.tut) .tr-wrap.ts-wrap .tr-rail{ gap:80px !important; }
 .stage:not(.quest):not(.tut) .ts-wrap .tr-label{ font-size:44px !important; min-width:124px; padding-left:20px; padding-right:20px; }
+/* [s03-g6-tabtext] user 2026-12-22: only the letters on the two tabs get bigger (44 -> 54px); each tab keeps the exact
+   size it had (त्त 124 x 70, ल्ल 133 x 70), so the box, the tab and everything around them stay where they were. */
+.stage:not(.quest):not(.tut) .ts-wrap .tr-label{ font-size:54px !important; line-height:64px !important; height:70px; min-height:70px;
+  box-sizing:border-box; padding-left:0; padding-right:0; white-space:nowrap; }
+.stage:not(.quest):not(.tut) .ts-wrap .tr-coach.c-rose .tr-label{ width:124px; min-width:124px; }
+.stage:not(.quest):not(.tut) .ts-wrap .tr-coach.c-green .tr-label{ width:133px; min-width:133px; }
 .stage:not(.quest):not(.tut) .tr-tray.ts-tray{ width:1080px !important; min-height:214px !important; justify-content:center; gap:56px !important;
   transition:opacity .45s ease, transform .45s cubic-bezier(.22,.9,.3,1) !important; }
 .stage:not(.quest):not(.tut) .tr-tray.ts-tray.s03-tray-wait{ opacity:0 !important; transform:translateY(36px); }
@@ -595,3 +601,54 @@ body.s03-bg-meadow, body.s03-bg-plain{ background:#C2EFFF url("assets/Images/bg_
    (with its pop + pulse) when the line ends. Only once it has been shown (lt-play-shown), so the first VO still hides it. */
 #startGate .sg-btn--play.lt-play-shown.sg-waiting{ opacity:.45 !important; filter:grayscale(.85) !important;
   animation:none !important; pointer-events:none !important; transition:opacity .2s, filter .2s; }
+
+/* [s03-halffull] user 2026-12-22 «T1 / T2: जब वो बोले "आधा ल" तो आधा ल हाईलाइट हो, फिर बोले "ल" तो पूरा» - the conjunct's two
+   parts light one after the other, on the voice's clock (ref_layer.js [s03-halffull]): .s03-half = the half letter (ल्),
+   .s03-full = the full letter (ल). --cfM is measured (ref_port.py). The colour fades in (registered colour
+   properties); at «पूरा» the full letter lights too and the half one stays lit. Without a class the word is drawn exactly as before. */
+@property --s03h1{ syntax:'<color>'; inherits:true; initial-value:#E98221; }
+@property --s03h2{ syntax:'<color>'; inherits:true; initial-value:#E98221; }
+#stage .nm-car .nm-word.nm-cf{ --s03h1:var(--cfH); --s03h2:var(--cfH); position:relative;
+  transition:--s03h1 .3s ease, --s03h2 .3s ease;
+  background:linear-gradient(180deg,var(--cfN) 0 var(--cfTop,-1px),transparent var(--cfTop,-1px)),
+             linear-gradient(90deg,var(--cfN) 0 var(--cfA,0px),var(--s03h1) var(--cfA,0px) var(--cfM,var(--cfB,0px)),
+                                   var(--s03h2) var(--cfM,var(--cfB,0px)) var(--cfB,0px),var(--cfN) var(--cfB,0px));
+  -webkit-background-clip:text; background-clip:text; }
+#stage .nm-car .nm-word.nm-cf.s03-half{ --s03h1:#FF8A00; --s03h2:var(--cfN); }
+#stage .nm-car .nm-word.nm-cf.s03-full{ --s03h1:#FF8A00; --s03h2:#FF8A00; }   /* [s03-halffull2] the half letter stays lit, the full one joins it */
+/* [s03-halffull2] user 2026-12-22: no underline bar */
+@media (prefers-reduced-motion:reduce){ #stage .nm-car .nm-word.nm-cf{ transition:none; } }
+
+/* [s03-t3-stack] user 2026-12-22 «T3: तस्वीर ऊपर बीच में, लैंडस्केप; वाक्य वाला बॉक्स नीचे और थोड़ा छोटा; तीर वाली एनिमेशन हटाओ,
+   बाकी सब वैसा ही»: the picture on top, centred, in a wide card (the whole scene shown on the card's white, nothing cut); the
+   sentence box under it, smaller (words 40 px); no arrow under the words - the letter pill still comes in below each word.
+   The highlights, the letter colour, the pill and the voice timing are unchanged. */
+body #stage.tut .wh-stage.wh-has-scene, body .stage.tut:not(.quest) .wh-stage.wh-has-scene{ flex-direction:column !important;
+  align-items:center !important; justify-content:flex-start !important; gap:14px !important; margin-top:-38px !important; }
+body #stage.tut .wh-has-scene .wh-simg, body .stage.tut:not(.quest) .wh-has-scene .wh-simg{ width:580px !important; height:322px !important;
+  padding:6px 0 !important; box-sizing:border-box !important; object-fit:contain !important; background:#fff !important; border-radius:32px !important; }
+body #stage.tut .wh-has-scene .wh-card, body .stage.tut:not(.quest) .wh-has-scene .wh-card{ min-height:0 !important;
+  padding:12px 24px 10px !important; }
+body #stage.tut .wh-has-scene .wh-txt, body .stage.tut:not(.quest) .wh-has-scene .wh-txt{ font-size:40px !important; }
+body #stage.tut .wh-has-scene .wh-w > .ink-box, body .stage.tut:not(.quest) .wh-has-scene .wh-w > .ink-box{ padding:2px 12px 4px !important; }
+body #stage.tut .wh-w .wh-arrow, body .stage.tut .wh-w .wh-arrow{ display:none !important; }
+body #stage.tut .wh-w .wh-cat, body .stage.tut .wh-w .wh-cat{ margin-top:8px !important; font-size:30px !important; padding:0 16px !important; }
+/* [s03-t3-nopill] user 2026-12-22 «T3: नीचे वाले अक्षर (म्म, च्च, ब्ब) की भी नीड नहीं; तस्वीर थोड़ा नीचे; बॉक्स में वाक्य सेंटर में»:
+   no letter pill under the words; the sentence sits in the middle of its box (equal room above and below, and centred
+   across); the picture and the box come a little lower. */
+body #stage.tut .wh-w .wh-cat, body .stage.tut .wh-w .wh-cat{ display:none !important; }
+body #stage.tut .wh-stage.wh-has-scene, body .stage.tut:not(.quest) .wh-stage.wh-has-scene{ margin-top:-14px !important; gap:22px !important; }
+body #stage.tut .wh-has-scene .wh-card, body .stage.tut:not(.quest) .wh-has-scene .wh-card{ display:flex !important; flex-direction:column !important;
+  align-items:center !important; justify-content:center !important; padding:26px 30px !important; min-height:0 !important; }
+body #stage.tut .wh-has-scene .wh-line, body .stage.tut:not(.quest) .wh-has-scene .wh-line{ justify-content:center !important; align-items:center !important;
+  margin:0 !important; }
+
+/* [s03-hand-when-live] the hand waits, invisible, until what it points at can be pressed (ref_layer.js), then fades in */
+#nudgeHand{ transition:opacity .25s ease; }
+#nudgeHand.s03-hand-wait{ opacity:0 !important; visibility:hidden !important; transition:none; }
+
+/* [s03-tnav-hide] user 2026-12-23 «नेक्स्ट बटन पहले से डिसेबल (grey) दिखता है, ठीक नहीं लगता - टीचिंग वाला पार्ट पूरा होने पर ही आए»:
+   on the teaching pages (T1, T2, T3) Next is not on screen at all until the page is done; then it appears once, in colour,
+   with its pop and pulse. (This replaces the [qa-ref] «grey from the start» rule for these pages.) Once it has been shown
+   (.nav-shown), a replay greys it in place as before, so it never vanishes and comes back. */
+body .stage.tut:not(.quest) .nav-btn:not(.active):not(.nav-shown){ visibility:hidden !important; opacity:0 !important; pointer-events:none !important; }

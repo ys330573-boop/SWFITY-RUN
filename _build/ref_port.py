@@ -87,6 +87,15 @@ def apply(html, patch):
     # the element through the font's own ascent (--cfTop, used by ref_layer.css)
     patch('          w.style.setProperty("--cfB", (pl + b * k).toFixed(2) + "px");',
           '          w.style.setProperty("--cfB", (pl + b * k).toFixed(2) + "px");\n'
+          '          try{   /* [s03-halffull] where the half letter ends and the full one starts (ल्|ल of ल्ल): the full\n'
+          '                    letter\'s own advance back from the conjunct\'s end, moved into the blank gap if one is near */\n'
+          '            const _hl = w.dataset.cfB.slice(w.dataset.cfA.length), _last = _hl.charAt(_hl.length - 1);\n'
+          '            const xm = xb - cx.measureText(_last).width;\n'
+          '            const gm = (xm > xa && xm < xb) ? gap(xm) : null;\n'
+          '            let m = (gm && gm[0] > a && (gm[0] + gm[1]) / 2 < b) ? (gm[0] + gm[1]) / 2 : xm;\n'
+          '            if(m - a < (b - a) * .25) m = a + (b - a) * .45;   /* a fused glyph (त्त): its left part is the half letter */\n'
+          '            w.style.setProperty("--cfM", (pl + Math.max(a, Math.min(b, m)) * k).toFixed(2) + "px");\n'
+          '          }catch(e){}\n'
           '          try{   /* [s03-hl-letter] */\n'
           '            const cnt = []; let hb = -1, hc = 0;\n'
           '            for(let Y = 0; Y < H; Y++){ let c = 0; for(let X = 0; X < W; X++) if(ink(X, Y)) c++; cnt[Y] = c; if(c > hc){ hc = c; hb = Y; } }\n'
@@ -160,6 +169,35 @@ def apply(html, patch):
           "})();</script>\n</head>")
     patch('src="assets/Images/${imgKey}.${IMG_EXT}" alt="" `+',
           'src="${(window.S03_STAMP || (u=>u))("assets/Images/" + imgKey + "." + IMG_EXT)}" alt="" `+')
+    # [s03-preload] user 2026-12-23 «एसेट्स पहले ही प्रीलोड हो जाएँ, लोडर वही रहे, थोड़ा जल्दी»: the landing's picture warm-up
+    # fetched the PLAIN names while every screen asks for the stamped ones (?v=), so each screen downloaded its pictures
+    # again as it opened - and the scene / stimulus pictures were not warmed at all. Now: the stamped addresses (the
+    # very ones the screens use), scene_img / stim_img too, the two CSS page backgrounds (plain - CSS asks for those),
+    # and the Image objects are kept so a fetch in flight is never dropped.
+    patch('          if(typeof v === "string" && /^(img|image|image_id|recall_image_id)$/.test(k)',
+          '          if(typeof v === "string" && /^(img|image|image_id|recall_image_id|scene_img|stim_img)$/.test(k)   /* [s03-preload] */')
+    patch("""    keys.forEach(k => {
+      const im = new Image();
+      im.src = "assets/Images/" + k + "." + IMG_EXT;
+      if(im.decode) im.decode().catch(()=>{});
+    });""",
+          """    window.__imgWarm = [];   /* [s03-preload] kept: GC can cancel an in-flight fetch */
+    const _st = window.S03_STAMP || (u => u);
+    [...[...keys].map(k => _st("assets/Images/" + k + "." + IMG_EXT)),
+     "assets/Images/bg_sky_watercolor.webp", "assets/Images/bg_g2_meadow.webp"].forEach(src => {
+      const im = new Image();
+      im.src = src;
+      if(im.decode) im.decode().catch(()=>{});
+      window.__imgWarm.push(im);
+    });""")
+    # ...the few sounds no card names (Play, the round whoosh, Next, the confetti, the end) join the audio warm-up
+    patch("  warmCardAudio();      // [31x] fetch+DECODE every clip into memory; first-slide clips prioritised",
+          "  warmCardAudio();      // [31x] fetch+DECODE every clip into memory; first-slide clips prioritised\n"
+          "  try{ (_audioWarmPromise || Promise.resolve()).then(()=> _warmAudioSources(   /* [s03-preload] */\n"
+          "    [\"sfx_play\", \"sfx_gate_whoosh\", \"sfx_next\", \"sfx_confetti\", \"sfx_celebrate\"].map(id => \"assets/Audio/\" + id + \".\" + AUDIO_EXT), 2)); }catch(e){}")
+    # ...and the loader's brand beat is a little shorter (1.6 s -> 1 s); the loader itself is unchanged
+    patch("    const T0 = performance.now(), MIN_MS = 1600;",
+          "    const T0 = performance.now(), MIN_MS = 1000;   /* [s03-preload] was 1600 */")
     # [s03-vo-rec] user 2026-12-14: the recorded VO. The round transitions' headline waits for the line to start in the
     # clip; the engine's numbers were the old kit clips' (guided waited 3.3 s). Measured from the files on every build.
     try:

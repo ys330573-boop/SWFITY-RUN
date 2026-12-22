@@ -301,6 +301,13 @@ def stamp(html):
     if html.count("__MR_ART_LIST__") != 1 or len(art) < 20:
         raise SystemExit("runner warm-up list: placeholder %d, %d files" % (html.count("__MR_ART_LIST__"), len(art)))
     html = html.replace("__MR_ART_LIST__", ",".join(art))
+    # [s03-preload] the voice lines and the level-2 pictures for the warm-up (runner_warm.js)
+    voice = sorted(f for f in os.listdir(os.path.join(mr, "voice")) if f.endswith(".ogg"))
+    rn = sorted(f for f in os.listdir(os.path.join(ROOT, "assets", "Images")) if f.startswith("rn_") and f.endswith(".png"))
+    for ph, lst in (("__MR_VOICE_LIST__", voice), ("__MR_RN_LIST__", rn)):
+        if html.count(ph) != 1:
+            raise SystemExit("runner warm-up: placeholder %s x%d" % (ph, html.count(ph)))
+        html = html.replace(ph, ",".join(lst))
     return html, len(art)
 
 
