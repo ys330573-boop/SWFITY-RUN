@@ -5485,6 +5485,57 @@ document.addEventListener("visibilitychange", ()=>{
     }
   }catch(e){}
 });
+/* [s03-idle-bg] idle voices only in the foreground; a return to the page clears a lock with no sound behind it */
+(function(){
+  let away = false, focused = true;
+  const B = ()=> document.body;
+  const ctxRun = ()=>{ try{ return !!(_voiceAC && _voiceAC.state === "running"); }catch(e){ return false; } };
+  const live = ()=>{ try{
+    if(currentVoiceSource && ctxRun()) return true;
+    if(currentAudio && !currentAudio.paused && !currentAudio.ended) return true;
+    if(window.speechSynthesis && speechSynthesis.speaking) return true;
+  }catch(e){} return false; };
+  const loading = ()=> (window.__s03PlayWait || 0) > 0;
+  window.__s03VoLive = live;
+  window.__s03IdleOk = ()=>{ try{
+    return !away && focused && !document.hidden && ctxRun() && !isPlaying && !loading()
+           && !(typeof state !== "undefined" && (state.revealing || state.demoRunning));
+  }catch(e){ return false; } };
+  function endStale(){ try{
+    if(document.hidden) return;
+    if(isPlaying){ if(!live() && !loading()){ if(!(window.__s03VoFinish && window.__s03VoFinish())) stopAudio(); } return; }
+    const b = B(); if(!b) return;
+    b.classList.remove("vo-lock", "vo-busy");
+    if(b.classList.contains("spk-busy") && performance.now() - (window.__s03VoEnd || 0) > 1500
+       && !(typeof state !== "undefined" && (state.revealing || state.demoRunning))) b.classList.remove("spk-busy");
+  }catch(e){} }
+  const gone = ()=>{ away = true; };
+  const back = ()=>{ if(document.hidden) return; try{ _resumeVoiceAudio(); }catch(e){} setTimeout(endStale, 1500); setTimeout(endStale, 3500); };
+  document.addEventListener("visibilitychange", ()=>{ if(document.hidden) gone(); else back(); });
+  window.addEventListener("pagehide", gone);
+  window.addEventListener("blur", ()=>{ focused = false; gone(); });
+  window.addEventListener("focus", ()=>{ focused = true; back(); });
+  window.addEventListener("pageshow", back);
+  const touch = ()=>{ if(!document.hidden){ away = false; focused = true; } };
+  ["pointerdown", "touchstart", "keydown"].forEach(ev => document.addEventListener(ev, touch, true));
+  /* a tap on a grey speaker over a dead lock: clear it, then the speaker's own tap (replay, Next line, hint 3) */
+  document.addEventListener("pointerdown", e => { try{
+    const b = B(); if(!b || b.classList.contains("is-start") || typeof state === "undefined") return;
+    if(!(isPlaying || b.classList.contains("spk-busy") || b.classList.contains("s03-spk-hold") || b.classList.contains("vo-lock"))) return;
+    const x = e.clientX, y = e.clientY;
+    const chip = [...document.querySelectorAll("#audioChip, #stage .tut-audio")].find(c => { const r = c.getBoundingClientRect();
+      return r.width > 0 && getComputedStyle(c).display !== "none" && getComputedStyle(c).visibility !== "hidden"
+             && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; });
+    if(!chip) return;
+    if(live() || loading() || state.locked || state.revealing || state.demoRunning) return;   /* a real voice / step: grey as before */
+    if(isPlaying){ if(!(window.__s03VoFinish && window.__s03VoFinish())) stopAudio(); }
+    if(isPlaying) return;                                       /* the page's next line has started: that is its voice */
+    window.__spkIntro = false;
+    b.classList.remove("spk-busy", "s03-spk-hold", "vo-lock", "vo-busy");
+    try{ _resumeVoiceAudio(); }catch(_){}
+    setTimeout(()=>{ try{ if(!isPlaying) chip.click(); }catch(_){} }, 0);
+  }catch(err){} }, true);
+})();
 /* [qa-ref] LOCKS (QA): no pinch / ctrl+wheel / ctrl +/-/0 zoom (iPhone Safari ignores user-scalable=no), no long-press
    context menu, no dragging a picture out of the page. */
 (function(){
@@ -6164,6 +6215,7 @@ function armIdleVo(){
     // slide — measured in-browser, which is the only way this was visible. Slide teardown is what
     // really ends the watch, and after a correct answer the hold simply means nothing more is spoken.
     if(state.locked || state.hintActive || isPlaying || state.revealing || state.demoRunning){ _idleSince = 0; return; }
+    if(window.__s03IdleOk && !window.__s03IdleOk()){ _idleSince = 0; return; }   /* [s03-idle-bg] */
     if(!_idleSince){ _idleSince = Date.now(); return; }
     if(Date.now() - _idleSince < ms) return;
     // [27f] ONE reminder, then done for this slide. Mark spent and stop the ticker BEFORE speaking,
@@ -11238,6 +11290,7 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
            engine has had its turn, or while the child is actually touching the screen — a drag
            does not go through touch(), so the pointer clock is what keeps this off a busy child. */
         if(isPlaying || state.revealing || state.demoRunning){ arm(); return; }
+        if(window.__s03IdleOk && !window.__s03IdleOk()){ spentAt = 0; arm(); return; }   /* [s03-idle-bg] the clock restarts in the foreground */
         /* the clock starts when the ENGINE's reminder is spent, not at mount, or the two land
            back to back and the child hears the question and a hint in one breath */
         if(!engineReminderSpent()){ arm(); return; }
@@ -20266,6 +20319,14 @@ boot();
 })();
 /* ===== FLN ANIMATION KIT: sky-burst END ===== */
 
+/* [s03-wrap-keep] user 2026-12-23 «live पर VO ग्लिच / पूरा VO बंद; dev tool से आगे-पीछे जाने पर ग्लिच» - found: the parts below that wrap the
+   engine's play() and mountSlide() each looked for its OWN mark on the outermost function and, not seeing it, wrapped again;
+   no wrapper carried the others' marks, so two or more of them took turns for good (~38 wraps a second on play, ~21 on
+   mountSlide). The chain grew without end: ~900 layers after 5 s, ~7,200 after 2 min, and at ~4 min every play() threw
+   «Maximum call stack size exceeded» - no voice anywhere; long before that each voice restarted the read-along / cue
+   highlights hundreds of times and each page change ran every layer's work. Every wrapper now passes on the marks of the
+   function it wraps (as [s03-spk-sure] already did), so each part wraps once and the chain stays a few layers deep. */
+window.__s03Inherit = function(w, old){ try{ Object.keys(old).forEach(k => { try{ if(!(k in w)) w[k] = old[k]; }catch(e){} }); }catch(e){} return w; };
 /* ============================================================== [s03-ref] HI03H11_L01_S01's QA behaviour, for this engine
    Ported from github.com/Prashantkumar12345678/Bindu-aur-Chandrabindu @2c13779 (HI03H11_L01_S01/index.html); each part
    names the place it comes from. Runs after the engine and the FLN kit (fln_kit.js). Every part is wrapped so a throw
@@ -20553,7 +20614,7 @@ boot();
   guard(function(){
     if(typeof window.play === "function" && !window.play.__s03ra){
       const _play = window.play;
-      window.play = function(src){ const r = _play.apply(this, arguments); guard(()=> raStart(src)); guard(()=> binStart(src)); guard(()=> spStart(src)); return r; };
+      window.play = window.__s03Inherit(function(src){ const r = _play.apply(this, arguments); guard(()=> raStart(src)); guard(()=> binStart(src)); guard(()=> spStart(src)); return r; }, _play);
       window.play.__s03ra = true;
     }
     if(typeof window.stopAudio === "function" && !window.stopAudio.__s03ra){
@@ -20563,13 +20624,13 @@ boot();
     }
     if(typeof window.mountSlide === "function" && !window.mountSlide.__s03ra){
       const _mount = window.mountSlide;
-      window.mountSlide = function(idx){
+      window.mountSlide = window.__s03Inherit(function(idx){
         guard(raStop); guard(binStop); guard(spStop);
         const r = _mount.apply(this, arguments);
         guard(()=> pageFor(CARD.slides[idx]));
         guard(fitBand); setTimeout(()=> guard(fitBand), 60); setTimeout(()=> guard(fitBand), 600);
         return r;
-      };
+      }, _mount);
       window.mountSlide.__s03ra = true;
     }
     /* a page mounted before these hooks existed (?slide=N mounts inside boot()) gets its page now */
@@ -20606,7 +20667,8 @@ boot();
     if(b && b.classList.contains("hi03-navnudge") && (state.idx !== nudgeAt || (!b.classList.contains("hi03-vo") && !playing)))
       b.classList.remove("hi03-navnudge");
     const ok = !!(sl && sl.phase === "tutorial" && nb && nb.classList.contains("active") && nb.classList.contains("hi03-seen")
-               && b && !b.classList.contains("is-start") && !b.classList.contains("hi03-vo") && !playing && !state.locked);
+               && b && !b.classList.contains("is-start") && !b.classList.contains("hi03-vo") && !playing && !state.locked
+               && !(window.__s03IdleOk && !window.__s03IdleOk()));   /* [s03-idle-bg] not in the background / before the next touch */
     if(!ok){ quietSince = 0; return; }
     /* [s03-idle14] the 14 s run from the moment the voice stopped: body.hi03-vo lingers 1.2 s after every line, so the
        quiet clock starts 1.2 s back */
@@ -20783,7 +20845,7 @@ boot();
   const later = ()=> [0, 80, 400, 1200].forEach(ms => setTimeout(()=>{ try{ fitWH(); }catch(e){} }, ms));
   if(typeof window.mountSlide === "function" && !window.mountSlide.__s03wh){
     const _m = window.mountSlide;
-    window.mountSlide = function(){ const r = _m.apply(this, arguments); later(); return r; };
+    window.mountSlide = window.__s03Inherit(function(){ const r = _m.apply(this, arguments); later(); return r; }, _m);
     window.mountSlide.__s03wh = true;
   }
   later();
@@ -20823,7 +20885,7 @@ window.S03_ZONE50 = function(tile){
       try{ clipId = String(src || "").split("/").pop().split("?")[0].replace(/\.[a-z0-9]+$/i, ""); }catch(e){ clipId = ""; }
       return op.apply(this, arguments);
     };
-    w.__s03word = true; window.play = w;
+    window.__s03Inherit(w, op); w.__s03word = true; window.play = w;
   }
   function clock(){
     try{
@@ -21012,12 +21074,12 @@ window.S03_ZONE50 = function(tile){
   guard(function(){
     if(typeof window.play === "function" && !window.play.__s03cue){
       const _play = window.play;
-      window.play = function(src){ const r = _play.apply(this, arguments); guard(()=> start(src)); return r; };
+      window.play = window.__s03Inherit(function(src){ const r = _play.apply(this, arguments); guard(()=> start(src)); return r; }, _play);
       window.play.__s03cue = true;
     }
     if(typeof window.mountSlide === "function" && !window.mountSlide.__s03cue){
       const _mount = window.mountSlide;
-      window.mountSlide = function(){ guard(stop); return _mount.apply(this, arguments); };
+      window.mountSlide = window.__s03Inherit(function(){ guard(stop); return _mount.apply(this, arguments); }, _mount);
       window.mountSlide.__s03cue = true;
     }
   });
@@ -21188,7 +21250,7 @@ window.S03_SORT_DEMO = function(host, card, coach, onDone){   /* [s03-g6-introde
     if(typeof window.mountSlide !== "function" || window.mountSlide.__s03t2) return;
     const om = window.mountSlide;
     const w = function(i){ mark(i); return om.apply(this, arguments); };
-    w.__s03t2 = true; window.mountSlide = w;
+    window.__s03Inherit(w, om); w.__s03t2 = true; window.mountSlide = w;
   }
   hook(); setTimeout(hook, 0); setTimeout(hook, 1500);
   setInterval(()=>{ hook(); if(typeof state !== "undefined") mark(state.idx); }, 60);
@@ -21259,7 +21321,7 @@ window.S03_T2_TAPAGAIN = function(o){
       try{ clipId = String(src || "").split("/").pop().split("?")[0].replace(/\.[a-z0-9]+$/i, ""); }catch(e){ clipId = ""; }
       return op.apply(this, arguments);
     };
-    w.__s03hf = true; window.play = w;
+    window.__s03Inherit(w, op); w.__s03hf = true; window.play = w;
   }
   function clock(){
     try{
@@ -21489,12 +21551,12 @@ window.S03_T2_TAPAGAIN = function(o){
         try{ const id = String(src || "").split("/").pop().split("?")[0].replace(/\.[a-z0-9]+$/i, "");
              if(H3.test(id) && typeof state !== "undefined"){ h3 = src; h3Idx = state.idx; } }catch(e){}
         return op.apply(this, arguments); };
-      w.__s03spk = true; window.play = w;
+      window.__s03Inherit(w, op); w.__s03spk = true; window.play = w;
     }
     if(typeof window.mountSlide === "function" && !window.mountSlide.__s03spk){
       const om = window.mountSlide;
       const w = function(){ try{ window.__spkIntro = true; hold(true); }catch(e){} return om.apply(this, arguments); };
-      w.__s03spk = true; window.mountSlide = w;
+      window.__s03Inherit(w, om); w.__s03spk = true; window.mountSlide = w;
     }
   }
   hook(); setTimeout(hook, 0); setTimeout(hook, 1500);

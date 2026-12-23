@@ -1,3 +1,11 @@
+/* [s03-wrap-keep] user 2026-12-23 «live पर VO ग्लिच / पूरा VO बंद; dev tool से आगे-पीछे जाने पर ग्लिच» - found: the parts below that wrap the
+   engine's play() and mountSlide() each looked for its OWN mark on the outermost function and, not seeing it, wrapped again;
+   no wrapper carried the others' marks, so two or more of them took turns for good (~38 wraps a second on play, ~21 on
+   mountSlide). The chain grew without end: ~900 layers after 5 s, ~7,200 after 2 min, and at ~4 min every play() threw
+   «Maximum call stack size exceeded» - no voice anywhere; long before that each voice restarted the read-along / cue
+   highlights hundreds of times and each page change ran every layer's work. Every wrapper now passes on the marks of the
+   function it wraps (as [s03-spk-sure] already did), so each part wraps once and the chain stays a few layers deep. */
+window.__s03Inherit = function(w, old){ try{ Object.keys(old).forEach(k => { try{ if(!(k in w)) w[k] = old[k]; }catch(e){} }); }catch(e){} return w; };
 /* ============================================================== [s03-ref] HI03H11_L01_S01's QA behaviour, for this engine
    Ported from github.com/Prashantkumar12345678/Bindu-aur-Chandrabindu @2c13779 (HI03H11_L01_S01/index.html); each part
    names the place it comes from. Runs after the engine and the FLN kit (fln_kit.js). Every part is wrapped so a throw
@@ -285,7 +293,7 @@
   guard(function(){
     if(typeof window.play === "function" && !window.play.__s03ra){
       const _play = window.play;
-      window.play = function(src){ const r = _play.apply(this, arguments); guard(()=> raStart(src)); guard(()=> binStart(src)); guard(()=> spStart(src)); return r; };
+      window.play = window.__s03Inherit(function(src){ const r = _play.apply(this, arguments); guard(()=> raStart(src)); guard(()=> binStart(src)); guard(()=> spStart(src)); return r; }, _play);
       window.play.__s03ra = true;
     }
     if(typeof window.stopAudio === "function" && !window.stopAudio.__s03ra){
@@ -295,13 +303,13 @@
     }
     if(typeof window.mountSlide === "function" && !window.mountSlide.__s03ra){
       const _mount = window.mountSlide;
-      window.mountSlide = function(idx){
+      window.mountSlide = window.__s03Inherit(function(idx){
         guard(raStop); guard(binStop); guard(spStop);
         const r = _mount.apply(this, arguments);
         guard(()=> pageFor(CARD.slides[idx]));
         guard(fitBand); setTimeout(()=> guard(fitBand), 60); setTimeout(()=> guard(fitBand), 600);
         return r;
-      };
+      }, _mount);
       window.mountSlide.__s03ra = true;
     }
     /* a page mounted before these hooks existed (?slide=N mounts inside boot()) gets its page now */
@@ -338,7 +346,8 @@
     if(b && b.classList.contains("hi03-navnudge") && (state.idx !== nudgeAt || (!b.classList.contains("hi03-vo") && !playing)))
       b.classList.remove("hi03-navnudge");
     const ok = !!(sl && sl.phase === "tutorial" && nb && nb.classList.contains("active") && nb.classList.contains("hi03-seen")
-               && b && !b.classList.contains("is-start") && !b.classList.contains("hi03-vo") && !playing && !state.locked);
+               && b && !b.classList.contains("is-start") && !b.classList.contains("hi03-vo") && !playing && !state.locked
+               && !(window.__s03IdleOk && !window.__s03IdleOk()));   /* [s03-idle-bg] not in the background / before the next touch */
     if(!ok){ quietSince = 0; return; }
     /* [s03-idle14] the 14 s run from the moment the voice stopped: body.hi03-vo lingers 1.2 s after every line, so the
        quiet clock starts 1.2 s back */
@@ -515,7 +524,7 @@
   const later = ()=> [0, 80, 400, 1200].forEach(ms => setTimeout(()=>{ try{ fitWH(); }catch(e){} }, ms));
   if(typeof window.mountSlide === "function" && !window.mountSlide.__s03wh){
     const _m = window.mountSlide;
-    window.mountSlide = function(){ const r = _m.apply(this, arguments); later(); return r; };
+    window.mountSlide = window.__s03Inherit(function(){ const r = _m.apply(this, arguments); later(); return r; }, _m);
     window.mountSlide.__s03wh = true;
   }
   later();
@@ -555,7 +564,7 @@ window.S03_ZONE50 = function(tile){
       try{ clipId = String(src || "").split("/").pop().split("?")[0].replace(/\.[a-z0-9]+$/i, ""); }catch(e){ clipId = ""; }
       return op.apply(this, arguments);
     };
-    w.__s03word = true; window.play = w;
+    window.__s03Inherit(w, op); w.__s03word = true; window.play = w;
   }
   function clock(){
     try{
@@ -744,12 +753,12 @@ window.S03_ZONE50 = function(tile){
   guard(function(){
     if(typeof window.play === "function" && !window.play.__s03cue){
       const _play = window.play;
-      window.play = function(src){ const r = _play.apply(this, arguments); guard(()=> start(src)); return r; };
+      window.play = window.__s03Inherit(function(src){ const r = _play.apply(this, arguments); guard(()=> start(src)); return r; }, _play);
       window.play.__s03cue = true;
     }
     if(typeof window.mountSlide === "function" && !window.mountSlide.__s03cue){
       const _mount = window.mountSlide;
-      window.mountSlide = function(){ guard(stop); return _mount.apply(this, arguments); };
+      window.mountSlide = window.__s03Inherit(function(){ guard(stop); return _mount.apply(this, arguments); }, _mount);
       window.mountSlide.__s03cue = true;
     }
   });
@@ -920,7 +929,7 @@ window.S03_SORT_DEMO = function(host, card, coach, onDone){   /* [s03-g6-introde
     if(typeof window.mountSlide !== "function" || window.mountSlide.__s03t2) return;
     const om = window.mountSlide;
     const w = function(i){ mark(i); return om.apply(this, arguments); };
-    w.__s03t2 = true; window.mountSlide = w;
+    window.__s03Inherit(w, om); w.__s03t2 = true; window.mountSlide = w;
   }
   hook(); setTimeout(hook, 0); setTimeout(hook, 1500);
   setInterval(()=>{ hook(); if(typeof state !== "undefined") mark(state.idx); }, 60);
@@ -991,7 +1000,7 @@ window.S03_T2_TAPAGAIN = function(o){
       try{ clipId = String(src || "").split("/").pop().split("?")[0].replace(/\.[a-z0-9]+$/i, ""); }catch(e){ clipId = ""; }
       return op.apply(this, arguments);
     };
-    w.__s03hf = true; window.play = w;
+    window.__s03Inherit(w, op); w.__s03hf = true; window.play = w;
   }
   function clock(){
     try{
@@ -1221,12 +1230,12 @@ window.S03_T2_TAPAGAIN = function(o){
         try{ const id = String(src || "").split("/").pop().split("?")[0].replace(/\.[a-z0-9]+$/i, "");
              if(H3.test(id) && typeof state !== "undefined"){ h3 = src; h3Idx = state.idx; } }catch(e){}
         return op.apply(this, arguments); };
-      w.__s03spk = true; window.play = w;
+      window.__s03Inherit(w, op); w.__s03spk = true; window.play = w;
     }
     if(typeof window.mountSlide === "function" && !window.mountSlide.__s03spk){
       const om = window.mountSlide;
       const w = function(){ try{ window.__spkIntro = true; hold(true); }catch(e){} return om.apply(this, arguments); };
-      w.__s03spk = true; window.mountSlide = w;
+      window.__s03Inherit(w, om); w.__s03spk = true; window.mountSlide = w;
     }
   }
   hook(); setTimeout(hook, 0); setTimeout(hook, 1500);

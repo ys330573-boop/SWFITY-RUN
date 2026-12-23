@@ -708,6 +708,79 @@ patch("""function mountSlide(idx){
   state.mountSeq = (state.mountSeq || 0) + 1;
   window.__s03CbSeq = null;   /* [s03-stale-page] what runs from here on belongs to this page */""")
 
+# [s03-idle-bg] user 2026-12-23 «inactive रहने पर idle VO / background audio शुरू होता है; उसी समय tab background, screen sleep,
+# device lock या AudioContext suspend हो जाए तो VO नहीं सुनाई देता पर isPlaying / vo-lock / spk-busy अटके रहते हैं - speaker,
+# answers, Next dead». The three idle voices (the engine's quiet reminder, the hint ladder's idle hint, the teach pages' «इस बटन
+# पर टैप कीजिए») ran on wall-clock time, so they fired in a hidden tab / on a locked screen into a context the page itself had
+# suspended. Now (no change to their timings or lines):
+#  - window.__s03IdleOk(): page visible, window focused, voice context running, nothing speaking / revealing / demoing, no
+#    line still downloading, and the child has touched the page since it last went away (hidden, pagehide, blur). All three
+#    idle voices hold their quiet clock while it is false, so after a return the clock starts on the child's next touch;
+#  - back on the page (visible / focus / pageshow): the context is resumed, then 1.5 s and 3.5 s later a lock with nothing
+#    really sounding (no running clip, no playing <audio>, no download) ends the line the normal way; leftover grey classes
+#    with no voice are taken off;
+#  - a tap on a GREY speaker while no voice is really sounding (a dead lock) clears it and replays the page as its own tap
+#    would; while a voice really plays the grey speaker still takes no tap, as before.
+patch("""/* [qa-ref] LOCKS (QA): no pinch""",
+      """/* [s03-idle-bg] idle voices only in the foreground; a return to the page clears a lock with no sound behind it */
+(function(){
+  let away = false, focused = true;
+  const B = ()=> document.body;
+  const ctxRun = ()=>{ try{ return !!(_voiceAC && _voiceAC.state === "running"); }catch(e){ return false; } };
+  const live = ()=>{ try{
+    if(currentVoiceSource && ctxRun()) return true;
+    if(currentAudio && !currentAudio.paused && !currentAudio.ended) return true;
+    if(window.speechSynthesis && speechSynthesis.speaking) return true;
+  }catch(e){} return false; };
+  const loading = ()=> (window.__s03PlayWait || 0) > 0;
+  window.__s03VoLive = live;
+  window.__s03IdleOk = ()=>{ try{
+    return !away && focused && !document.hidden && ctxRun() && !isPlaying && !loading()
+           && !(typeof state !== "undefined" && (state.revealing || state.demoRunning));
+  }catch(e){ return false; } };
+  function endStale(){ try{
+    if(document.hidden) return;
+    if(isPlaying){ if(!live() && !loading()){ if(!(window.__s03VoFinish && window.__s03VoFinish())) stopAudio(); } return; }
+    const b = B(); if(!b) return;
+    b.classList.remove("vo-lock", "vo-busy");
+    if(b.classList.contains("spk-busy") && performance.now() - (window.__s03VoEnd || 0) > 1500
+       && !(typeof state !== "undefined" && (state.revealing || state.demoRunning))) b.classList.remove("spk-busy");
+  }catch(e){} }
+  const gone = ()=>{ away = true; };
+  const back = ()=>{ if(document.hidden) return; try{ _resumeVoiceAudio(); }catch(e){} setTimeout(endStale, 1500); setTimeout(endStale, 3500); };
+  document.addEventListener("visibilitychange", ()=>{ if(document.hidden) gone(); else back(); });
+  window.addEventListener("pagehide", gone);
+  window.addEventListener("blur", ()=>{ focused = false; gone(); });
+  window.addEventListener("focus", ()=>{ focused = true; back(); });
+  window.addEventListener("pageshow", back);
+  const touch = ()=>{ if(!document.hidden){ away = false; focused = true; } };
+  ["pointerdown", "touchstart", "keydown"].forEach(ev => document.addEventListener(ev, touch, true));
+  /* a tap on a grey speaker over a dead lock: clear it, then the speaker's own tap (replay, Next line, hint 3) */
+  document.addEventListener("pointerdown", e => { try{
+    const b = B(); if(!b || b.classList.contains("is-start") || typeof state === "undefined") return;
+    if(!(isPlaying || b.classList.contains("spk-busy") || b.classList.contains("s03-spk-hold") || b.classList.contains("vo-lock"))) return;
+    const x = e.clientX, y = e.clientY;
+    const chip = [...document.querySelectorAll("#audioChip, #stage .tut-audio")].find(c => { const r = c.getBoundingClientRect();
+      return r.width > 0 && getComputedStyle(c).display !== "none" && getComputedStyle(c).visibility !== "hidden"
+             && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; });
+    if(!chip) return;
+    if(live() || loading() || state.locked || state.revealing || state.demoRunning) return;   /* a real voice / step: grey as before */
+    if(isPlaying){ if(!(window.__s03VoFinish && window.__s03VoFinish())) stopAudio(); }
+    if(isPlaying) return;                                       /* the page's next line has started: that is its voice */
+    window.__spkIntro = false;
+    b.classList.remove("spk-busy", "s03-spk-hold", "vo-lock", "vo-busy");
+    try{ _resumeVoiceAudio(); }catch(_){}
+    setTimeout(()=>{ try{ if(!isPlaying) chip.click(); }catch(_){} }, 0);
+  }catch(err){} }, true);
+})();
+/* [qa-ref] LOCKS (QA): no pinch""")
+patch("""    if(state.locked || state.hintActive || isPlaying || state.revealing || state.demoRunning){ _idleSince = 0; return; }""",
+      """    if(state.locked || state.hintActive || isPlaying || state.revealing || state.demoRunning){ _idleSince = 0; return; }
+    if(window.__s03IdleOk && !window.__s03IdleOk()){ _idleSince = 0; return; }   /* [s03-idle-bg] */""")
+patch("""        if(isPlaying || state.revealing || state.demoRunning){ arm(); return; }""",
+      """        if(isPlaying || state.revealing || state.demoRunning){ arm(); return; }
+        if(window.__s03IdleOk && !window.__s03IdleOk()){ spentAt = 0; arm(); return; }   /* [s03-idle-bg] the clock restarts in the foreground */""")
+
 out = os.path.join(ROOT, "HI03H11_L01_S03.html")
 with open(out, "w", encoding="utf-8", newline="\n") as f:
     f.write(html)
