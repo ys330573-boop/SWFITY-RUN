@@ -1295,3 +1295,64 @@ window.S03_T2_TAPAGAIN = function(o){
     }catch(err){}
   }, true);
 })();
+
+/* ==== [s03-spk-sure] user 2026-12-23 QA «काफ़ी देर पेज पर रहकर, VO चलते समय स्पीकर आइकन 3-4 बार दबाने के बाद उस आइकन से VO आना ही बंद
+   हो जाता है, पूरी फ़ाइल में» (video: G4, the speaker blue, taps on it, no voice, the speaker never turns grey - so no clip was even
+   started). Not reproduced here (fast taps, long idle, idle repeats, normal autoplay rules: every tap spoke), so two nets that
+   hold whatever swallowed it:
+   1. A tap on a BLUE speaker (no voice, no grey hold) that has not started a clip within 0.3 s plays the page's line itself:
+      on a finished teach page the Next line, after Hint 3 the hint-3 line still on screen, otherwise the page's question.
+   2. A stale lock: isPlaying on with no clip behind it (no Web Audio source, no <audio>, no speech) for 4 s is cleared with
+      stopAudio(), so the speaker, the answers and Next can never stay dead behind a voice that is not there. ==== */
+(function(){
+  "use strict";
+  let lastPlay = 0;
+  function hook(){
+    const op = window.play;
+    if(typeof op !== "function" || op.__s03sure) return;
+    const w = function(){ lastPlay = performance.now(); return op.apply(this, arguments); };
+    Object.keys(op).forEach(k => { try{ w[k] = op[k]; }catch(e){} });     /* keep the other wrappers' marks */
+    w.__s03sure = true; window.play = w;
+  }
+  hook(); setTimeout(hook, 0); setTimeout(hook, 1600);
+  const playing = ()=> (typeof isPlaying !== "undefined" && isPlaying);
+  function lineFor(){
+    try{
+      const sl = CARD.slides[state.idx], nb = document.getElementById("navBtn");
+      if(sl && sl.phase === "tutorial" && nb && nb.classList.contains("active")) return "assets/Audio/vo_nav_nudge.ogg";
+      if(sl && document.querySelector("#stage .is-nudge") && typeof audioFor === "function"){
+        const h = audioFor(sl, "hint3") || null; if(h) return h; }
+      return (sl && typeof audioFor === "function") ? (audioFor(sl, "prompt") || audioFor(sl, "instruction")) : null;
+    }catch(e){ return null; }
+  }
+  document.addEventListener("click", e => {
+    try{
+      hook();
+      const t = e.target, b = document.body;
+      const chip = t && t.closest && t.closest("#audioChip, .audio-chip, .tut-audio");
+      if(!chip || chip.closest("#startGate") || typeof state === "undefined") return;
+      if(playing() || b.classList.contains("spk-busy") || b.classList.contains("s03-spk-hold")) return;   /* grey: taps are meant to do nothing */
+      const tap = performance.now(), idx = state.idx;
+      setTimeout(()=>{
+        try{
+          if(state.idx !== idx || lastPlay >= tap || playing()) return;
+          const src = lineFor(); if(!src) return;
+          if(typeof SwiftPAL !== "undefined") SwiftPAL.emit("speaker_rescue", { slide_id: (CARD.slides[idx] || {}).id });
+          play(src, ()=>{});
+        }catch(err){}
+      }, 300);
+    }catch(err){}
+  }, true);
+  let staleSince = 0;
+  setInterval(()=>{
+    try{
+      hook();
+      const none = playing() && !(typeof currentVoiceSource !== "undefined" && currentVoiceSource)
+                   && !(typeof currentAudio !== "undefined" && currentAudio)
+                   && !(window.speechSynthesis && speechSynthesis.speaking);
+      if(!none){ staleSince = 0; return; }
+      if(!staleSince){ staleSince = performance.now(); return; }
+      if(performance.now() - staleSince > 4000){ staleSince = 0; if(typeof stopAudio === "function") stopAudio(); }
+    }catch(e){}
+  }, 250);
+})();
