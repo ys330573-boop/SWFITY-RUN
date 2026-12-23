@@ -140,7 +140,7 @@ def tap_words(id_, words, target, letter):
                       "hint1": vo("vo_g1_hint1", "देखिए, किस शब्द में एक ही व्यंजन दो बार दिख रहा है।"),
                       "hint3": vo("vo_%s_hint3" % k, "%s में %s दो बार है। यह सही शब्द है, इसपर टैप कीजिए।" % (target, letter)),
                       "correct": vo("vo_%s_correct" % k, "शाबाश! %s में %s दो बार है।" % (target, letter))},
-            "data": {"target": target, "hint3_hand": False, "stagger": True,   # [s03-g12-nohand] user 2026-12-23: no hand once the answer is shown
+            "data": {"target": target, "hint3_hand": True, "stagger": True,   # [s03-g12-hand] user 2026-12-23 «G1 और G2 में आंसर शो होने पर हैंड नज दिखा दो» (replaces [s03-g12-nohand] of the same day)
                      "coaches": [dict({"word": w, "correct": w == target, "audio": N[w]}, **TAP_PICS.get(w, {})) for w in words]}}
 
 

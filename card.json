@@ -260,7 +260,7 @@
       },
       "data": {
         "target": "चप्पल",
-        "hint3_hand": false,
+        "hint3_hand": true,
         "stagger": true,
         "coaches": [
           {
@@ -301,7 +301,7 @@
       },
       "data": {
         "target": "गुब्बारा",
-        "hint3_hand": false,
+        "hint3_hand": true,
         "stagger": true,
         "coaches": [
           {

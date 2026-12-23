@@ -1269,7 +1269,7 @@ window.S03_T2_TAPAGAIN = function(o){
       const sl = (typeof CARD !== "undefined") ? CARD.slides[state.idx] : null, nb = document.getElementById("navBtn");
       window.__hi03ReplayAt = performance.now();
       const nh = document.getElementById("nudgeHand");
-      if(false && sl && sl.phase === "tutorial" && nb && nb.classList.contains("active")){   /* [s03-tspk-replay] user 2026-12-23: a finished teach page's speaker replays the page, not «इस बटन पर टैप कीजिए।» */
+      if(sl && sl.phase === "tutorial" && nb && nb.classList.contains("active")){   /* [s03-tspk-nav] user 2026-12-23: a finished teach page's speaker says «इस बटन पर टैप कीजिए।» */
         stop(e); b.classList.remove("hi03-navnudge");
         if(typeof stopNudge === "function") stopNudge();
         if(typeof play === "function") play(NAV_SRC, ()=>{});

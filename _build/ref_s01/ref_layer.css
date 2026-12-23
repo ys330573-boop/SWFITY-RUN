@@ -691,3 +691,9 @@ body.s03-spk-hold .stage:not(.quest) .audio-chip, body.s03-spk-hold .stage:not(.
   transform:none !important; translate:none !important; scale:none !important; }
 #stage .tr-coach.is-locked:not(.is-shake) .tr-car, #stage .jb-tile.jb-frozen:not(.jb-shake), #stage .sc-opt.is-frozen:not(.sc-shake),
 #stage .tr-card.is-frozen{ animation:none !important; }
+
+/* [s03-cover-spk-grey] user 2026-12-23 «कवर पेज का स्पीकर आइकन स्टार्टिंग से ही ग्रे आउट रहे, जब तक VO चलता है; VO खत्म हो तो ब्लू में आ
+   जाए, बाकी सब सेम»: on the cover the speaker is grey and takes no tap (exactly the spk-busy look) from the first frame - through
+   the wait for the first tap, the truck and the greeting - until the greeting is over, which is the moment Play comes up
+   (#sgBtn.lt-play-shown, ref_layer.js). The cover's first tap is caught on window, so a tap on the grey speaker still starts it. */
+body.is-start:has(#sgBtn:not(.lt-play-shown)) .sg-vo{ pointer-events:none !important; cursor:default; opacity:.45; filter:grayscale(.75); }

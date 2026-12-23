@@ -278,6 +278,20 @@ patch("""        document.body.classList.add("loaded");     // starts the .sg-ac
 patch("""if(!_audible && !_greetingHeard) playLanding(); }, { once:true });""",
       """if(!_audible && !_greetingHeard && !window.S03_COVER_BUSY) playLanding(); }, { once:true });   /* [s03-cover-vo] mid-animation: the tap only unlocked audio */""")
 
+# [s03-cover-tap] the speaker tapped before / during the cover animation only starts the cover (no greeting on top of it)
+patch("""  const sgVo = $("sgVo"); if(sgVo) sgVo.onclick = (e)=>{ e.stopPropagation(); if(isPlaying) return; playLanding(); };""",
+      """  const sgVo = $("sgVo"); if(sgVo) sgVo.onclick = (e)=>{ e.stopPropagation(); if(isPlaying || window.S03_COVER_BUSY) return; playLanding(); };""")
+
+patch("""      _resumeVoiceAudio(); if(!isPlaying) playLanding(); return; }""",
+      """      _resumeVoiceAudio(); if(!isPlaying && !window.S03_COVER_BUSY) playLanding(); return; }   /* [s03-cover-tap] */""")
+
+# [s03-navhand-low] user 2026-12-23 «T1: Next का arrow hand के नीचे छिप रहा है - hand नीचे करो»: the hand on आगे points at the
+# button's lower edge (24 px lower), so the arrow on the button stays visible; its x is unchanged
+patch("""  nh.style.top  = ((r.top  - sw.top )/scale + r.height/scale/2 - 6) + "px";
+  nh.classList.add("show","hint-glow");""",
+      """  nh.style.top  = ((r.top  - sw.top )/scale + r.height/scale/2 + 18) + "px";   /* [s03-navhand-low] was - 6 */
+  nh.classList.add("show","hint-glow");""")
+
 # ------------------------------------------------------------------ [s03-g78-tap] user 2026-12-15: G7/G8 - a tap on the right
 # card makes it FLY into the blank (an arc, shrinking and melting into it); then the word pops into the blank, the options fade
 # and the sentence zooms ([s03-g78-done] in ref_layer.css). A drop on the blank fills it straight away, as before.
@@ -509,6 +523,12 @@ ref_port.apply(html, patch)
 css = open(os.path.join(HERE, "s03.css"), encoding="utf-8").read() + "\n" + build_runner.css() + "\n" + ref_port.css()
 patch("</head>", "<style id=\"s03-overrides\">\n" + css + "\n</style>\n</head>")
 
+# [s03-fb-sfx3] user 2026-12-23 «Bindu-aur-Chandrabindu रेपो वाले करेक्ट / इनकरेक्ट SFX मेरी फ़ाइल में» (replaces [s03-fb-sfx2]):
+# that repo's screens play fbCorrect / fbWrong = sfx_fb_correct / sfx_fb_incorrect at its sfxFile default volume .55. This
+# lesson's assets already held the very same two files (identical bytes), unused - the right / wrong sounds now play them.
+# [s03-fb-sfx2] user 2026-12-23 «Chitra_Prashn रेपो वाले करेक्ट / इनकरेक्ट फीडबैक SFX मेरी फ़ाइल में»: the two files are now that
+# repo's (HI03H04_L02_S01/assets/Audio/sfx_k_correct / sfx_k_wrong, which its PIC_QA screens play at .6 / .55), copied in as
+# sfx_cp_correct / sfx_cp_wrong - new names, so a browser that cached the Visheshan files cannot keep playing them.
 # [s03-fb-sfx] user 2026-12-23 «रेपो (Visheshan-grade-3) में जो राइट / रॉन्ग अटेम्प्ट का SFX है, वही यहाँ»: the engine's correct and
 # wrong sounds were synthesized tones; now they are that lesson's files (sfx_k_correct / sfx_k_wrong, copied from its assets, at
 # its volumes .6 / .55), decoded once and played on the voice context. The tone stays as the fallback if a file cannot play.
@@ -516,9 +536,53 @@ patch('const sfxCorrect   = ()=> _tone([660, 880, 1180], "sine", 0.42, 0.13);   
       'function _s03K(n, vol, fb){ try{ if(typeof isMuted !== "undefined" && isMuted) return; const c = _resumeVoiceAudio(); if(!c){ fb(); return; }\n'
       '  _loadVoiceBuffer("assets/Audio/" + n + "." + AUDIO_EXT).then(buf => { const s = c.createBufferSource(), g = c.createGain();\n'
       '    s.buffer = buf; g.gain.value = vol; s.connect(g).connect(c.destination); s.start(0); }).catch(fb); }catch(e){ try{ fb(); }catch(_){} } }   /* [s03-fb-sfx] */\n'
-      'const sfxCorrect   = ()=> _s03K("sfx_k_correct", .6, ()=> _tone([660, 880, 1180], "sine", 0.42, 0.13));   /* [s03-fb-sfx] */')
+      'const sfxCorrect   = ()=> _s03K("sfx_fb_correct", .55, ()=> _tone([660, 880, 1180], "sine", 0.42, 0.13));   /* [s03-fb-sfx] */')
 patch('const sfxWrongSoft = ()=> _tone([300, 235], "triangle", 0.20, 0.08);      // gentle, never harsh',
-      'const sfxWrongSoft = ()=> _s03K("sfx_k_wrong", .55, ()=> _tone([300, 235], "triangle", 0.20, 0.08));   /* [s03-fb-sfx] */')
+      'const sfxWrongSoft = ()=> _s03K("sfx_fb_incorrect", .55, ()=> _tone([300, 235], "triangle", 0.20, 0.08));   /* [s03-fb-sfx] */')
+
+# [s03-audio-wake] user 2026-12-23 QA bug «जब मैं इनएक्टिव हो जाता हूँ तो आइकन्स और वॉल्यूम, नेक्स्ट स्लाइड वर्क नहीं करता - ना VO प्ले, ना
+# SFX; जैसे आंसर शो करके इनएक्टिव रहूँ और आइकन पे क्लिक करूँ तो कुछ नहीं आता». Cause: when the tablet's screen sleeps, the system
+# stops the voice AudioContext, and on waking it is "interrupted" (iPad / iPhone) or "suspended" and a script may not start it
+# again until a tap. The engine only resumed a "suspended" context, and a clip started on a stopped context plays nothing and
+# never ends - isPlaying stayed true, so vo-lock held: the speaker grey, Next and the answers dead, no SFX, for good.
+# Reproduced by stopping the context and refusing resume(): one speaker tap locked the page for good. Now:
+#  - any context that is not running (suspended OR interrupted) is resumed, on every tap / key (inside the gesture, with a
+#    one-sample unlock for iOS) and whenever the page is shown again;
+#  - a voice clip whose context is still stopped 0.75 s after it started plays through an <audio> element instead (or, if
+#    the browser refuses that too, ends at once) - so a clip can never hold the lock; and a clip whose onended is lost ends
+#    1 s after its length.
+patch('if(c && c.state==="suspended" && !document.hidden) try{ const p=c.resume()',
+      'if(c && (c.state==="suspended" || c.state==="interrupted") && !document.hidden) try{ const p=c.resume()')   # [s03-audio-wake]
+patch("      if(_tabHeldCtx){ _tabHeldCtx = false; _resumeVoiceAudio(); }",
+      "      _tabHeldCtx = false; _resumeVoiceAudio();   /* [s03-audio-wake] also a context the system stopped itself */")
+patch("      source.onended=fire; currentVoiceSource=source;",
+      """      source.onended=fire; currentVoiceSource=source;
+      /* [s03-audio-wake] watchdog: a stopped context must not hold the lock */
+      { const t0=c.currentTime, lenS=(_tw ? Math.max(0.01, Math.min(_tw[1],buffer.duration) - Math.max(0,Math.min(_tw[0],buffer.duration))) : buffer.duration);
+        let stalled=0;
+        const wd=()=>{ if(done || myGen!==_audioGen || currentVoiceSource!==source) return;
+          if(c.state!=="running"){
+            if(++stalled < 3){ _resumeVoiceAudio(); setTimeout(wd, 250); return; }
+            try{ source.onended=null; source.stop(); }catch(e){} try{ source.disconnect(); }catch(e){}
+            currentVoiceSource=null; htmlFallback(); return; }
+          stalled=0;
+          if(c.currentTime - t0 > lenS + 1){ try{ source.onended=null; source.stop(); }catch(e){} fire(); return; }
+          setTimeout(wd, 250); };
+        setTimeout(wd, 250); }""")
+patch("/* [qa-ref] TAB-AWAY AUDIO:",
+      """/* [s03-audio-wake] a tap or key wakes a context the system stopped (inside the gesture, as iOS requires) */
+(function(){
+  const wake = ()=>{ try{
+    if(document.hidden || typeof _voiceAC === "undefined" || !_voiceAC) return;
+    const c = _voiceAC; if(c.state === "running" || c.state === "closed") return;
+    const p = c.resume(); if(p && p.catch) p.catch(()=>{});
+    const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0);
+  }catch(e){} };
+  ["pointerdown", "touchstart", "touchend", "mousedown", "keydown", "click"].forEach(ev => document.addEventListener(ev, wake, true));
+  window.addEventListener("pageshow", ()=>{ try{ _resumeVoiceAudio(); }catch(e){} });
+  window.addEventListener("focus", ()=>{ try{ _resumeVoiceAudio(); }catch(e){} });
+})();
+/* [qa-ref] TAB-AWAY AUDIO:""")
 
 out = os.path.join(ROOT, "HI03H11_L01_S03.html")
 with open(out, "w", encoding="utf-8", newline="\n") as f:

@@ -7,9 +7,23 @@
   /* [s03-cover-vo] user 2026-12-15 «animation complete -> then the VO -> when the VO ends, Play»: the boot loader waits on
      this promise before the greeting (build.py [s03-cover-vo]); resolved when the cards have done their hops. A 12 s
      watchdog resolves it whatever happens, so the greeting (and with it Play) can never be held back for good. */
-  let _s03CoverDone = () => {};
-  window.S03_COVER_WAIT = new Promise(r => { _s03CoverDone = r; setTimeout(r, 12000); });
+  /* [s03-cover-tap] user 2026-12-23 «Vercel link पर glitch; screen load होने के बाद मैं टैप करूँ तो animation + SFX + music
+     अपने आप चलें, कोई hand nudge नहीं»: a fresh link has no user gesture yet, so the browser kept the truck's SFX and the
+     greeting silent while the animation already ran. Now the cover waits, still, for the first tap anywhere (or a key):
+     that tap unlocks audio and starts the truck; the greeting and Play follow as before. No hint, no hand. */
+  let _s03CoverDone = () => {}, _s03Tapped = () => {};
+  window.S03_COVER_WAIT = new Promise(r => { _s03CoverDone = r; });
   window.S03_COVER_BUSY = false;
+  window.S03_TAP_WAIT = new Promise(r => { _s03Tapped = r; });
+  (function(){
+    const first = () => {
+      window.removeEventListener("pointerdown", first, true); window.removeEventListener("keydown", first, true);
+      if(document.querySelector(".s03-tcov:not(.s03-still)")) window.S03_COVER_BUSY = true;   /* this tap only starts the cover */
+      setTimeout(_s03CoverDone, 12000);                    /* watchdog from the tap: the greeting is never held for good */
+      _s03Tapped();
+    };
+    window.addEventListener("pointerdown", first, true); window.addEventListener("keydown", first, true);
+  })();
   window.S03_TRUCKCOV = function(el, hero){
     const card = el.closest(".sg-card") || el;
     card.querySelectorAll(".s03-tcov").forEach(n => n.remove());
@@ -144,8 +158,9 @@
       }));
     };
     /* [s03-after-loader] as the old rope: the entrance starts when the boot loader is gone (body.loaded) */
-    if(document.body.classList.contains("loaded")) go();
-    else { const mo = new MutationObserver(() => { if(document.body.classList.contains("loaded")){ mo.disconnect(); go(); } });
+    const goTap = () => window.S03_TAP_WAIT.then(go);      /* [s03-cover-tap] the truck starts on the child's first tap */
+    if(document.body.classList.contains("loaded")) goTap();
+    else { const mo = new MutationObserver(() => { if(document.body.classList.contains("loaded")){ mo.disconnect(); goTap(); } });
            mo.observe(document.body, { attributes: true, attributeFilter: ["class"] }); }
   };
 
