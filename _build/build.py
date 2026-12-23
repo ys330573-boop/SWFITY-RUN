@@ -352,6 +352,17 @@ patch("""          k.classList.add("is-nudge");
             window.S03_SORT_DEMO(host, k, train.coaches[t.nudge].el); }      /* [s03-g6-dragdemo] */
           else train.nudge(t.nudge, slide);""")
 
+# [s03-g6-unnudge] user 2026-12-23 «G6: आंसर शो होने के बाद कार्ड ड्रैग-ड्रॉप कर दूँ तो वो डिब्बा ग्रीन हाइलाइटेड ही रहता है - ठीक होते ही
+# नॉर्मल स्टेट पे आ जाए»: Hint 3 puts .is-nudge (the green ring) on the answer's box and nothing took it off, so the box stayed
+# green after the card was in. Once the revealed card lands, every box and that card drop .is-nudge and look like the rest.
+patch("""            if(revealFor === tile){ revealFor = null;
+              [...tray.children].forEach(x => x.classList.remove("is-frozen")); }""",
+      """            if(revealFor === tile){ revealFor = null;
+              [...tray.children].forEach(x => x.classList.remove("is-frozen")); }
+            if(wasRevealed || !host.querySelector(".ts-card.is-nudge:not(.snapped)")){   /* [s03-g6-unnudge] */
+              tile.classList.remove("is-nudge");
+              train.coaches.forEach(c => c && c.el && c.el.classList.remove("is-nudge")); }""")
+
 # ------------------------------------------------------------------ [s03-g6-introdemo] user 2026-12-17
 # «1st card with hand nudge ghost animation se box me dalte hue dikhna hai» - once the cards are in, the FIRST card is shown
 # going into its box (S03_SORT_DEMO: ghost + hand, every press held), then the tray unlocks and the hints arm.
@@ -459,6 +470,20 @@ patch("""    SwiftPAL.emit("idle_vo_replay", { slide_id: s.id, phase: s.phase })
     if(_idleClip) play(_idleClip, ()=>{});
     else if(state.replayAudio) state.replayAudio(); else autoPlayChain(s);""")
 
+# [s03-spk-blue] user 2026-12-23 «T2: एनिमेशन चल रहा है पर VO नहीं, फिर भी स्पीकर फेड दिख रहा है - फेड तभी जब VO चले, बाकी समय नीला; सब
+# स्क्रीन पर»: the speaker stayed grey for as long as ANY demo / reveal ran (state.demoRunning / state.revealing), even with no
+# voice at all - T2 waits for the child's taps with demoRunning on, so it sat grey the whole time. Now a running sequence
+# keeps it grey only across its short gaps (a voice ended < 2.5 s ago); with no voice for longer it turns blue.
+patch("""    if(typeof state !== "undefined" && (state.demoRunning || state.revealing)){ setPlaying._spkT = setTimeout(spkFree, 200); return; }""",
+      """    if(typeof state !== "undefined" && (state.demoRunning || state.revealing)
+       && document.body.classList.contains("tut-page")   /* only the teach walks: on the activity pages a card pop-in / demo with no voice leaves it blue */
+       && !window.__s03TapAgainSay && performance.now() - (window.__s03VoEnd || 0) < 2500){ setPlaying._spkT = setTimeout(spkFree, 200); return; }   /* [s03-spk-blue] */""")
+patch("""  clearTimeout(setPlaying._spkT);
+  if(on) document.body.classList.add("spk-busy");""",
+      """  clearTimeout(setPlaying._spkT);
+  if(!on) window.__s03VoEnd = performance.now();   /* [s03-spk-blue] when the last voice ended */
+  if(on) document.body.classList.add("spk-busy");""")
+
 # ------------------------------------------------------------------ ?dev=1 / ?nav=1: the hand-off's dev tool
 # [r77] a jump cancels a phase transition in flight (its timers would mount the page IT was heading for on top)
 patch("  const go = (i)=>{ i = Math.max(0, Math.min(i, CARD.slides.length - 1)); leaveStart(); mountSlide(i); sync(); };",
@@ -483,6 +508,17 @@ ref_port.apply(html, patch)
 # ------------------------------------------------------------------ this lesson's CSS, after everything else
 css = open(os.path.join(HERE, "s03.css"), encoding="utf-8").read() + "\n" + build_runner.css() + "\n" + ref_port.css()
 patch("</head>", "<style id=\"s03-overrides\">\n" + css + "\n</style>\n</head>")
+
+# [s03-fb-sfx] user 2026-12-23 «रेपो (Visheshan-grade-3) में जो राइट / रॉन्ग अटेम्प्ट का SFX है, वही यहाँ»: the engine's correct and
+# wrong sounds were synthesized tones; now they are that lesson's files (sfx_k_correct / sfx_k_wrong, copied from its assets, at
+# its volumes .6 / .55), decoded once and played on the voice context. The tone stays as the fallback if a file cannot play.
+patch('const sfxCorrect   = ()=> _tone([660, 880, 1180], "sine", 0.42, 0.13);   // rising major arpeggio',
+      'function _s03K(n, vol, fb){ try{ if(typeof isMuted !== "undefined" && isMuted) return; const c = _resumeVoiceAudio(); if(!c){ fb(); return; }\n'
+      '  _loadVoiceBuffer("assets/Audio/" + n + "." + AUDIO_EXT).then(buf => { const s = c.createBufferSource(), g = c.createGain();\n'
+      '    s.buffer = buf; g.gain.value = vol; s.connect(g).connect(c.destination); s.start(0); }).catch(fb); }catch(e){ try{ fb(); }catch(_){} } }   /* [s03-fb-sfx] */\n'
+      'const sfxCorrect   = ()=> _s03K("sfx_k_correct", .6, ()=> _tone([660, 880, 1180], "sine", 0.42, 0.13));   /* [s03-fb-sfx] */')
+patch('const sfxWrongSoft = ()=> _tone([300, 235], "triangle", 0.20, 0.08);      // gentle, never harsh',
+      'const sfxWrongSoft = ()=> _s03K("sfx_k_wrong", .55, ()=> _tone([300, 235], "triangle", 0.20, 0.08));   /* [s03-fb-sfx] */')
 
 out = os.path.join(ROOT, "HI03H11_L01_S03.html")
 with open(out, "w", encoding="utf-8", newline="\n") as f:

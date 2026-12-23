@@ -652,3 +652,42 @@ body #stage.tut .wh-has-scene .wh-line, body .stage.tut:not(.quest) .wh-has-scen
    with its pop and pulse. (This replaces the [qa-ref] «grey from the start» rule for these pages.) Once it has been shown
    (.nav-shown), a replay greys it in place as before, so it never vanishes and comes back. */
 body .stage.tut:not(.quest) .nav-btn:not(.active):not(.nav-shown){ visibility:hidden !important; opacity:0 !important; pointer-events:none !important; }
+
+/* [s03-spk-repo] the speaker is grey and takes no tap while the page opens, after the right answer and while leaving the page
+   (ref_layer.js), exactly as while a voice plays (body.spk-busy) */
+body.s03-spk-hold .stage:not(.quest) .audio-chip, body.s03-spk-hold .stage:not(.quest) .tut-audio{
+  pointer-events:none !important; cursor:default; opacity:.45; filter:grayscale(.75); }
+
+/* [s03-g12-locked] user 2026-12-23 «G1 / G2: जवाब दिखा देने के बाद बाकी ऑप्शन डिसेबल रहें - होवर पर भी कुछ न बदले, पल्स सिर्फ़ जवाब में»:
+   an option locked by hint 3 (.is-locked) takes no pointer at all - no hover lift, no tap, a plain cursor - so the idle
+   pulse ([s03-idle-pulse], which only beats what can be pressed) leaves it still and beats the answer alone. */
+#stage .tr-coach.is-locked, #stage .jb-tile.is-locked, #stage .sc-opt.is-locked{ pointer-events:none !important; cursor:default !important; }
+
+/* [s03-g6-reveal] user 2026-12-23 «G6: हाईलाइट हुआ ऑप्शन थोड़ा और अच्छे से ग्रीन में हो; थर्ड अटेम्प्ट पर जब आंसर दिखाएँ तो
+   दूसरा (गलत) बॉक्स और बाकी ऑप्शन फेड हो जाएँ - बस वही कार्ड और उसका बॉक्स दिखे»: while Hint 3 shows the answer (the card
+   and its box carry .is-nudge), both glow a clear green that breathes softly, and everything else - the other box and the
+   other cards - fades far back. It all comes back the moment the card is in its box (the card is .snapped then). */
+@keyframes s03RevGlow{ 0%,100%{ box-shadow:0 0 0 6px rgba(0,177,50,.30),0 0 18px 4px rgba(0,177,50,.28); }
+                       50%{ box-shadow:0 0 0 9px rgba(0,177,50,.42),0 0 34px 10px rgba(0,177,50,.40); } }
+#stage .stage:not(.quest) .tr-card.ts-card.is-nudge:not(.snapped), .stage:not(.quest) .tr-card.ts-card.is-nudge:not(.snapped){
+  border-color:#00B132 !important; background:#F0FBF3 !important;
+  animation:s03RevGlow 1.4s ease-in-out infinite !important; }
+#slideHost:has(.ts-card.is-nudge:not(.snapped)) .tr-wrap.ts-wrap .tr-coach.is-nudge .tr-car{
+  border-color:#00B132 !important; background:#F0FBF3 !important; animation:s03RevGlow 1.4s ease-in-out infinite !important; }
+#slideHost:has(.ts-card.is-nudge:not(.snapped)) .tr-wrap.ts-wrap .tr-coach:not(.is-nudge){
+  opacity:.22 !important; filter:grayscale(.6) !important; transition:opacity .4s ease, filter .4s ease; }
+#slideHost:has(.ts-card.is-nudge:not(.snapped)) .tr-card.ts-card.is-frozen{
+  opacity:.18 !important; filter:grayscale(.6) !important; transition:opacity .4s ease, filter .4s ease; }
+#slideHost .tr-wrap.ts-wrap .tr-coach{ transition:opacity .4s ease, filter .4s ease; }
+@media (prefers-reduced-motion:reduce){ #slideHost .ts-card.is-nudge, #slideHost .tr-coach.is-nudge .tr-car{ animation:none !important; } }
+
+/* [s03-rev-dim] user 2026-12-23 (replaces [s03-rev-nofade] of the same day) «G1 से G7: आंसर रिवील होने पर बाकी ऑप्शन पहले जैसे
+   फेड / डिसेबल दिखें; उन पर माउस ओवर या टैप करने से कोई पल्स, उछाल, हिलना नहीं - सिर्फ सही ऑप्शन पर हाईलाइट»: after Hint 3 the
+   other options keep the engine's dim (opacity .4, colour washed out) and take no pointer at all - no hover lift, no wiggle,
+   no idle pulse. The answer keeps its green ring and the hand. */
+#stage .tr-coach.is-locked, #stage .jb-tile.jb-frozen, #stage .sc-opt.is-frozen, #stage .tr-card.is-frozen, #stage .wh-w.is-frozen{
+  pointer-events:none !important; cursor:default !important; }
+#stage .tr-coach.is-locked .tr-car, #stage .jb-tile.jb-frozen, #stage .sc-opt.is-frozen, #stage .tr-card.is-frozen{
+  transform:none !important; translate:none !important; scale:none !important; }
+#stage .tr-coach.is-locked:not(.is-shake) .tr-car, #stage .jb-tile.jb-frozen:not(.jb-shake), #stage .sc-opt.is-frozen:not(.sc-shake),
+#stage .tr-card.is-frozen{ animation:none !important; }

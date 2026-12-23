@@ -194,7 +194,7 @@ def apply(html, patch):
     patch("  warmCardAudio();      // [31x] fetch+DECODE every clip into memory; first-slide clips prioritised",
           "  warmCardAudio();      // [31x] fetch+DECODE every clip into memory; first-slide clips prioritised\n"
           "  try{ (_audioWarmPromise || Promise.resolve()).then(()=> _warmAudioSources(   /* [s03-preload] */\n"
-          "    [\"sfx_play\", \"sfx_gate_whoosh\", \"sfx_next\", \"sfx_confetti\", \"sfx_celebrate\"].map(id => \"assets/Audio/\" + id + \".\" + AUDIO_EXT), 2)); }catch(e){}")
+          "    [\"sfx_play\", \"sfx_gate_whoosh\", \"sfx_next\", \"sfx_confetti\", \"sfx_celebrate\", \"sfx_k_correct\", \"sfx_k_wrong\"].map(id => \"assets/Audio/\" + id + \".\" + AUDIO_EXT), 2)); }catch(e){}")
     # ...and the loader's brand beat is a little shorter (1.6 s -> 1 s); the loader itself is unchanged
     patch("    const T0 = performance.now(), MIN_MS = 1600;",
           "    const T0 = performance.now(), MIN_MS = 1000;   /* [s03-preload] was 1600 */")

@@ -53,7 +53,11 @@
     setInterval(()=>{
       const now = performance.now(), on = (typeof isPlaying !== "undefined" && isPlaying);
       if(on) lastOn = now;
-      const busy = on || (lastOn && now - lastOn < 1200);
+      /* [s03-spk-repo] (Bindu-aur-Chandrabindu BUG_01 / BUG_06): from a speaker tap until its voice has started (at most
+         6 s) count as busy too, so आगे is grey from the tap itself, not only once the voice starts */
+      const ra = window.__hi03ReplayAt;
+      if(ra && (on || now - ra > 6000)) window.__hi03ReplayAt = 0;
+      const busy = on || (lastOn && now - lastOn < 1200) || !!window.__hi03ReplayAt;
       if(document.body && document.body.classList.contains("hi03-vo") !== !!busy) document.body.classList.toggle("hi03-vo", !!busy);
       const nb = document.getElementById("navBtn");
       if(nb){ if(!nb.classList.contains("active")) nb.classList.remove("hi03-seen");
@@ -342,8 +346,8 @@
     if(performance.now() - quietSince < 14000) return;   /* [s03-idle14] user 2026-12-15: 14 s (was 10 s) */
     quietSince = 0;
     nudgeAt = state.idx; b.classList.add("hi03-navnudge");
-    if(typeof pointNudgeAt === "function") guard(()=> pointNudgeAt(nb));
-    play(NUDGE_SRC, ()=>{ if(typeof stopNudge === "function") guard(stopNudge); });
+    /* [s03-nonavhand] user 2026-12-23 «नेक्स्ट बटन पे हैंड की नीड नहीं, रिमूव कर दो»: the idle line plays, with no hand on आगे */
+    play(NUDGE_SRC, ()=>{});   /* [s03-spk-repo] as in Bindu-aur-Chandrabindu: the hand stays on आगे after the line, until a tap */
   }), 200);
   if(document.getElementById("navBtn")) document.getElementById("navBtn").addEventListener("click", ()=>{ quietSince = 0; guard(()=>{ if(typeof stopNudge === "function") stopNudge(); }); }, true);
 })();
@@ -934,6 +938,7 @@ window.S03_T2_TAPAGAIN = function(o){
   const left = o.els.slice();
   const hand = ()=>{ try{ if(left.length && typeof handOnAnswer === "function") handOnAnswer(left[0], o.slide); }catch(e){} };
   const end = ()=>{ if(ended) return; ended = true; clearInterval(iv);
+    if(window.__s03TapAgainSay && window.__s03TapAgainSay.idx === mine) window.__s03TapAgainSay = null;
     o.els.forEach((el, i) => { el.removeEventListener("click", taps[i]); el.classList.remove("s03-tapagain"); });
     try{ stopNudge(); }catch(e){} };
   const taps = o.els.map((el, i) => function(){
@@ -950,6 +955,10 @@ window.S03_T2_TAPAGAIN = function(o){
     });
   });
   o.els.forEach((el, i) => { el.classList.add("s03-tapagain"); el.addEventListener("click", taps[i]); });
+  /* [s03-spk-blue] while it waits for the taps the speaker is blue; a tap on it says the line again with the hand */
+  const spk = ()=>{ if(!alive() || busy || (typeof isPlaying !== "undefined" && isPlaying)) return;
+    last = Date.now(); o.say(o.vo, ()=>{ last = Date.now(); if(alive()) hand(); }); hand(); };
+  spk.idx = mine; window.__s03TapAgainSay = spk;
   const iv = setInterval(()=>{
     if(!alive()){ end(); return; }
     if(!busy && !(typeof isPlaying !== "undefined" && isPlaying) && Date.now() - last > 12000){
@@ -1099,6 +1108,16 @@ window.S03_T2_TAPAGAIN = function(o){
     wrap("pointNudgeAt", a => a[0]);
     wrap("travelNudge", a => a[0]);
     wrap("nudgeNavBtn", () => document.getElementById("navBtn"));
+    /* [s03-nonavhand] never a hand on आगे, by any route */
+    if(typeof window.pointNudgeAt === "function" && !window.pointNudgeAt.__s03nonav){
+      const pn = window.pointNudgeAt;
+      const w = function(el){ if(el && (el.id === "navBtn" || (el.closest && el.closest("#navBtn")))) return; return pn.apply(this, arguments); };
+      w.__s03nonav = true; w.__s03hw = true; window.pointNudgeAt = w;
+    }
+    if(typeof window.nudgeNavBtn === "function" && !window.nudgeNavBtn.__s03nonav){
+      if(window.nudgeNavBtn.__s03hw) window.S03_NAVHAND = window.nudgeNavBtn;   /* [s03-navhand-idle] kept for the idle hand below */
+      const w = function(){}; w.__s03nonav = true; w.__s03hw = true; window.nudgeNavBtn = w;
+    }
     const sd = window.S03_SORT_DEMO;
     if(typeof sd === "function" && !sd.__s03hw){
       const w = function(host, card, coach, onDone){
@@ -1140,4 +1159,139 @@ window.S03_T2_TAPAGAIN = function(o){
     if(!nh || typeof MutationObserver !== "function"){ setTimeout(obs, 300); return; }
     new MutationObserver(check).observe(nh, { attributes:true, attributeFilter:["class"] });
   })();
+})();
+
+/* ==== [s03-navhand-idle] user 2026-12-23 «नेक्स्ट बटन जब एबल होता है तब यूज़र कुछ ना करे तो 2 या 3 सेकंड बाद हैंड नज आ जाए»
+   (replaces [s03-nonavhand] of the same day, which took the hand off आगे): once आगे is up in colour and pressable, nothing is
+   playing and no other hand is out, 2.5 s with no tap or key puts the engine's hand on आगे (nudgeNavBtn, kept by the hook
+   above as S03_NAVHAND, so [s03-hand-when-live] still hides it whenever आगे cannot be pressed). It stays until आगे is tapped
+   or the page changes; if something else takes it away (the speaker, a new voice), it comes back after the next 2.5 s of quiet.
+   Not on the runner game's page (the game covers आगे and moves on by itself). ==== */
+(function(){
+  "use strict";
+  const QUIET = 2500;
+  let quietSince = 0, idx = -1;
+  const reset = ()=>{ quietSince = 0; };
+  ["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, reset, true));
+  setInterval(()=>{
+    try{
+      if(typeof CARD === "undefined" || typeof state === "undefined" || typeof window.S03_NAVHAND !== "function") return;
+      if(state.idx !== idx){ idx = state.idx; quietSince = 0; }
+      const sl = CARD.slides[state.idx], nb = document.getElementById("navBtn"), nh = document.getElementById("nudgeHand"), b = document.body;
+      const playing = (typeof isPlaying !== "undefined" && isPlaying);
+      const ok = !!(sl && sl.type !== "MINI_GAME" && nb && nh && b && nb.classList.contains("active") && !nb.disabled
+                 && getComputedStyle(nb).pointerEvents !== "none" && !b.classList.contains("is-start") && !b.classList.contains("hi03-vo")
+                 && !playing && !state.locked && !state.hintActive && !nh.classList.contains("show"));
+      if(!ok){ quietSince = 0; return; }
+      if(!quietSince){ quietSince = performance.now(); return; }
+      if(performance.now() - quietSince < QUIET) return;
+      quietSince = 0;
+      window.S03_NAVHAND();
+    }catch(e){}
+  }, 150);
+})();
+
+
+/* ==== [s03-spk-repo] user 2026-12-23 «QA bugs: स्पीकर और नेक्स्ट बटन के ट्रिगर Bindu-aur-Chandrabindu रेपो जैसे करो; गेम के मैकेनिक्स कुछ
+   नहीं बदलने»: the speaker / Next / Swifty triggers of that repo (HI03H11_L01_S01), nothing else.
+   - SPEAKER GREY = DEAF (its BUG_09 / BUG_07 / BUG_16): besides the voice + 0.7 s the engine already greys it for, the speaker
+     is grey from the first frame of a page until the page's opening voice is over (something spoken, then 0.7 s of quiet;
+     a page that says nothing lets go after 8 s), after the right answer until the next page, and from the आगे tap until the
+     next page is up. body.s03-spk-hold (ref_layer.css).
+   - A SPEAKER TAP (its BUG_01 / BUG_12): आगे is grey from the tap (body.hi03-vo, above) and the hand on आगे goes away.
+     On a teach page whose आगे is already up the speaker says «इस बटन पर टैप कीजिए।» with आगे grey and no hand. Once hint 3
+     has put the hand on the answer, the speaker says that last line (hint 3) again, the hand coming back when it ends
+     (its BUG_11). Otherwise the page's own replay runs as before.
+   - SWIFTY (its BUG_06): the sad (try-again) face stays for the whole wrong-answer moment - the buzz, the hint line, any
+     read-out - and turns back to her normal face 0.25 s after it is over (after 3 s if nothing is said). ==== */
+(function(){
+  "use strict";
+  const NAV_SRC = "assets/Audio/vo_nav_nudge.ogg";
+  const H3 = /(_hint3|^vo_rev_)/;
+  let voQuiet = 0;
+  let page = null, heard = false, openAt = 0, quietSince = 0, leaving = -1, sadAt = 0, sadHeard = false, h3 = null, h3Idx = -1;
+  window.__spkIntro = false;
+  const B = ()=> document.body;
+  const playing = ()=> (typeof isPlaying !== "undefined" && isPlaying);
+  function hold(on){ const b = B(); if(b && b.classList.contains("s03-spk-hold") !== on) b.classList.toggle("s03-spk-hold", on); }
+  function hook(){
+    if(typeof window.play === "function" && !window.play.__s03spk){
+      const op = window.play;
+      const w = function(src){
+        try{ const id = String(src || "").split("/").pop().split("?")[0].replace(/\.[a-z0-9]+$/i, "");
+             if(H3.test(id) && typeof state !== "undefined"){ h3 = src; h3Idx = state.idx; } }catch(e){}
+        return op.apply(this, arguments); };
+      w.__s03spk = true; window.play = w;
+    }
+    if(typeof window.mountSlide === "function" && !window.mountSlide.__s03spk){
+      const om = window.mountSlide;
+      const w = function(){ try{ window.__spkIntro = true; hold(true); }catch(e){} return om.apply(this, arguments); };
+      w.__s03spk = true; window.mountSlide = w;
+    }
+  }
+  hook(); setTimeout(hook, 0); setTimeout(hook, 1500);
+  setInterval(()=>{
+    try{
+      hook();
+      if(typeof state === "undefined") return;
+      const now = performance.now();
+      const seq = playing() || !!state.revealing || !!state.demoRunning;
+      const vo = playing();                                         /* [s03-spk-blue] grey = a voice, not a silent demo */
+      if(state.slideStart !== page){ page = state.slideStart; heard = false; openAt = now; quietSince = 0; voQuiet = 0; window.__spkIntro = page != null; }
+      if(seq){ quietSince = 0; } else if(!quietSince) quietSince = now;
+      if(vo){ voQuiet = 0; heard = true; } else if(!voQuiet) voQuiet = now;
+      const settled = !vo && now - voQuiet >= 700;
+      if(window.__spkIntro && ((heard && settled) || (!heard && now - openAt > 8000))) window.__spkIntro = false;
+      hold(!!(window.__spkIntro || state.locked || leaving === state.idx));
+      /* Swifty back to normal when the wrong-answer moment is over */
+      if(typeof swMood !== "undefined" && swMood === "tryagain"){
+        if(!sadAt){ sadAt = now; sadHeard = false; }
+        if(seq) sadHeard = true;
+        if((sadHeard && !seq && now - quietSince >= 250) || (!sadHeard && now - sadAt > 3000)){
+          sadAt = 0; if(typeof setSwMood === "function") setSwMood("point");
+        }
+      } else sadAt = 0;
+    }catch(e){}
+  }, 80);
+  const stop = e => { e.stopImmediatePropagation(); if(e.cancelable) e.preventDefault(); };
+  document.addEventListener("click", e => {
+    try{
+      const t = e.target, b = B();
+      if(!t || !t.closest || typeof state === "undefined") return;
+      if(t.closest("#navBtn")){                                   /* leaving this page: the speaker stays grey till the next one */
+        const nb = document.getElementById("navBtn");
+        if(nb && nb.classList.contains("active") && !nb.disabled) leaving = state.idx;
+        return;
+      }
+      const chip = t.closest("#audioChip, .audio-chip, .tut-audio");
+      if(!chip || chip.closest("#startGate")) return;
+      if(b.classList.contains("spk-busy") || b.classList.contains("s03-spk-hold") || playing()){ stop(e); return; }
+      const sl = (typeof CARD !== "undefined") ? CARD.slides[state.idx] : null, nb = document.getElementById("navBtn");
+      window.__hi03ReplayAt = performance.now();
+      const nh = document.getElementById("nudgeHand");
+      if(false && sl && sl.phase === "tutorial" && nb && nb.classList.contains("active")){   /* [s03-tspk-replay] user 2026-12-23: a finished teach page's speaker replays the page, not «इस बटन पर टैप कीजिए।» */
+        stop(e); b.classList.remove("hi03-navnudge");
+        if(typeof stopNudge === "function") stopNudge();
+        if(typeof play === "function") play(NAV_SRC, ()=>{});
+        return;
+      }
+      if(typeof window.__s03TapAgainSay === "function" && window.__s03TapAgainSay.idx === state.idx){
+        stop(e); window.__s03TapAgainSay(); return;                 /* [s03-spk-blue] T2 waiting for taps: its line again */
+      }
+      if(h3 && h3Idx === state.idx && nh && (nh.classList.contains("show") || document.querySelector("#stage .is-nudge")) && !state.locked){   /* [s03-g12-nohand] G1/G2 show the answer with no hand */
+        stop(e);                                                    /* the hand stays; [s03-hand-when-live] hides it while it speaks */
+        if(typeof play === "function") play(h3, ()=>{});
+        return;
+      }
+      if(typeof stopNudge === "function") stopNudge();              /* the page's own replay; the hand goes */
+      /* [s03-spk-dead] user 2026-12-23 «कभी-कभी स्पीकर दबाने पर कुछ नहीं होता»: the engine's replay silently refuses while a page is
+         still bringing its options in (state.revealing - G4, G7, G8 right after the question) or runs a silent demo, though the
+         speaker is blue there (no voice). Then the speaker says the page's question itself, so a blue speaker always speaks. */
+      if(state.revealing || state.demoRunning || (state.ownsAudio && !state.replayAudio)){
+        const src = (sl && typeof audioFor === "function") ? (audioFor(sl, "prompt") || audioFor(sl, "instruction")) : null;
+        if(src && typeof play === "function"){ stop(e); state.audioReplays = (state.audioReplays || 0) + 1; play(src, ()=>{}); }
+        return;
+      }
+    }catch(err){}
+  }, true);
 })();
