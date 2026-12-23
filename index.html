@@ -5314,6 +5314,21 @@ const SwiftPAL = window.SwiftPAL = {
 };
 
 /* ---------- 3. AUDIO ---------- */
+/* [s03-stale-page] the page a timer callback belongs to (null = not inside a timer callback, or a fresh page) */
+window.__s03CbSeq = null;
+(function(){
+  const st = window.setTimeout;
+  window.setTimeout = function(fn, ms){
+    if(typeof fn !== "function") return st.apply(window, arguments);
+    const seq = (typeof state !== "undefined" && state) ? (state.mountSeq || 0) : 0;
+    const rest = Array.prototype.slice.call(arguments, 2);
+    return st.call(window, function(){
+      const prev = window.__s03CbSeq; window.__s03CbSeq = seq;
+      try{ return fn.apply(this, rest); } finally { window.__s03CbSeq = prev; }
+    }, ms);
+  };
+})();
+function _s03Stale(){ try{ return window.__s03CbSeq !== null && typeof state !== "undefined" && window.__s03CbSeq !== (state.mountSeq || 0); }catch(e){ return false; } }
 let isPlaying=false, currentAudio=null, currentVoiceSource=null, _audioGen=0, _voStart=0;
 /* [31x] ANDROID LOW-LATENCY VO — decode every short clip ONCE and replay it from memory.
    The tab plays over Wi-Fi from a LAN server; a per-play() fetch costs 200-500ms AT THE MOMENT the clip is
@@ -5541,6 +5556,7 @@ function _chainMs(srcs, gapMs){
   return total;
 }
 function play(src, onEnd){
+  if(_s03Stale()) return;   /* [s03-stale-page] an earlier page's timer: its line is not this page's */
   stopAudio(); setPlaying(true);
   const myGen=_audioGen;
   let done=false; const fire=()=>{ if(done || myGen!==_audioGen)return; done=true; currentVoiceSource=null; currentAudio=null; _curVoMs=null; setPlaying(false); if(onEnd) onEnd(); };
@@ -5808,6 +5824,7 @@ function autoAdvance(){
   })();
 }
 function setNavActive(on){
+  if(on && _s03Stale()) return;   /* [s03-stale-page] */
   const btn = $("navBtn");
   { const _s = CARD.slides[state.idx] || {};
     if(on && _s.phase === "guided" && !(CARD.scaffold_rules && CARD.scaffold_rules.guided_next_button)){
@@ -19150,7 +19167,8 @@ function clearHost(){
 }
 
 function mountSlide(idx){
-  state.mountSeq = (state.mountSeq || 0) + 1;   /* [s03-ref] see say() */
+  state.mountSeq = (state.mountSeq || 0) + 1;
+  window.__s03CbSeq = null;   /* [s03-stale-page] what runs from here on belongs to this page */   /* [s03-ref] see say() */
   state.idx = idx;
   { const nb = $("navBtn"); if(nb) nb.classList.remove("nav-shown"); }   // [file9-chrome] a new page: → hidden until its activity is done
   state.slideStart = Date.now();

@@ -665,6 +665,49 @@ patch("""        handled=true; try{ a.onended=null; a.onerror=null; a.pause(); }
           if((still+=1000) >= 8000){ clearInterval(pw); handled=true; try{ a.onended=null; a.onerror=null; a.pause(); }catch(e){} currentAudio=null; fire(); }
         }, 1000); }""")
 
+# [s03-stale-page] user 2026-12-23 «live पर dev tool से दूसरी स्क्रीन पर जाता हूँ तो उस स्लाइड का VO सीधे नहीं चलता, अटकता / रुकता /
+# glitch करता है; कभी-कभी, refresh पर ठीक». Reproduced (slow audio, random dev-nav jumps): a page's own chain keeps a few short
+# timers between its lines (T3: say(line, ()=> setTimeout(step, 380)), finish after the summary, ...). A jump inside such a gap
+# let the OLD page's timer fire on the NEW page: it played the old page's line (stopAudio() inside play() killed the new page's
+# question and the chain hanging on it: options / hints / Next never came) or switched the new page's Next on. Live, slow
+# downloads stretch those gaps, so it shows there. Now every setTimeout callback remembers the page it was set on; while it
+# runs on a later page, play() and setNavActive(true) are no-ops for it. mountSlide() starts a fresh page context, so a timer
+# that itself moves on (auto-advance, phase gate) still plays the new page's lines. setInterval, events and promises unchanged.
+patch("""/* ---------- 3. AUDIO ---------- */
+let isPlaying=false,""",
+      """/* ---------- 3. AUDIO ---------- */
+/* [s03-stale-page] the page a timer callback belongs to (null = not inside a timer callback, or a fresh page) */
+window.__s03CbSeq = null;
+(function(){
+  const st = window.setTimeout;
+  window.setTimeout = function(fn, ms){
+    if(typeof fn !== "function") return st.apply(window, arguments);
+    const seq = (typeof state !== "undefined" && state) ? (state.mountSeq || 0) : 0;
+    const rest = Array.prototype.slice.call(arguments, 2);
+    return st.call(window, function(){
+      const prev = window.__s03CbSeq; window.__s03CbSeq = seq;
+      try{ return fn.apply(this, rest); } finally { window.__s03CbSeq = prev; }
+    }, ms);
+  };
+})();
+function _s03Stale(){ try{ return window.__s03CbSeq !== null && typeof state !== "undefined" && window.__s03CbSeq !== (state.mountSeq || 0); }catch(e){ return false; } }
+let isPlaying=false,""")
+patch("""function play(src, onEnd){
+  stopAudio(); setPlaying(true);""",
+      """function play(src, onEnd){
+  if(_s03Stale()) return;   /* [s03-stale-page] an earlier page's timer: its line is not this page's */
+  stopAudio(); setPlaying(true);""")
+patch("""function setNavActive(on){
+  const btn = $("navBtn");""",
+      """function setNavActive(on){
+  if(on && _s03Stale()) return;   /* [s03-stale-page] */
+  const btn = $("navBtn");""")
+patch("""function mountSlide(idx){
+  state.mountSeq = (state.mountSeq || 0) + 1;""",
+      """function mountSlide(idx){
+  state.mountSeq = (state.mountSeq || 0) + 1;
+  window.__s03CbSeq = null;   /* [s03-stale-page] what runs from here on belongs to this page */""")
+
 out = os.path.join(ROOT, "HI03H11_L01_S03.html")
 with open(out, "w", encoding="utf-8", newline="\n") as f:
     f.write(html)
