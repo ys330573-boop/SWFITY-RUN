@@ -5349,9 +5349,15 @@ function _loadVoiceBuffer(src){
   const p=(async()=>{
     const c=_voiceContext();
     if(!c||!window.fetch) throw new Error("Web Audio unavailable");
-    const r=await fetch(src,{cache:"force-cache"});
-    if(!r.ok) throw new Error("audio fetch failed: "+r.status);
-    const b=await c.decodeAudioData(await r.arrayBuffer());
+    /* [s03-net-stall] a download may not hang: 10 s, then one fresh try of 10 s */
+    const _get=async(ms,mode)=>{ const ab=(typeof AbortController!=="undefined")?new AbortController():null;
+      const tm=setTimeout(()=>{ try{ if(ab) ab.abort(); }catch(e){} }, ms);
+      try{ const r=await fetch(src,ab?{cache:mode,signal:ab.signal}:{cache:mode});
+        if(!r.ok) throw new Error("audio fetch failed: "+r.status);
+        return await r.arrayBuffer(); }
+      finally{ clearTimeout(tm); } };
+    let _ab; try{ _ab=await _get(10000,"force-cache"); }catch(e){ _ab=await _get(10000,"reload"); }
+    const b=await c.decodeAudioData(_ab);
     _voiceBuffers.set(src,b); return b;
   })();
   _voiceLoads.set(src,p);
@@ -5554,6 +5560,10 @@ function play(src, onEnd){
       let handled=false;
       const onFail=()=>{ if(handled||myGen!==_audioGen)return; handled=true; currentAudio=null; setTimeout(fire,1200); }; /* [30o] silent beat — never a synthetic voice (Yasir) */
       a.onended=fire; a.onerror=onFail;
+      /* [s03-net-stall] an <audio> fallback that never starts must not hold the lock */
+      setTimeout(()=>{ if(handled || myGen!==_audioGen || currentAudio!==a) return;
+        if(a.currentTime > 0 || a.readyState >= 3) return;
+        handled=true; try{ a.onended=null; a.onerror=null; a.pause(); }catch(e){} currentAudio=null; fire(); }, 8000);
       /* [30n] AN AUTOPLAY REFUSAL IS NOT A MISSING FILE. NotAllowedError/AbortError fire on every load
          before the child's first gesture; treating them as a load failure is what made a game with perfect
          human VO speak the OS voice on the landing. fire() here is NOT optional — play() already ran
@@ -19476,7 +19486,8 @@ function _collectAudioIds(o,out){
 }
 function _warmAudioSources(srcs,concurrency){
   let next=0;
-  const worker=async()=>{while(next<srcs.length){const src=srcs[next++];try{await _loadVoiceBuffer(src);}catch(e){}}};
+  const worker=async()=>{while(next<srcs.length){ while((window.__s03PlayWait||0)>0) await new Promise(r=>setTimeout(r,150));   /* [s03-net-queue] */
+    const src=srcs[next++];try{await _loadVoiceBuffer(src);}catch(e){}}};
   const count=Math.max(1,Math.min(concurrency||4,srcs.length||1));
   return Promise.all(Array.from({length:count},worker)).then(()=>{});
 }
@@ -19498,7 +19509,7 @@ function warmCardAudio(){
     const rest=[...allIds].filter(id=>!initialIds.has(id)).map(toSrc);
     window.__voWarm=_voiceBuffers;
     _initialAudioWarmPromise=_warmAudioSources(first,4);
-    _audioWarmPromise=_initialAudioWarmPromise.then(()=>_warmAudioSources(rest,6));
+    _audioWarmPromise=_initialAudioWarmPromise.then(()=>_warmAudioSources(rest,2));   /* [s03-net-queue] was 6 */
     return _audioWarmPromise;
   }catch(e){_initialAudioWarmPromise=Promise.resolve();_audioWarmPromise=Promise.resolve();return _audioWarmPromise;}
 }
@@ -21532,11 +21543,17 @@ window.S03_T2_TAPAGAIN = function(o){
       stopAudio(), so the speaker, the answers and Next can never stay dead behind a voice that is not there. ==== */
 (function(){
   "use strict";
-  let lastPlay = 0;
+  let lastPlay = 0, lastSrc = null;
   function hook(){
     const op = window.play;
     if(typeof op !== "function" || op.__s03sure) return;
-    const w = function(){ lastPlay = performance.now(); return op.apply(this, arguments); };
+    const w = function(src){ lastPlay = performance.now(); lastSrc = src || null;
+      /* [s03-net-queue] a line that still has to download goes first: the background warm-up waits for it */
+      try{ if(src && typeof _voiceBuffers !== "undefined" && !_voiceBuffers.has(src) && typeof _loadVoiceBuffer === "function"){
+        window.__s03PlayWait = (window.__s03PlayWait || 0) + 1;
+        const back = ()=>{ window.__s03PlayWait = Math.max(0, (window.__s03PlayWait || 1) - 1); };
+        _loadVoiceBuffer(src).then(back, back); } }catch(e){}
+      return op.apply(this, arguments); };
     Object.keys(op).forEach(k => { try{ w[k] = op[k]; }catch(e){} });     /* keep the other wrappers' marks */
     w.__s03sure = true; window.play = w;
   }
@@ -21578,7 +21595,9 @@ window.S03_T2_TAPAGAIN = function(o){
                    && !(window.speechSynthesis && speechSynthesis.speaking);
       if(!none){ staleSince = 0; return; }
       if(!staleSince){ staleSince = performance.now(); return; }
-      if(performance.now() - staleSince > 4000){ staleSince = 0; if(typeof stopAudio === "function") stopAudio(); }
+      /* [s03-net-stall] while this line is still downloading (a slow live network) it gets 12 s, not 4 */
+      let cap = 4000; try{ if(lastSrc && typeof _voiceLoads !== "undefined" && _voiceLoads.has(lastSrc)) cap = 12000; }catch(e){}
+      if(performance.now() - staleSince > cap){ staleSince = 0; if(typeof stopAudio === "function") stopAudio(); }
     }catch(e){}
   }, 250);
 })();

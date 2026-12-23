@@ -584,6 +584,44 @@ patch("/* [qa-ref] TAB-AWAY AUDIO:",
 })();
 /* [qa-ref] TAB-AWAY AUDIO:""")
 
+# [s03-net-stall] user 2026-12-23 QA «live version (Vercel) में कभी-कभी पूरा VO रुक जाता है, स्पीकर कुछ नहीं करता, आगे-पीछे भी नहीं; लोकल में
+# ठीक». Locally every clip comes off the disk; live, each is downloaded. A download that stalls (patchy Wi-Fi, the tablet sleeping
+# mid-fetch) never settled: play() waited on it for good with the voice lock on (speaker dead, answers and Next dead), and every
+# later play of that clip got the SAME stalled promise back - so that line never spoke again, and with a stuck connection no line
+# did. Reproduced on the live link by holding one clip's download. Now a clip's download has 10 s, then one fresh retry (10 s,
+# bypassing the cache); a failed load is forgotten (the engine already drops it), so the next play fetches anew. An <audio>
+# fallback that has not started 8 s on ends the line instead of holding the lock. ([s03-spk-sure]'s stale-lock net still frees
+# the page after 4 s while a download is pending.)
+patch("""    const r=await fetch(src,{cache:"force-cache"});
+    if(!r.ok) throw new Error("audio fetch failed: "+r.status);
+    const b=await c.decodeAudioData(await r.arrayBuffer());""",
+      """    /* [s03-net-stall] a download may not hang: 10 s, then one fresh try of 10 s */
+    const _get=async(ms,mode)=>{ const ab=(typeof AbortController!=="undefined")?new AbortController():null;
+      const tm=setTimeout(()=>{ try{ if(ab) ab.abort(); }catch(e){} }, ms);
+      try{ const r=await fetch(src,ab?{cache:mode,signal:ab.signal}:{cache:mode});
+        if(!r.ok) throw new Error("audio fetch failed: "+r.status);
+        return await r.arrayBuffer(); }
+      finally{ clearTimeout(tm); } };
+    let _ab; try{ _ab=await _get(10000,"force-cache"); }catch(e){ _ab=await _get(10000,"reload"); }
+    const b=await c.decodeAudioData(_ab);""")
+patch("      a.onended=fire; a.onerror=onFail;",
+      """      a.onended=fire; a.onerror=onFail;
+      /* [s03-net-stall] an <audio> fallback that never starts must not hold the lock */
+      setTimeout(()=>{ if(handled || myGen!==_audioGen || currentAudio!==a) return;
+        if(a.currentTime > 0 || a.readyState >= 3) return;
+        handled=true; try{ a.onended=null; a.onerror=null; a.pause(); }catch(e){} currentAudio=null; fire(); }, 8000);""")
+
+# [s03-net-queue] the same QA bug, its main live-only cause (measured with a slow network, 2 s latency): at the start the engine
+# downloads ALL 300 clips in the background, 6 at a time, so the line the child needs NOW queued behind them - the page held its
+# voice lock (speaker, answers, Next dead) until it came, or until a net gave up and the line was lost. Locally every file is on
+# the disk, so it never showed. Now the background warm-up runs 2 at a time, and waits while any line that is about to be spoken
+# is still downloading (window.__s03PlayWait, kept by ref_layer.js [s03-spk-sure]), so that line goes first.
+patch("const worker=async()=>{while(next<srcs.length){const src=srcs[next++];try{await _loadVoiceBuffer(src);}catch(e){}}};",
+      "const worker=async()=>{while(next<srcs.length){ while((window.__s03PlayWait||0)>0) await new Promise(r=>setTimeout(r,150));   /* [s03-net-queue] */\n"
+      "    const src=srcs[next++];try{await _loadVoiceBuffer(src);}catch(e){}}};")
+patch("_audioWarmPromise=_initialAudioWarmPromise.then(()=>_warmAudioSources(rest,6));",
+      "_audioWarmPromise=_initialAudioWarmPromise.then(()=>_warmAudioSources(rest,2));   /* [s03-net-queue] was 6 */")
+
 out = os.path.join(ROOT, "HI03H11_L01_S03.html")
 with open(out, "w", encoding="utf-8", newline="\n") as f:
     f.write(html)

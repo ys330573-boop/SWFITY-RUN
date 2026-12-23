@@ -1306,11 +1306,17 @@ window.S03_T2_TAPAGAIN = function(o){
       stopAudio(), so the speaker, the answers and Next can never stay dead behind a voice that is not there. ==== */
 (function(){
   "use strict";
-  let lastPlay = 0;
+  let lastPlay = 0, lastSrc = null;
   function hook(){
     const op = window.play;
     if(typeof op !== "function" || op.__s03sure) return;
-    const w = function(){ lastPlay = performance.now(); return op.apply(this, arguments); };
+    const w = function(src){ lastPlay = performance.now(); lastSrc = src || null;
+      /* [s03-net-queue] a line that still has to download goes first: the background warm-up waits for it */
+      try{ if(src && typeof _voiceBuffers !== "undefined" && !_voiceBuffers.has(src) && typeof _loadVoiceBuffer === "function"){
+        window.__s03PlayWait = (window.__s03PlayWait || 0) + 1;
+        const back = ()=>{ window.__s03PlayWait = Math.max(0, (window.__s03PlayWait || 1) - 1); };
+        _loadVoiceBuffer(src).then(back, back); } }catch(e){}
+      return op.apply(this, arguments); };
     Object.keys(op).forEach(k => { try{ w[k] = op[k]; }catch(e){} });     /* keep the other wrappers' marks */
     w.__s03sure = true; window.play = w;
   }
@@ -1352,7 +1358,9 @@ window.S03_T2_TAPAGAIN = function(o){
                    && !(window.speechSynthesis && speechSynthesis.speaking);
       if(!none){ staleSince = 0; return; }
       if(!staleSince){ staleSince = performance.now(); return; }
-      if(performance.now() - staleSince > 4000){ staleSince = 0; if(typeof stopAudio === "function") stopAudio(); }
+      /* [s03-net-stall] while this line is still downloading (a slow live network) it gets 12 s, not 4 */
+      let cap = 4000; try{ if(lastSrc && typeof _voiceLoads !== "undefined" && _voiceLoads.has(lastSrc)) cap = 12000; }catch(e){}
+      if(performance.now() - staleSince > cap){ staleSince = 0; if(typeof stopAudio === "function") stopAudio(); }
     }catch(e){}
   }, 250);
 })();
