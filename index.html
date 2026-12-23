@@ -5357,7 +5357,7 @@ function _loadVoiceBuffer(src){
         return await r.arrayBuffer(); }
       finally{ clearTimeout(tm); } };
     let _ab; try{ _ab=await _get(10000,"force-cache"); }catch(e){ _ab=await _get(10000,"reload"); }
-    const b=await c.decodeAudioData(_ab);
+    const b=await Promise.race([c.decodeAudioData(_ab), new Promise((_,rej)=>setTimeout(()=>rej(new Error("decode timeout")),8000))]);   /* [s03-vo-sure] */
     _voiceBuffers.set(src,b); return b;
   })();
   _voiceLoads.set(src,p);
@@ -5544,13 +5544,18 @@ function play(src, onEnd){
   stopAudio(); setPlaying(true);
   const myGen=_audioGen;
   let done=false; const fire=()=>{ if(done || myGen!==_audioGen)return; done=true; currentVoiceSource=null; currentAudio=null; _curVoMs=null; setPlaying(false); if(onEnd) onEnd(); };
+  /* [s03-vo-sure] end THIS line the normal way (its onEnd runs); a no-op once a newer play()/stopAudio() has run */
+  window.__s03VoFinish=()=>{ if(done || myGen!==_audioGen) return false;
+    try{ if(currentVoiceSource){ currentVoiceSource.onended=null; currentVoiceSource.stop(); currentVoiceSource.disconnect(); } }catch(e){}
+    try{ if(currentAudio){ currentAudio.onended=null; currentAudio.onerror=null; currentAudio.pause(); } }catch(e){}
+    fire(); return true; };
   if(src){
     /* [31u] trim window if this game has a VO_TRIM map; games without one play the clip whole. */
     const _tw = (typeof _trimFor === "function") ? _trimFor(src) : null;
     /* The pre-[31x] element path, kept verbatim as the fallback for EVERY failure: no Web Audio, fetch or
        decode error, start() throw. Failure mode = today's behaviour, never worse, and never TTS. */
     const htmlFallback=()=>{
-      if(myGen!==_audioGen)return;
+      if(myGen!==_audioGen || done)return;   /* [s03-vo-sure] */
       const a=new Audio(src); currentAudio=a; a.preload="auto";
       a.playbackRate = 1.0;   // natural recorded pace — any pep-up factor makes HUMAN VO too fast (Yasir 2026-07-24)
       if(_tw){
@@ -5564,6 +5569,13 @@ function play(src, onEnd){
       setTimeout(()=>{ if(handled || myGen!==_audioGen || currentAudio!==a) return;
         if(a.currentTime > 0 || a.readyState >= 3) return;
         handled=true; try{ a.onended=null; a.onerror=null; a.pause(); }catch(e){} currentAudio=null; fire(); }, 8000);
+      /* [s03-vo-sure] started, then stalled mid-line: 8 s with no progress (tab visible, not paused by the tab) ends it */
+      { let lastT=-1, still=0; const pw=setInterval(()=>{
+          if(done || handled || myGen!==_audioGen || currentAudio!==a){ clearInterval(pw); return; }
+          if(document.hidden || a.paused){ still=0; return; }
+          if(a.currentTime!==lastT){ lastT=a.currentTime; still=0; return; }
+          if((still+=1000) >= 8000){ clearInterval(pw); handled=true; try{ a.onended=null; a.onerror=null; a.pause(); }catch(e){} currentAudio=null; fire(); }
+        }, 1000); }
       /* [30n] AN AUTOPLAY REFUSAL IS NOT A MISSING FILE. NotAllowedError/AbortError fire on every load
          before the child's first gesture; treating them as a load failure is what made a game with perfect
          human VO speak the OS voice on the landing. fire() here is NOT optional — play() already ran
@@ -5577,7 +5589,7 @@ function play(src, onEnd){
       });
     };
     _loadVoiceBuffer(src).then(buffer=>{
-      if(myGen!==_audioGen)return;                 // superseded while decoding
+      if(myGen!==_audioGen || done)return;   /* [s03-vo-sure] ended by a net while it downloaded: never start late */                 // superseded while decoding
       const c=_resumeVoiceAudio(); if(!c){htmlFallback();return;}  /* resume, NOT _voiceContext(): a suspended
          context queues the clip SILENTLY with vo-lock held — no sound, no onended, screen soft-locked. */
       const source=c.createBufferSource(); source.buffer=buffer; source.connect(c.destination);
@@ -5587,7 +5599,8 @@ function play(src, onEnd){
         let stalled=0;
         const wd=()=>{ if(done || myGen!==_audioGen || currentVoiceSource!==source) return;
           if(c.state!=="running"){
-            if(++stalled < 3){ _resumeVoiceAudio(); setTimeout(wd, 250); return; }
+            if(document.hidden){ stalled=0; setTimeout(wd, 400); return; }   /* [s03-vo-sure] the tab's own suspend: wait for it */
+            if(++stalled < 8){ _resumeVoiceAudio(); setTimeout(wd, 250); return; }
             try{ source.onended=null; source.stop(); }catch(e){} try{ source.disconnect(); }catch(e){}
             currentVoiceSource=null; htmlFallback(); return; }
           stalled=0;
@@ -21587,6 +21600,13 @@ window.S03_T2_TAPAGAIN = function(o){
     }catch(err){}
   }, true);
   let staleSince = 0;
+  /* [s03-vo-sure] a stale lock ends the line the normal way (its onEnd runs, so the page goes on); stopAudio() only if that is gone */
+  function finish(){ try{ if(!(typeof window.__s03VoFinish === "function" && window.__s03VoFinish()) && typeof stopAudio === "function") stopAudio(); }catch(e){} }
+  /* [s03-vo-sure] a tap while the lock has had no clip behind it for 1.5 s (and nothing is downloading) frees it at once */
+  document.addEventListener("pointerdown", ()=>{ try{
+    if(!staleSince || performance.now() - staleSince < 1500) return;
+    if(lastSrc && typeof _voiceLoads !== "undefined" && _voiceLoads.has(lastSrc)) return;
+    staleSince = 0; finish(); }catch(e){} }, true);
   setInterval(()=>{
     try{
       hook();
@@ -21597,7 +21617,7 @@ window.S03_T2_TAPAGAIN = function(o){
       if(!staleSince){ staleSince = performance.now(); return; }
       /* [s03-net-stall] while this line is still downloading (a slow live network) it gets 12 s, not 4 */
       let cap = 4000; try{ if(lastSrc && typeof _voiceLoads !== "undefined" && _voiceLoads.has(lastSrc)) cap = 12000; }catch(e){}
-      if(performance.now() - staleSince > cap){ staleSince = 0; if(typeof stopAudio === "function") stopAudio(); }
+      if(performance.now() - staleSince > cap){ staleSince = 0; finish(); }
     }catch(e){}
   }, 250);
 })();

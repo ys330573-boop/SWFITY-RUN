@@ -1350,6 +1350,13 @@ window.S03_T2_TAPAGAIN = function(o){
     }catch(err){}
   }, true);
   let staleSince = 0;
+  /* [s03-vo-sure] a stale lock ends the line the normal way (its onEnd runs, so the page goes on); stopAudio() only if that is gone */
+  function finish(){ try{ if(!(typeof window.__s03VoFinish === "function" && window.__s03VoFinish()) && typeof stopAudio === "function") stopAudio(); }catch(e){} }
+  /* [s03-vo-sure] a tap while the lock has had no clip behind it for 1.5 s (and nothing is downloading) frees it at once */
+  document.addEventListener("pointerdown", ()=>{ try{
+    if(!staleSince || performance.now() - staleSince < 1500) return;
+    if(lastSrc && typeof _voiceLoads !== "undefined" && _voiceLoads.has(lastSrc)) return;
+    staleSince = 0; finish(); }catch(e){} }, true);
   setInterval(()=>{
     try{
       hook();
@@ -1360,7 +1367,7 @@ window.S03_T2_TAPAGAIN = function(o){
       if(!staleSince){ staleSince = performance.now(); return; }
       /* [s03-net-stall] while this line is still downloading (a slow live network) it gets 12 s, not 4 */
       let cap = 4000; try{ if(lastSrc && typeof _voiceLoads !== "undefined" && _voiceLoads.has(lastSrc)) cap = 12000; }catch(e){}
-      if(performance.now() - staleSince > cap){ staleSince = 0; if(typeof stopAudio === "function") stopAudio(); }
+      if(performance.now() - staleSince > cap){ staleSince = 0; finish(); }
     }catch(e){}
   }, 250);
 })();

@@ -622,6 +622,49 @@ patch("const worker=async()=>{while(next<srcs.length){const src=srcs[next++];try
 patch("_audioWarmPromise=_initialAudioWarmPromise.then(()=>_warmAudioSources(rest,6));",
       "_audioWarmPromise=_initialAudioWarmPromise.then(()=>_warmAudioSources(rest,2));   /* [s03-net-queue] was 6 */")
 
+# [s03-vo-sure] user 2026-12-23 «Vercel पर कभी-कभी speaker दबाने पर कुछ नहीं होता; VO रुक जाता है, speaker, answers और Next dead -
+# screen wake / tab वापस आने या download stall के बाद». What the earlier nets ([s03-audio-wake], [s03-net-stall], [s03-spk-sure])
+# still left open, fixed here without touching any UI, timing or flow:
+#  1. a decode that never settles (the download came, decodeAudioData hangs) had no timeout: now 8 s, then the <audio> fallback;
+#  2. the context watchdog counted a HIDDEN tab's deliberate suspend as "stopped" and switched to an <audio> element after
+#     0.75 s - in the background, restarting the line; now it waits while hidden and gives a woken context 2 s to resume;
+#  3. an <audio> fallback that started and then stalled mid-line (network) never ended: no progress for 8 s (tab visible,
+#     not paused by the tab) ends the line;
+#  4. the line can be ended the NORMAL way from outside (window.__s03VoFinish: stops the clip, runs its onEnd, so the page's
+#     next step still happens) - the stale-lock net uses it instead of stopAudio(), which dropped the page's chain;
+#  5. a line ended by a net that later finishes downloading never starts late (generation + done guard).
+patch("""  let done=false; const fire=()=>{ if(done || myGen!==_audioGen)return; done=true; currentVoiceSource=null; currentAudio=null; _curVoMs=null; setPlaying(false); if(onEnd) onEnd(); };""",
+      """  let done=false; const fire=()=>{ if(done || myGen!==_audioGen)return; done=true; currentVoiceSource=null; currentAudio=null; _curVoMs=null; setPlaying(false); if(onEnd) onEnd(); };
+  /* [s03-vo-sure] end THIS line the normal way (its onEnd runs); a no-op once a newer play()/stopAudio() has run */
+  window.__s03VoFinish=()=>{ if(done || myGen!==_audioGen) return false;
+    try{ if(currentVoiceSource){ currentVoiceSource.onended=null; currentVoiceSource.stop(); currentVoiceSource.disconnect(); } }catch(e){}
+    try{ if(currentAudio){ currentAudio.onended=null; currentAudio.onerror=null; currentAudio.pause(); } }catch(e){}
+    fire(); return true; };""")
+patch("""    const htmlFallback=()=>{
+      if(myGen!==_audioGen)return;""",
+      """    const htmlFallback=()=>{
+      if(myGen!==_audioGen || done)return;   /* [s03-vo-sure] */""")
+patch("""    _loadVoiceBuffer(src).then(buffer=>{
+      if(myGen!==_audioGen)return;""",
+      """    _loadVoiceBuffer(src).then(buffer=>{
+      if(myGen!==_audioGen || done)return;   /* [s03-vo-sure] ended by a net while it downloaded: never start late */""")
+patch("""    const b=await c.decodeAudioData(_ab);""",
+      """    const b=await Promise.race([c.decodeAudioData(_ab), new Promise((_,rej)=>setTimeout(()=>rej(new Error("decode timeout")),8000))]);   /* [s03-vo-sure] */""")
+patch("""          if(c.state!=="running"){
+            if(++stalled < 3){""",
+      """          if(c.state!=="running"){
+            if(document.hidden){ stalled=0; setTimeout(wd, 400); return; }   /* [s03-vo-sure] the tab's own suspend: wait for it */
+            if(++stalled < 8){""")
+patch("""        handled=true; try{ a.onended=null; a.onerror=null; a.pause(); }catch(e){} currentAudio=null; fire(); }, 8000);""",
+      """        handled=true; try{ a.onended=null; a.onerror=null; a.pause(); }catch(e){} currentAudio=null; fire(); }, 8000);
+      /* [s03-vo-sure] started, then stalled mid-line: 8 s with no progress (tab visible, not paused by the tab) ends it */
+      { let lastT=-1, still=0; const pw=setInterval(()=>{
+          if(done || handled || myGen!==_audioGen || currentAudio!==a){ clearInterval(pw); return; }
+          if(document.hidden || a.paused){ still=0; return; }
+          if(a.currentTime!==lastT){ lastT=a.currentTime; still=0; return; }
+          if((still+=1000) >= 8000){ clearInterval(pw); handled=true; try{ a.onended=null; a.onerror=null; a.pause(); }catch(e){} currentAudio=null; fire(); }
+        }, 1000); }""")
+
 out = os.path.join(ROOT, "HI03H11_L01_S03.html")
 with open(out, "w", encoding="utf-8", newline="\n") as f:
     f.write(html)
